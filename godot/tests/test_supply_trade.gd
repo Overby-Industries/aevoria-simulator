@@ -122,9 +122,9 @@ func test_a_real_shortage_still_counts() -> void:
 	runner.check(not FactionHomeBase.covers(them["resources"], upkeep), "0.01 short is short")
 	var lacking = SupplyTrade.needs(them, _home(US, {"Food": 50.0}), upkeep, upkeep)
 	runner.check(is_equal_approx(lacking.get("Food", 0.0), 0.01), "and can be asked for: %s" % [lacking])
-	runner.check_equal(SupplyTradePanel._num(0.01), "0.01", "a small amount doesn't read as nothing")
-	runner.check_equal(SupplyTradePanel._num(4.0), "4.0", "the usual amounts read as before")
-	runner.check_equal(SupplyTradePanel._num(0.0), "0.0", "and nothing is nothing")
+	runner.check_equal(FactionHomeBase.amount_text(0.01), "0.01", "a small amount doesn't read as nothing")
+	runner.check_equal(FactionHomeBase.amount_text(4.0), "4.0", "the usual amounts read as before")
+	runner.check_equal(FactionHomeBase.amount_text(0.0), "0.0", "and nothing is nothing")
 
 ## A rich tier shouldn't be able to buy for less than nothing, and a trade
 ## makes nothing out of thin air.
@@ -177,3 +177,50 @@ func test_panel_sells_and_shows_who_owes() -> void:
 	panel.queue_free()
 	ours.queue_free()
 	await runner.get_tree().process_frame
+
+## The same for every number of people from 1 to 100.
+func test_rounding_in_a_save_is_no_need_and_no_debt() -> void:
+	for people in range(1, 101):
+		var upkeep = SolarSystemState.upkeep_for(people, 14)
+		var bill = float(JSON.parse_string(JSON.stringify(upkeep["Food"] + upkeep["Potable Water"])))
+		var us = _home(US, {"Food": 500.0, "Potable Water": 500.0})
+		var them = _home(FLOTILLA, {"PGM": bill})
+		SupplyTrade.cover_needs(them, us, upkeep, UPKEEP)
+		us = _reloaded(us)
+		them = _reloaded(them)
+		runner.check_equal(SupplyTrade.debt(them), 0.0, "owed by %d who had exactly the price" % people)
+		runner.check(SupplyTrade.needs(them, us, upkeep, UPKEEP).is_empty(), "%d people have all they need" % people)
+		for resource in ["Food", "Potable Water"]:
+			runner.check(FactionHomeBase.holds(them["resources"], resource, upkeep[resource]), "and the next cycle finds %s for %d" % [resource, people])
+		them["resources"]["PGM"] = 5.0
+		runner.check(SupplyTrade.can_buy(them, us, UPKEEP, "Food") > 0.0, "%d people can buy more" % people)
+
+## Saves from before the rounding was looked after can hold such a debt.
+func test_an_old_sliver_of_debt_lets_go() -> void:
+	var states = {US: _home(US, {"Food": 500.0, "Potable Water": 500.0, "H2O": 500.0}), FLOTILLA: _home(FLOTILLA, {"Food": 50.0, "Potable Water": 50.0, "PGM": 4.0}), COMBINE: _home(COMBINE, {})}
+	states[FLOTILLA]["supply_debt"] = 8.88178419700125e-16
+	var panels = []
+	for faction in [FLOTILLA, US]:
+		var panel = SupplyTradePanel.new(faction)
+		panel.use_save = false
+		panel.states = states
+		runner.add_child(panel)
+		panels.append(panel)
+	runner.check(not panels[0]._label.text.contains("You owe them"), "nothing owed: %s" % panels[0]._label.text)
+	runner.check(not panels[0]._buy_buttons["Food"].disabled and not panels[0]._pay_button.visible, "so they can buy")
+	runner.check(panels[1]._label.text.contains("Nobody owes us anything"), "and we aren't owed: %s" % panels[1]._label.text)
+	for panel in panels:
+		panel.queue_free()
+	await runner.get_tree().process_frame
+
+## The days of supplies a tier starts with last that many days, with a save
+## and a load after each.
+func test_banked_days_last_as_long_as_they_should() -> void:
+	for people in range(1, 41):
+		var need = SolarSystemState.upkeep_for(people, 0)["Food"]
+		var banked = {"Food": need * 10.0}
+		for day in 10:
+			banked = JSON.parse_string(JSON.stringify(banked))
+			runner.check(FactionHomeBase.holds(banked, "Food", need), "day %d for %d people" % [day + 1, people])
+			banked["Food"] = maxf(0.0, banked["Food"] - need)
+		runner.check(not FactionHomeBase.holds(banked, "Food", need), "and no longer for %d" % people)

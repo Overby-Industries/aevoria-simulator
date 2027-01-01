@@ -51,7 +51,7 @@ func refresh() -> void:
 		for other in OTHERS:
 			var owed = SupplyTrade.debt(_state(other))
 			if owed > 0.0:
-				lines.append("%s owes us %s %s." % [LevelCatalog.faction_label(other), _num(owed), SupplyTrade.CURRENCY])
+				lines.append("%s owes us %s %s." % [LevelCatalog.faction_label(other), FactionHomeBase.amount_text(owed), SupplyTrade.CURRENCY])
 		if lines.size() == 1:
 			lines.append("Nobody owes us anything.")
 		_label.text = "\n".join(lines)
@@ -63,13 +63,13 @@ func refresh() -> void:
 	var debt = SupplyTrade.debt(buyer)
 	_label.text = "Your own supplies are yours. Theirs cost %s: %s." % [SupplyTrade.CURRENCY, _price_list()]
 	if debt > 0.0:
-		_label.text += "\nYou owe them %s %s. Until it's paid, they only supply what your people need." % [_num(debt), SupplyTrade.CURRENCY]
+		_label.text += "\nYou owe them %s %s. Until it's paid, they only supply what your people need." % [FactionHomeBase.amount_text(debt), SupplyTrade.CURRENCY]
 	for resource in _buy_buttons:
 		var amount = SupplyTrade.can_buy(buyer, seller, our_upkeep, resource)
 		var button: Button = _buy_buttons[resource]
 		button.disabled = amount <= 0.0
 		if amount > 0.0:
-			button.text = "Buy %s %s for %s %s" % [_num(amount), resource, _num(amount * SupplyTrade.PRICES[resource]), SupplyTrade.CURRENCY]
+			button.text = "Buy %s %s for %s %s" % [FactionHomeBase.amount_text(amount), resource, FactionHomeBase.amount_text(amount * SupplyTrade.PRICES[resource]), SupplyTrade.CURRENCY]
 			button.tooltip_text = ""
 		else:
 			button.text = "Buy %s" % resource
@@ -91,19 +91,18 @@ func _on_buy(resource: String) -> void:
 	_trade(func(buyer, seller, our_upkeep):
 		var amount = SupplyTrade.buy(buyer, seller, our_upkeep, resource)
 		return "" if amount <= 0.0 else "bought %s %s from the Commonwealth for %s %s" % [
-			_num(amount), resource, _num(amount * SupplyTrade.PRICES[resource]), SupplyTrade.CURRENCY])
+			FactionHomeBase.amount_text(amount), resource, FactionHomeBase.amount_text(amount * SupplyTrade.PRICES[resource]), SupplyTrade.CURRENCY])
 
 func _on_cover_needs() -> void:
 	_trade(func(buyer, seller, our_upkeep):
 		var supplied = SupplyTrade.cover_needs(buyer, seller, SolarSystemState.upkeep_cost(_faction_id), our_upkeep)
-		return "" if supplied.is_empty() else "got %s from the Commonwealth and now owes it %s %s" % [
-			_amounts(supplied), _num(SupplyTrade.debt(buyer)), SupplyTrade.CURRENCY])
+		return "" if supplied.is_empty() else "got %s from the Commonwealth and owes it %s" % [_amounts(supplied), _owed(buyer)])
 
 func _on_pay() -> void:
 	_trade(func(buyer, seller, _our_upkeep):
 		var paid = SupplyTrade.pay_debt(buyer, seller)
-		return "" if paid <= 0.0 else "paid the Commonwealth %s %s and still owes %s" % [
-			_num(paid), SupplyTrade.CURRENCY, _num(SupplyTrade.debt(buyer))])
+		return "" if paid <= 0.0 else "paid the Commonwealth %s %s and owes it %s" % [
+			FactionHomeBase.amount_text(paid), SupplyTrade.CURRENCY, _owed(buyer)])
 
 ## Runs `deal` on fresh states. It returns what the faction did, or "" if
 ## nothing changed hands. Every trade is published in the system log, which
@@ -133,14 +132,12 @@ func _price_list() -> String:
 func _amounts(supplies: Dictionary) -> String:
 	var parts = []
 	for resource in supplies:
-		parts.append("%s %s" % [_num(supplies[resource]), resource])
+		parts.append("%s %s" % [FactionHomeBase.amount_text(supplies[resource]), resource])
 	return " and ".join(parts)
 
-## One decimal, but a small amount that is really there never reads as "0.0".
-static func _num(amount: float) -> String:
-	if amount > 0.0 and amount < 0.05:
-		return "%.2f" % maxf(amount, 0.01)
-	return "%.1f" % amount
+func _owed(buyer: Dictionary) -> String:
+	var owed = SupplyTrade.debt(buyer)
+	return "nothing" if owed <= 0.0 else "%s %s" % [FactionHomeBase.amount_text(owed), SupplyTrade.CURRENCY]
 
 func _make_label(color: Color) -> Label:
 	var label = Label.new()

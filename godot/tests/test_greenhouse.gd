@@ -4,6 +4,7 @@ extends RefCounted
 ## Farming, what it takes from and gives to the faction's supplies, how it is
 ## kept between visits, and its training.
 
+const CrewVoice = preload("res://scripts/farm/crew_voice.gd")
 const Driver = preload("res://scripts/farm/training_driver.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const Greenhouse = preload("res://scripts/farm/greenhouse.gd")
@@ -191,6 +192,7 @@ func test_a_visit_from_seed_to_food() -> void:
 	runner.check(not room.state["completed_levels"].has(LEVEL), "growing alone doesn't complete the level")
 	runner.check_equal(room.slot_buttons.press(0, 0), "harvest", "the button harvests")
 	runner.check(room.state["resources"]["Food"] > 5.0, "the harvest is banked")
+	runner.check(room._harvest_text({"species": "radish", "kg": 0.028}).ends_with(": 0.04 Food for the Commons"), "a small harvest shows what it brought")
 	runner.check_equal(room.state["completed_levels"], [LEVEL], "completed levels")
 	room.slot_buttons.press(0, 1)
 	runner.check_equal(room.state["completed_levels"], [LEVEL], "a second harvest doesn't complete it twice")
@@ -206,6 +208,10 @@ func test_a_visit_from_seed_to_food() -> void:
 	await _close(room)
 	LevelContext.current_faction_id = faction_before
 	LevelContext.current_level_id = level_before
+
+func test_the_crew_counts_one_and_many() -> void:
+	runner.check_equal(CrewVoice.counted(1, "day"), "1 day", "one")
+	runner.check_equal(CrewVoice.counted(12, "empty slot"), "12 empty slots", "many")
 
 ## At the size the HUD is laid out for, and scaled down to a small window.
 func test_every_slot_can_be_reached() -> void:

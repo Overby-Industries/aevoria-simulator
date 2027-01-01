@@ -736,6 +736,8 @@ func _build_hud() -> void:
 	theme.set_color("font_color", "Button", COL_ALU)
 	theme.set_color("font_disabled_color", "Button", Color(0.52, 0.52, 0.52))
 	theme.set_color("font_color", "CheckBox", COL_ALU)
+	# Godot's own unticked box is see-through black, which is lost on these dark panels.
+	theme.set_icon("unchecked", "CheckBox", DPITexture.create_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="1.75" y="1.75" width="12.5" height="12.5" rx="2.5" fill="#1c1f24" stroke="#%s" stroke-width="1.5"/></svg>' % COL_ALU.to_html(false)))
 	root.theme = theme
 
 	# floating buttons over the crop slots (Harvest, Water, Feed ...), added first so the panels below draw over them

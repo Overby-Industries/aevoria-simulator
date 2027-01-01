@@ -20,6 +20,9 @@ extends RefCounted
 
 const DIR = "user://factions"
 
+## The HUD panel that shows what is banked (vci_commons_panel.gd).
+const COMMONS_PANEL_GROUP := "vci_commons_panel"
+
 ## Amounts closer than this are the same amount. Sums of fractions, 6 people x
 ## 0.4 Food for one, don't come back from a save file exactly, so without it a
 ## faction holding just what it needs counts as a hair short.
@@ -40,6 +43,14 @@ static func covers(resources: Dictionary, cost: Dictionary) -> bool:
 ## nothing.
 static func settle(amount: float) -> float:
 	return 0.0 if absf(amount) < ROUNDING else amount
+
+## An amount for the screen: one decimal, but a small amount that is really
+## there never reads as "0.0".
+static func amount_text(amount: float) -> String:
+	amount = settle(amount)
+	if amount > 0.0 and amount < 0.05:
+		return "%.2f" % maxf(amount, 0.01)
+	return "%.1f" % amount
 
 static func _path(faction_id: String) -> String:
 	return "%s/%s.json" % [DIR, faction_id]
@@ -89,6 +100,10 @@ static func save_state(state: Dictionary) -> void:
 	var file = FileAccess.open(_path(state["faction_id"]), FileAccess.WRITE)
 	file.store_string(JSON.stringify(state))
 	file.close()
+	# At the end of the frame, and once however many saves it had.
+	var tree = Engine.get_main_loop() as SceneTree
+	if tree:
+		tree.call_group_flags(SceneTree.GROUP_CALL_DEFERRED | SceneTree.GROUP_CALL_UNIQUE, COMMONS_PANEL_GROUP, "refresh")
 
 ## Condition of each AI miner swarm, {name: {"state": int, "rest_remaining":
 ## int}} in MinerSwarm's terms (swarm_rotation.gd writes it, vci_tracker.gd
