@@ -15,6 +15,7 @@ extends Node
 ## anything looks on screen.
 
 const TEST_SCRIPTS = [
+	preload("res://tests/test_crisis.gd"),
 	preload("res://tests/test_cur_bindings.gd"),
 	preload("res://tests/test_decommission_level.gd"),
 	preload("res://tests/test_direct_democracy.gd"),

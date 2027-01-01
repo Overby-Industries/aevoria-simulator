@@ -5,6 +5,7 @@
 #include "corruption_detector.h"
 #include "alarm_system.h"
 #include "treasury_assembly.h"
+#include "crisis_council.h"
 #include "miner_swarm.h"
 #include "vital_service_unit.h"
 #include "my_class.h"
@@ -31,6 +32,7 @@ void initialize_aevoria_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<CorruptionDetector>();
     ClassDB::register_class<AlarmSystem>();
     ClassDB::register_class<TreasuryAssembly>();
+    ClassDB::register_class<CrisisCouncil>();
     ClassDB::register_class<MinerSwarm>();
     ClassDB::register_class<VitalServiceUnit>();
     ClassDB::register_class<MyClass>();
