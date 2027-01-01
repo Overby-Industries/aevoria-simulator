@@ -58,6 +58,12 @@ func _build_ui() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(440, 140)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Keep the scrollbar's space free even while there's no bar. With the
+	# default mode the game can crash: with the bar a long line wraps, so the
+	# list needs the bar, and without it the line doesn't wrap, so the list
+	# doesn't, and Godot goes back and forth until it's out of memory. Every
+	# list in the game that scrolls down is set up like this.
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	outer.add_child(_scroll)
 
 	_lines_vbox = VBoxContainer.new()

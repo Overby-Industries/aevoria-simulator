@@ -161,6 +161,7 @@ func _build_ui() -> void:
 	var scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(360, 300)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	outer.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
