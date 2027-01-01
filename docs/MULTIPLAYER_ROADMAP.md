@@ -2,8 +2,8 @@
 
 Aevoria's vision (see [README.md](../README.md)) is a game where the Aevoric
 Commonwealth defends its democracy against the Oligarch Syndicate through
-real collective action — quadratic voting, reputation-weighted consensus,
-an actual community deciding things together. **None of that exists yet.**
+real collective action — one citizen, one equal vote, and an actual
+community deciding things together. **None of that exists yet.**
 Today the game is entirely single-player: every session's state is a local
 file, and "governance" is a scripted tutorial one player walks through
 alone. This doc exists so that gap is a known, planned thing rather than a
@@ -31,10 +31,10 @@ not a rewrite.
   FSM's compliant/violation result back — entirely within one running game,
   gone the moment it closes. There is no concept of "the community" feeding
   events into it; only the one player in that session does.
-- **"Voting" doesn't exist as a mechanic anywhere in the codebase** — grep
-  for `vote`/`proposal` and the only hits are unrelated alarm-trigger
-  scripts. The quadratic-voting/reputation-consensus language in the README
-  is the vision, not a built feature.
+- **Players can't vote on anything together yet.** The Treasury votes in
+  The Price of a Vote (`docs/TREASURY_VOTES.md`) are cast by computer-run
+  seats in one player's session. The README's community voting, one equal
+  vote each, is the vision, not a built feature.
 - **There already is a real shared backend, just not used for this.**
   `aevoria_auth.gd` logs the Godot client into the *same Supabase project
   and account* as the web app (`web/`), and already does authenticated
