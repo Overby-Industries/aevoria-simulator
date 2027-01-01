@@ -246,14 +246,14 @@ func test_challenging_housekeeping_is_turned_down() -> void:
 	_press(level, ["reports", "forms", "roll", "quick", "seats", "reports", "forms"] + TO_CHALLENGE + ["vote"])
 	runner.check_equal(level.on_the_ballot(), ["reports", "forms"], "the Court sends them back in time, even from day 10")
 	runner.check(not level.lost(), "and the vote goes ahead")
-	runner.check(level._result_label.text.contains("turned down your challenge to \"Shorter reports\" and \"Fewer paper forms\""), "both are named")
+	runner.check(level._result_label.text.contains("turned down your challenges to \"Shorter reports\" and \"Fewer paper forms\". Those really are housekeeping."), "both are named, in the plural")
 	runner.check(not level._result_label.text.contains("agrees with you:"), "the Court doesn't agree with all of it")
 	await _close(level)
 
 	# The same answer when something else slips through.
 	level = await _open()
 	_press(level, ["reports", "reports", "vote"])
-	runner.check(level.lost() and level._result_label.text.contains("turned down your challenge to \"Shorter reports\"."), "told when it's lost too")
+	runner.check(level.lost() and level._result_label.text.contains("turned down your challenge to \"Shorter reports\". That really is housekeeping."), "told when it's lost too")
 	_press(level, ["again", "roll", "quick", "seats"] + TO_CHALLENGE + ["vote"])
 	runner.check(level._result_label.text.contains("The Court agrees with you: five"), "and a fresh start forgets it")
 	await _close(level)

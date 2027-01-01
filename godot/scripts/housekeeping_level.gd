@@ -185,10 +185,13 @@ func _hold_vote() -> void:
 	if ballot.size() < CHANGES.size():
 		SystemLog.log("[Court] %d of the seven changes weren't housekeeping. The Court refiled them." % (CHANGES.size() - ballot.size()))
 	var no = ""
-	if not turned_down().is_empty():
-		var titles = " and ".join(turned_down().map(func(change): return "\"%s\"" % CHANGES[change]["title"]))
-		SystemLog.log("[Court] Turned down: the challenge to %s. That really is housekeeping." % titles)
-		no = " It turned down your challenge to %s. That really is housekeeping." % titles
+	var wrong = turned_down()
+	if not wrong.is_empty():
+		var titles = " and ".join(wrong.map(func(change): return "\"%s\"" % CHANGES[change]["title"]))
+		var what = "%s to %s. %s housekeeping." % (
+			["challenge", titles, "That really is"] if wrong.size() == 1 else ["challenges", titles, "Those really are"])
+		SystemLog.log("[Court] Turned down: the %s" % what)
+		no = " It turned down your %s" % what
 	SystemLog.log("[Assembly] Housekeeping: %d yes, %d no, passed." % count)
 	if slipped.is_empty():
 		_say("The Court agrees with you%s five of the seven were never housekeeping.%s The two that are pass, %d to %d. The other five start over as Type A or B, and now they get the full review." % (
