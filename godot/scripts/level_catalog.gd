@@ -212,6 +212,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/GeneralAssemblyLevel.tscn",
 		},
 		{
+			"id": "governance_fine_print",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "The Fine Print",
+			"objective": "The platform is losing money and the Combine offers a loan that looks kind. Read the annex, hold the vote, and close the year owing nobody.",
+			"scene_path": "res://scenes/FinePrintLevel.tscn",
+		},
+		{
 			"id": "oligarch_boardroom_capture",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": OLIGARCH_COMBINE,

@@ -47,6 +47,17 @@ func test_each_tier_starts_as_it_says() -> void:
 			runner.check(is_equal_approx(home["resources"].get(resource_name, 0.0), upkeep[resource_name] * start["cycles_banked"]),
 				"tier %d has %d days of %s" % [tier, start["cycles_banked"], resource_name])
 
+## A tier's goal has to be a real Commonwealth level, and the picker names it.
+func test_a_tiers_goal_is_a_level() -> void:
+	runner.check(DifficultyTier.goal(1) != "", "Tier 1 has one")
+	for tier in DifficultyTier.TIERS.size():
+		var goal = DifficultyTier.goal(tier)
+		var found = LevelCatalog.build_levels().filter(func(level): return level["id"] == goal)
+		runner.check_equal(found.size(), 0 if goal == "" else 1, "tier %d goal" % tier)
+		runner.check_equal(DifficultyTier.situation(tier).contains("Your goal is"), goal != "", "tier %d situation" % tier)
+		if goal != "":
+			runner.check_equal(found[0]["faction_id"], US, "it's the Commonwealth's")
+
 func test_higher_tiers_cost_more_to_run() -> void:
 	var last = 0.0
 	for start in DifficultyTier.TIERS:

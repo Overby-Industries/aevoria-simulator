@@ -24,6 +24,19 @@ The design gives no numbers, so these are game balance. To change them, edit
 A higher tier is harder for one reason so far: more people need more food,
 water and Steel every day. Tier 4 uses 16 times the Steel that Tier 0 does.
 
+## Goals
+
+Tier 1 has a level of its own, **The Fine Print**, which plays its threats and
+victory condition ([BORROWING.md](BORROWING.md)). The picker names it, and
+Level Select marks its card. Any Commonwealth game can play it, and finishing
+it unlocks nothing.
+
+Every tier also shares the fourteen steady days in
+[VCI_TRACKING.md](VCI_TRACKING.md).
+
+To give another tier a goal, add its level to `level_catalog.gd` and put the
+level's id in that tier's `goal` in `TIERS`.
+
 ## Modifiers
 
 Three of the design's seven modifiers can be switched on in the picker:
@@ -47,8 +60,7 @@ The first two do nothing at Tier 0, so the picker greys them out there.
 
 ## Not built yet
 
-Each tier's own threats and victory condition (every tier shares the
-fourteen steady days in [VCI_TRACKING.md](VCI_TRACKING.md)), the limits on which parts of
-the Code are available, and the other four modifiers: Hostile Start, Internal
+The threats and victory conditions of Tiers 0, 2, 3 and 4, the limits on which
+parts of the Code are available, and the other four modifiers: Hostile Start, Internal
 Dissent, Accelerated Threats and First Contact. The design only describes the Commonwealth's rise, so
 the Combine and the Flotilla have no tiers.

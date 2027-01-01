@@ -7,14 +7,15 @@ extends RefCounted
 ##
 ## Nothing here makes a tier harder by itself. A higher tier starts with more
 ## people on more stations, and they all need feeding every supply cycle
-## (solar_system_state.gd's upkeep). A tier's own threats and victory
-## conditions aren't built yet.
+## (solar_system_state.gd's upkeep). Tier 1 has its own threats and victory
+## condition as a level. The other tiers' aren't built yet.
 ##
 ## Only the Commonwealth has tiers, because the document describes its rise and
 ## nobody else's.
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
+const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 
 ## stations: sectors held, the home station included.
@@ -22,6 +23,8 @@ const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 ## cycles_banked: how many supply cycles the food, water and Steel last.
 ## reserves: units each of O2, H2O and PGM.
 ## ships: working ships for each service in SHIP_NAMES.
+## goal: the level (level_catalog.gd) that plays the tier's victory condition.
+## Anyone can play it, and nothing waits for it.
 ## Tier 0 is the start the game had before tiers, so older saves are Tier 0.
 const TIERS = [
 	{
@@ -37,6 +40,7 @@ const TIERS = [
 		"situation": "Legal recognition, one working platform, and a growing membership that could run out of money.",
 		"stations": 1, "biological": 10, "silicon": 20,
 		"cycles_banked": 5, "reserves": 15.0, "ships": 1,
+		"goal": "governance_fine_print",
 	},
 	{
 		"name": "The Expansion",
@@ -80,6 +84,18 @@ const SHIP_NAMES = {
 
 static func title(tier: int) -> String:
 	return "Tier %d: %s" % [tier, TIERS[tier]["name"]]
+
+## The id of the tier's own level, or "" for a tier without one.
+static func goal(tier: int) -> String:
+	return TIERS[tier].get("goal", "")
+
+## The situation, and the tier's own level by name if it has one.
+static func situation(tier: int) -> String:
+	var text: String = TIERS[tier]["situation"]
+	for level in LevelCatalog.build_levels():
+		if level["id"] == goal(tier):
+			text += " Your goal is to finish %s." % level["title"]
+	return text
 
 static func summary(tier: int, modifiers: Array = []) -> String:
 	var start: Dictionary = TIERS[tier]
