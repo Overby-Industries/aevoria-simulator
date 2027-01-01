@@ -34,13 +34,14 @@ const HEALTHCARE_PART_ID = "medbay_mk1"
 ## than hangar_backdrop.gd's single fixed-camera-facing wall because this
 ## scene's camera orbits a full 360 degrees around the assembled ship
 ## (_apply_orbit_camera() above) -- a single backdrop wall would still show
-## empty void once the player dragged the view around behind it. Sized
-## generously past the largest catalog hull (tube_rocket_hull_mk1's 42m,
-## part_catalog.gd) so a big ship doesn't visibly poke through the walls,
-## without trying to match every hull's footprint exactly -- the orbit
-## camera reframes on the ship's own bounds regardless of room size.
-const BAY_HALF_WIDTH := 18.0
-const BAY_HALF_DEPTH := 22.0
+## empty void once the player dragged the view around behind it. The walls
+## only exist seen from inside: framing a 36m hull puts the camera outside
+## the room, and a solid near wall would hide the ship from it. Sized
+## past the largest hulls with a drill arm and thruster on
+## (tube_rocket_hull_mk1 is 42m long, ssto_hull_helga spans 30.5m,
+## part_catalog.gd) so a big ship doesn't poke through the walls.
+const BAY_HALF_WIDTH := 20.0
+const BAY_HALF_DEPTH := 28.0
 const BAY_WALL_HEIGHT := 12.0
 const GANTRY_HEIGHT := 10.0
 const GANTRY_BEAM_THICKNESS := 0.4
@@ -158,21 +159,10 @@ func _build_backdrop() -> void:
 	# box around the assembler's build area, nothing fancier (no ribs,
 	# ceiling, or fixtures -- PartAssembler's own preview is the actual
 	# focus of this scene).
-	for z_position in [BAY_HALF_DEPTH, -BAY_HALF_DEPTH]:
-		var wall = SimpleShapes.make_mesh_instance({
-			"shape": "box", "size": Vector3(BAY_HALF_WIDTH * 2.0, BAY_WALL_HEIGHT, 0.4),
-			"albedo_color": palette["wall"],
-		})
-		wall.position = Vector3(0, BAY_WALL_HEIGHT * 0.5 - 0.1, z_position)
-		add_child(wall)
-
-	for x_position in [BAY_HALF_WIDTH, -BAY_HALF_WIDTH]:
-		var wall = SimpleShapes.make_mesh_instance({
-			"shape": "box", "size": Vector3(0.4, BAY_WALL_HEIGHT, BAY_HALF_DEPTH * 2.0),
-			"albedo_color": palette["wall"],
-		})
-		wall.position = Vector3(x_position, BAY_WALL_HEIGHT * 0.5 - 0.1, 0)
-		add_child(wall)
+	for z_sign in [-1.0, 1.0]:
+		_build_inward_wall(Vector3(0, 0, z_sign * BAY_HALF_DEPTH), BAY_HALF_WIDTH * 2.0, palette["wall"])
+	for x_sign in [-1.0, 1.0]:
+		_build_inward_wall(Vector3(x_sign * BAY_HALF_WIDTH, 0, 0), BAY_HALF_DEPTH * 2.0, palette["wall"])
 
 	for x_sign in [-1.0, 1.0]:
 		_build_gantry(x_sign, palette)
@@ -184,6 +174,20 @@ func _build_backdrop() -> void:
 	var accent_light = SimpleShapes.make_point_light(palette["accent"], 0.7, 16.0)
 	accent_light.position = Vector3(0, 4.0, -BAY_HALF_DEPTH + 4.0)
 	add_child(accent_light)
+
+## A flat wall that faces the middle of the room. A quad is drawn from its
+## front only, so this disappears when the camera is behind it.
+func _build_inward_wall(base: Vector3, length: float, color: Color) -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(length, BAY_WALL_HEIGHT)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	quad.material = material
+	var wall := MeshInstance3D.new()
+	wall.mesh = quad
+	wall.position = base + Vector3(0, BAY_WALL_HEIGHT * 0.5 - 0.1, 0)
+	wall.rotation.y = atan2(-base.x, -base.z)  # a quad faces +Z
+	add_child(wall)
 
 ## One simple goalpost-shaped gantry frame (two uprights + a top rail)
 ## against a side wall -- the "industrial but not cluttered" fabrication-
@@ -274,6 +278,9 @@ func _rebuild_preview():
 		_preview_node.queue_free()
 	_preview_node = assembler.assemble(_blueprint)
 	add_child(_preview_node)
+	# Rest the ship on the floor -- most hulls have their origin mid-body
+	# and would otherwise sit half sunk into it.
+	_preview_node.position.y = -CameraFraming.compute_bounds([_preview_node])["aabb"].position.y
 	if _active_special_effect == "zero_waste_exhaust":
 		_spawn_exhaust_effect()
 	camera.make_current()

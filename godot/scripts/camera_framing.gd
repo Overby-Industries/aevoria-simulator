@@ -34,7 +34,7 @@ static func compute_bounds(subjects: Array) -> Dictionary:
 	# .length() (the diagonal) rather than the longest single axis --
 	# generous on purpose so a ship viewed from an angle doesn't clip.
 	var extent = combined.size.length() if has_bounds else 20.0
-	return {"center": center, "extent": extent}
+	return {"center": center, "extent": extent, "aabb": combined}
 
 static func _collect_mesh_instances(node: Node) -> Array:
 	var result: Array = []

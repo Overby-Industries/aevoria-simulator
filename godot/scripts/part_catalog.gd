@@ -58,14 +58,14 @@ static func build_demo_catalog() -> Array:
 	thruster.part_id = "thruster_mk1"
 	thruster.display_name = "Ion Thruster"
 	thruster.category = PartDefinition.CAT_THRUSTER
-	thruster.mesh_recipe = {"shape": "cylinder", "radius": 1.4, "height": 3.5}
+	thruster.mesh_recipe = {"shape": "cylinder", "radius": 1.4, "height": 3.5, "axis": "z"}
 	thruster.stats = {"mass": 8.0, "power_draw": 2.0, "thrust": 120.0}
 
 	var drill := PartDefinition.new()
 	drill.part_id = "drill_arm_mk1"
 	drill.display_name = "Drill Arm"
 	drill.category = PartDefinition.CAT_DRILL_ARM
-	drill.mesh_recipe = {"shape": "capsule", "radius": 0.9, "height": 6.0}
+	drill.mesh_recipe = {"shape": "capsule", "radius": 0.9, "height": 6.0, "axis": "z"}
 	drill.stats = {"mass": 12.0, "power_draw": 5.0, "mining_yield": 3.5}
 
 	var habitat_ring := PartDefinition.new()
@@ -116,18 +116,12 @@ static func build_demo_catalog() -> Array:
 	# Faction-exclusive hulls -- same fore/aft socket shape as hull_mk1 so
 	# thruster_mk1/drill_arm_mk1 still fit, but each is gated to one faction.
 	#
-	# imported_model seam: PartDefinition.build_mesh_node() (src/
-	# part_definition.cpp) uses ssto_hull.imported_model instead of
-	# mesh_recipe below the moment one is assigned -- same pattern as
-	# helga-flight-sim's HelgaAirframeVisual. Once Helga's XFLR5/Blender
-	# model is exported as a .glb into godot/models/, wire it in with one
-	# line here, e.g.:
-	#   ssto_hull.imported_model = load("res://models/helga.glb")
-	# Sockets/stats/skin texture below are untouched by that swap -- the
-	# fore/aft socket positions already assume the fuselage's own origin
-	# sits at its center with the nose at -18.29 and tail at +18.29, so
-	# match that in Blender and the drill arm/thruster will still attach
-	# in the right place with no further changes.
+	# ssto_hull is the real Helga: the XFLR5 model from helga-flight-sim,
+	# through PartDefinition's imported_model seam (src/part_definition.cpp).
+	# While it's assigned, mesh_recipe below is only the fallback shape. The
+	# .glb has its origin at the tail; models/helga_hull.tscn moves it to
+	# mid-body, which puts the nose at -18.29 and the tail at +18.29 where
+	# the sockets are. See models/README.md before replacing the .glb.
 	var ssto_hull := PartDefinition.new()
 	ssto_hull.part_id = "ssto_hull_helga"
 	ssto_hull.display_name = "SSTO Hull -- Project Helga"
@@ -145,6 +139,7 @@ static func build_demo_catalog() -> Array:
 		"wing_span": 15.24, "wing_root_chord": 12.0, "wing_tip_sweep": 12.7,
 		"wing_thickness": 0.6, "wing_y_offset": -3.05,
 	}
+	ssto_hull.imported_model = preload("res://models/helga_hull.tscn")
 	ssto_hull.sockets = [
 		{"id": "fore", "position": Vector3(0, 0, -18.29), "rotation_deg": Vector3.ZERO, "accepts": 1 << PartDefinition.CAT_DRILL_ARM},
 		{"id": "aft", "position": Vector3(0, 0, 18.29), "rotation_deg": Vector3.ZERO, "accepts": 1 << PartDefinition.CAT_THRUSTER},
@@ -156,7 +151,7 @@ static func build_demo_catalog() -> Array:
 	tube_rocket_hull.display_name = "Tube Rocket Hull"
 	tube_rocket_hull.category = PartDefinition.CAT_HULL_SEGMENT
 	tube_rocket_hull.faction_id = LevelCatalog.OLIGARCH_COMBINE
-	tube_rocket_hull.mesh_recipe = {"shape": "cylinder", "radius": 4.5, "height": 42.0}
+	tube_rocket_hull.mesh_recipe = {"shape": "cylinder", "radius": 4.5, "height": 42.0, "axis": "z"}
 	tube_rocket_hull.sockets = [
 		{"id": "fore", "position": Vector3(0, 0, -21.0), "rotation_deg": Vector3.ZERO, "accepts": 1 << PartDefinition.CAT_DRILL_ARM},
 		{"id": "aft", "position": Vector3(0, 0, 21.0), "rotation_deg": Vector3.ZERO, "accepts": 1 << PartDefinition.CAT_THRUSTER},

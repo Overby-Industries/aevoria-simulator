@@ -214,6 +214,21 @@ Node3D *PartDefinition::build_mesh_node() const {
 
     MeshInstance3D *instance = memnew(MeshInstance3D);
     instance->set_mesh(mesh);
+
+    // Ships run along Z (fore is -Z, aft is +Z) but Godot's cylinder and
+    // capsule stand on Y, so a part that should lie along the ship asks for
+    // it with "axis": "z". The turn goes on a child because PartAssembler
+    // overwrites the returned node's own transform with the socket's.
+    if (shape != "box" && String(mesh_recipe.get("axis", "y")) == "z") {
+        Node3D *root = memnew(Node3D);
+        root->set_name(display_name.is_empty() ? part_id : display_name);
+        instance->set_name("Mesh");
+        // +Y (a cylinder's top) ends up facing -Z, the fore end.
+        instance->set_rotation_degrees(Vector3(-90.0f, 0.0f, 0.0f));
+        root->add_child(instance);
+        return root;
+    }
+
     instance->set_name(display_name.is_empty() ? part_id : display_name);
     return instance;
 }

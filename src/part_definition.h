@@ -40,7 +40,8 @@ private:
     // of responsibility as everywhere else in this pipeline).
     String faction_id;
 
-    // {"shape": "box"|"cylinder"|"capsule", "size": Vector3, "radius": float, "height": float}
+    // {"shape": "box"|"cylinder"|"capsule", "size": Vector3, "radius": float, "height": float,
+    //  "axis": "y"|"z"} -- axis is the long axis of a cylinder/capsule, "y" if omitted.
     Dictionary mesh_recipe;
 
     // Optional hand-modeled replacement for mesh_recipe's procedural build --
