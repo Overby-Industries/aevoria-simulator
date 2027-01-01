@@ -108,7 +108,7 @@ For anything visual, you have to actually launch it windowed and look.
 
 It prints PASS or FAIL per test and never writes to your save. The tests cover
 the CUR bindings, the part catalog, the miner swarms, failures and repairs,
-the difficulty tiers, and the Commonwealth's ten governance levels
+the difficulty tiers, and the Commonwealth's eleven governance levels
 (`godot/tests/`). To add one, write a `test_...` function in an existing file
 there, or a new file listed in `test_runner.gd`'s `TEST_SCRIPTS`. CI runs them
 on every pull request and also starts every scene once.
@@ -128,6 +128,8 @@ add a new level:
 4. Every level should end with a "Back to Level Select" button
    (`get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")`) — every
    existing level has one, players have no other way back.
+5. Give a new level a short tutorial with `scripts/level_tutorial.gd`
+   (`housekeeping_level.gd` shows how).
 
 **Testing other factions:** Level Select has a real "FACTION" button row
 (`level_select.gd`'s `_build_faction_row()`, backed by
@@ -154,7 +156,7 @@ remaining levels a proper 3D scene as part of that campaign work rather
 than as a separate cosmetic pass. `hero_backdrop.gd`/`starfield.gd`/
 `hangar_backdrop.gd` (see [docs/GRAPHICS_GUIDE.md](docs/GRAPHICS_GUIDE.md)'s
 "System 4") are the reusable pieces this would build on when the time comes.
-5. If the level's UI panel might grow past a few items, wrap it in a
+6. If the level's UI panel might grow past a few items, wrap it in a
    `ScrollContainer` from the start (see any level's `_build_ui()`) — this bit
    the project twice already (`AssemblyBay`, then `LevelSelect` itself) once a
    panel outgrew a smaller test window.

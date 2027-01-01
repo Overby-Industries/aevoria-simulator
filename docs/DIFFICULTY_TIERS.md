@@ -26,10 +26,15 @@ water and Steel every day. Tier 4 uses 16 times the Steel that Tier 0 does.
 
 ## Goals
 
-Tier 1 has a level of its own, **The Fine Print**, which plays its threats and
-victory condition ([BORROWING.md](BORROWING.md)). The picker names it, and
-Level Select marks its card. Any Commonwealth game can play it, and finishing
-it unlocks nothing.
+Two tiers have a level of their own for their threats and victory condition:
+
+| Tier | Level | What it plays |
+|---|---|---|
+| 1 | The Fine Print | Debt, a captured supplier and a probe ([BORROWING.md](BORROWING.md)) |
+| 2 | Only Housekeeping | A hidden attack on the constitution and on the silicon-based citizens' vote ([AMENDMENTS.md](AMENDMENTS.md)) |
+
+The picker names it, and Level Select marks its card. Any Commonwealth game
+can play both, and finishing them unlocks nothing.
 
 Every tier also shares the fourteen steady days in
 [VCI_TRACKING.md](VCI_TRACKING.md).
@@ -60,7 +65,8 @@ The first two do nothing at Tier 0, so the picker greys them out there.
 
 ## Not built yet
 
-The threats and victory conditions of Tiers 0, 2, 3 and 4, the limits on which
-parts of the Code are available, and the other four modifiers: Hostile Start, Internal
-Dissent, Accelerated Threats and First Contact. The design only describes the Commonwealth's rise, so
-the Combine and the Flotilla have no tiers.
+The threats and victory conditions of Tiers 0, 3 and 4, Tier 2's independence
+from Earth's supply chains, the limits on which parts of the Code are
+available, and the other four modifiers: Hostile Start, Internal Dissent,
+Accelerated Threats and First Contact. The design only describes the
+Commonwealth's rise, so the Combine and the Flotilla have no tiers.

@@ -60,9 +60,9 @@ The game follows the Code in each case:
 
 ## Not built yet
 
-Constitutional amendments, which have their own categories, quorums and
-referendums. Petitions, and a unanimous Assembly shortening a debate. Laws
-that change the rest of the game once they're in force.
+Petitions, and a unanimous Assembly shortening a debate. Laws that change the
+rest of the game once they're in force. Changes to the constitution have their
+own rules, in [AMENDMENTS.md](AMENDMENTS.md).
 
 `DirectDemocracyOS`, the older tally, is still registered, and no level uses
 it.
