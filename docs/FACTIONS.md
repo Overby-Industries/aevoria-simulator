@@ -21,8 +21,8 @@ by default -- not because a soldier makes them, but because standing
 inside the Commonwealth *is* being inside CUR's jurisdiction. The existing
 levels (First Violation, The Reef's Advocate, The Standing Review, Graceful
 Decommissioning, The Price of a Vote, Forty-Eight Hours, Seventy-Two Hours,
-Fourteen Days) are all this: what it looks like to operate somewhere CUR's
-full machinery applies from the start.
+Twenty-Four Hours, Fourteen Days) are all this: what it looks like to operate
+somewhere CUR's full machinery applies from the start.
 
 ## Oligarch Combine
 

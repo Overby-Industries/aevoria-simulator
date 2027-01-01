@@ -61,6 +61,18 @@ The tonnes, the twelve hours and the hauler are this level's own puzzle, in
 constants at the top of the script. A test plays every possible order there
 too.
 
+**Twenty-Four Hours** (`godot/scripts/misinformation_level.gd`) runs
+PAP-INFO-03 after the shortage is over. Two false reports are going round
+about the water, and citizens have stopped drinking it. A third report is true
+and embarrassing. The player has six steps of four hours each: two records to
+open, three reports to answer and one alert. Fourteen of the 360 possible
+orders win everyone back. Answering the harmful report first and alerting last
+always works, and a test checks that too.
+
+The council answers claims. It can't take one down: the Code allows limits on
+expression only with a democratic vote and the Constitutional Court's strict
+scrutiny (Constitution §10.2(b)). The false posts are still up at the end.
+
 ## Where the documents disagree
 
 The Constitution (`cur/progressive-direct-democracy-constitution.md` §12.6)
@@ -73,6 +85,4 @@ match §12.6(e) is still open.
 
 ## Not built yet
 
-A level for the misinformation protocol, drawing the council by lot, and
-factions trying to use a crisis (spec §6.2). The misinformation protocol
-already works in C++ and is tested.
+Drawing the council by lot, and factions trying to use a crisis (spec §6.2).

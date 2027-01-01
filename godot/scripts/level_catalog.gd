@@ -196,6 +196,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/ShortageLevel.tscn",
 		},
 		{
+			"id": "governance_twenty_four_hours",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Twenty-Four Hours",
+			"objective": "False reports say the water is poisoned, and citizens have stopped drinking it. Win them back in a day with facts, open data and one alert. You can't take a post down, and one of the reports is true.",
+			"scene_path": "res://scenes/MisinformationLevel.tscn",
+		},
+		{
 			"id": "governance_fourteen_days",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": AEVORIA_COMMONWEALTH,
