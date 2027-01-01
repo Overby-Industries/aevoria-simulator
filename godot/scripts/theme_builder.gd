@@ -98,6 +98,12 @@ static func _build_aevoria_civil(theme: Theme) -> void:
 	theme.set_type_variation("AevoriaButton", "Button")
 	theme.set_stylebox("normal", "AevoriaButton", btn_normal)
 	theme.set_stylebox("hover", "AevoriaButton", btn_hover)
+	# Without these a disabled button falls back to Godot's own gray box with
+	# near-white text, which can't be read on the light panel.
+	var btn_disabled = btn_normal.duplicate()
+	btn_disabled.bg_color = Color("e4e7ec")
+	theme.set_stylebox("disabled", "AevoriaButton", btn_disabled)
+	theme.set_color("font_disabled_color", "AevoriaButton", Color("70757c"))
 	theme.set_color("font_color", "AevoriaButton", COLOR_TEXT_DARK)
 	theme.set_color("font_hover_color", "AevoriaButton", COLOR_TEXT_DARK)
 

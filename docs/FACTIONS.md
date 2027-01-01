@@ -19,9 +19,9 @@ The CUR-chartered polity. Citizenship means every operational licence,
 every mining charter, every institution runs through the compliance FSM
 by default -- not because a soldier makes them, but because standing
 inside the Commonwealth *is* being inside CUR's jurisdiction. The existing
-levels (First Violation, The Reef's Advocate, The Standing Review) are all
-this: what it looks like to operate somewhere CUR's full machinery
-applies from the start.
+levels (First Violation, The Reef's Advocate, The Standing Review, Graceful
+Decommissioning) are all this: what it looks like to operate somewhere CUR's
+full machinery applies from the start.
 
 ## Oligarch Combine
 

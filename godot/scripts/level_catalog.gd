@@ -158,6 +158,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/ObligationLevel.tscn",
 		},
 		{
+			"id": "governance_graceful_decommissioning",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Graceful Decommissioning",
+			"objective": "Retire a Tier 3 silicon-based mind by the book: notice, its right to contest, an independent review, and its memory passed on. The off switch is there from day 0 -- CUR-S.4 decides when it works.",
+			"scene_path": "res://scenes/DecommissionLevel.tscn",
+		},
+		{
 			"id": "oligarch_boardroom_capture",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": OLIGARCH_COMBINE,
