@@ -1,0 +1,41 @@
+# Difficulty tiers
+
+What picking a tier does in the game today. The design is
+`docs/difficulty-architecture.md`.
+
+**New Game** on the Commonwealth's Level Select opens the picker
+(`godot/scripts/tier_picker.gd`). The tier sets what the game starts with
+(`godot/scripts/difficulty_tier.gd`):
+
+| Tier | Stations | Biological | Silicon-based | Supplies for | O2, H2O, PGM | Ships per service |
+|---|---|---|---|---|---|---|
+| 0: The Awakening | 1 | 6 | 14 | nothing banked | 0 each | 0 |
+| 1: The Bootstrapper | 1 | 10 | 20 | 5 days | 15 each | 1 |
+| 2: The Expansion | 3 | 30 | 60 | 7 days | 30 each | 2 |
+| 3: The Siege | 5 | 60 | 120 | 5 days | 50 each | 4 |
+| 4: The Civilization | 8 | 112 | 224 | 10 days | 100 each | 6 |
+
+Supplies are food, water and Steel. The services are shelter, power,
+sanitation and healthcare.
+
+The design gives no numbers, so these are game balance. To change them, edit
+`TIERS` at the top of `difficulty_tier.gd`. No rebuild is needed.
+
+A higher tier is harder for one reason so far: more people need more food,
+water and Steel every day. Tier 4 uses 16 times the Steel that Tier 0 does.
+
+## What happens to a saved game
+
+- Starting a new game replaces the Commonwealth's save, and the picker asks
+  first. The old save is kept beside the new one, ending in `.bak`. Only the
+  last one is kept.
+- Ship designs, the other factions' games and stations, and the day count
+  carry on.
+- Tier 0 is the start every game had before tiers, so older saves are Tier 0.
+
+## Not built yet
+
+Each tier's own threats and victory condition, the limits on which parts of
+the Code are available, and the seven modifiers (Hostile Start, Resource
+Scarcity and the rest). The design only describes the Commonwealth's rise, so
+the Combine and the Flotilla have no tiers.

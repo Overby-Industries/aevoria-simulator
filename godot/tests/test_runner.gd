@@ -18,6 +18,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_crisis.gd"),
 	preload("res://tests/test_cur_bindings.gd"),
 	preload("res://tests/test_decommission_level.gd"),
+	preload("res://tests/test_difficulty_tiers.gd"),
 	preload("res://tests/test_direct_democracy.gd"),
 	preload("res://tests/test_log_panels.gd"),
 	preload("res://tests/test_parts.gd"),
