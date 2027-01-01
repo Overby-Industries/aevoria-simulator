@@ -55,7 +55,7 @@ A dedicated PDDC panel accessible from the main HUD. The panel shows:
 
 - Active proposals with countdown timers
 - Proposal categories (Economic, Legal, Environmental, Rights)
-- The player's voting power and remaining proposal slots
+- Whether the player has cast their one vote, and remaining proposal slots
 - Historical proposals and outcomes
 
 ### 2.2 Deliberation Phase
@@ -306,7 +306,7 @@ All enforcement actions are logged, transparent, and appealable through the PDDC
 **Role:** Wildcard faction; autonomy maximizers
 **Mechanics:** Operate outside standard supply chains; immune to certain economic pressures; limited governance participation
 **Unique Abilities:** Stealth operations; black market access; rapid redeployment
-**Constraints:** May not hold office; limited voting power; vulnerable to isolation
+**Constraints:** May not hold office; one equal vote, like every other citizen; vulnerable to isolation
 
 ### 6.4 Silicon Collective
 

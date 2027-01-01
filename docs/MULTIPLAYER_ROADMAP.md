@@ -71,8 +71,9 @@ because the account bridge and the REST-call pattern already exist.
 **Database** — two new tables in `web/supabase/migrations/`, following the
 existing migration numbering:
 - `proposals`: `id, faction_id, title, description, created_by (references profiles), status (open/passed/failed), opens_at, closes_at`
-- `votes`: `proposal_id, user_id, choice, weight, cast_at`, unique on
-  `(proposal_id, user_id)` so a player can't vote twice. RLS: any
+- `votes`: `proposal_id, user_id, choice, cast_at`, unique on
+  `(proposal_id, user_id)` so a player can't vote twice. There's no weight
+  column, because every vote counts the same. RLS: any
   authenticated user can insert their own vote row; tallies are read via a
   public aggregate (same `createAdminClient()` pattern as `founders/route.ts`,
   not raw per-vote rows, so nobody's individual vote is exposed to other
