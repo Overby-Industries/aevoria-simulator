@@ -45,16 +45,12 @@ Code puts on the record and never says who was bought. Some honest seats look
 odd too: one files its disclosures late, and some just change their minds.
 Left alone, the Combine buys three seats and wins all four decisions.
 
-## Two places where the documents disagree
+## Where the documents disagree
 
-- **Weighted votes:** README.md describes quadratic voting and
-  reputation-weighted consensus. `docs/GOVERNANCE-ENGINE-SPEC.md` §6 says one
-  citizen, one vote and no weighted votes. This follows the spec, which is
-  also how the Code counts a Treasury vote.
-- **Delegated votes:** the same spec allows citizens to delegate their vote.
-  The Code doesn't permit proxy voting in the General Assembly
-  (`cur/governance/pddc-governance-mechanics.md` §1.6(d)). Nothing here
-  delegates a vote, so the question is still open.
+`docs/GOVERNANCE-ENGINE-SPEC.md` §6 allows citizens to delegate their vote.
+The Code doesn't permit proxy voting in the General Assembly
+(`cur/governance/pddc-governance-mechanics.md` §1.6(d)). Nothing here
+delegates a vote, so the question is still open.
 
 ## Not built yet
 

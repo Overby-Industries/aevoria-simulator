@@ -92,7 +92,7 @@ We are not a rigid, pay-to-win oligarchy. We value peace, stability, and high li
 *   **Equal Access to Core Resources:** No gameplay mechanics, essential tech trees, or critical habitat modules are locked behind paywalls. Your ability to survive, thrive, and participate in the CUR Direct Democracy is based on dignity, merit, and collaboration, not your wallet.
 *   **The Open-Source Fabricator (Free Customization):** Every citizen has the right to cultural expression. The simulator includes robust, free in-game tools allowing you to design, build, and apply your own custom ship liveries, miner pod decals, and habitat aesthetics. You do not need to buy a skin to stand out; you can forge your own identity.
 *   **The Creator Economy (Earn Real Value):** Your creativity has tangible value. F2P players can upload their custom skins, gameplay mods, and governance UI themes to the **Modder’s Cooperative**. If the community purchases your creation, you earn a direct revenue share (via Stripe Connect). Your in-game inventions can fund your real-world ambitions or directly support Overby Industries physical R&D bounties.
-*   **Meritocratic Influence:** Voting power and civic influence in the CUR Direct Democracy are earned through reputation, constructive contribution, and active participation—not purchased. 
+*   **Equal Votes, Earned Influence:** Every citizen has one equal vote in the CUR Direct Democracy. Civic influence is earned through reputation, constructive contribution, and active participation—not purchased. 
 
 ### The Contrast: Why This Matters
 The Oligarch Syndicate operates on artificial scarcity, hoarding resources to create dependency. The Aevoric Commonwealth operates on abundance, providing a high baseline standard of living so that every citizen is free to invent, create, and elevate the entire society. 
@@ -119,7 +119,7 @@ Deploy your SSTO Starlifter shuttles and manage autonomous miner pods. Extract r
 
 ### 2. CUR Direct Democracy in Action
 Experience the Code of Universe Regulations in real-time. Propose legislation, allocate budgets, and vote on ethical dilemmas. 
-*   **Mechanic:** Utilize quadratic voting and reputation-weighted consensus to ensure the will of the people prevails over Syndicate interference.
+*   **Mechanic:** One citizen, one vote. No vote weighs more than another, so the will of the people prevails over Syndicate interference.
 
 ### 3. AI Cognitive Health Management
 Your miner swarms are Tier 2 Silicon-Based Life. They are not tools; they are partners. 

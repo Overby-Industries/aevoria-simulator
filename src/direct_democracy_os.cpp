@@ -27,19 +27,25 @@ void DirectDemocracyOS::submit_proposal(const String& title, const String& descr
     UtilityFunctions::print("Proposal submitted: ", title);
 }
 
-void DirectDemocracyOS::vote_on_proposal(const String& proposalTitle, const String& voterUID, bool isUpvote) {
+bool DirectDemocracyOS::vote_on_proposal(const String& proposalTitle, const String& voterUID, bool isUpvote) {
     for (auto& proposal : activeProposals) {
         if (proposal.title == proposalTitle) {
+            if (voterUID.is_empty() || proposal.voters.has(voterUID)) {
+                UtilityFunctions::print("Vote refused, one vote each: ", proposalTitle);
+                return false;
+            }
+            proposal.voters.push_back(voterUID);
             if (isUpvote) {
                 proposal.upvotes++;
             } else {
                 proposal.downvotes++;
             }
             UtilityFunctions::print("Vote cast on proposal: ", proposalTitle);
-            return;
+            return true;
         }
     }
     UtilityFunctions::print("Proposal not found: ", proposalTitle);
+    return false;
 }
 
 void DirectDemocracyOS::check_and_pass_proposals() {
