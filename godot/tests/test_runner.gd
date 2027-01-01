@@ -23,6 +23,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_log_panels.gd"),
 	preload("res://tests/test_parts.gd"),
 	preload("res://tests/test_recovery.gd"),
+	preload("res://tests/test_steady_days.gd"),
 	preload("res://tests/test_swarms.gd"),
 	preload("res://tests/test_treasury_vote.gd"),
 	preload("res://tests/test_walkthrough_levels.gd"),

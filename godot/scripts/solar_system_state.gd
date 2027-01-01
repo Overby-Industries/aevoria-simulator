@@ -14,6 +14,7 @@ extends RefCounted
 
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const SteadyDays = preload("res://scripts/steady_days.gd")
 const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
 
 const PATH = "user://solar_system.json"
@@ -159,16 +160,17 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 	if not state.has("last_cycle_time"):
 		state["last_cycle_time"] = now
 		save_state(state)
-		return {"cycles_run": 0, "cycle": int(state["cycle"]), "shortfalls": [], "missed_upkeep": {}}
+		return {"cycles_run": 0, "cycle": int(state["cycle"]), "shortfalls": [], "missed_upkeep": {}, "goal_reached": false}
 
 	var last_cycle_time = float(state["last_cycle_time"])
 	var elapsed = int(floor((now - last_cycle_time) / SECONDS_PER_CYCLE))
 	if elapsed <= 0:
-		return {"cycles_run": 0, "cycle": int(state["cycle"]), "shortfalls": [], "missed_upkeep": {}}
+		return {"cycles_run": 0, "cycle": int(state["cycle"]), "shortfalls": [], "missed_upkeep": {}, "goal_reached": false}
 
 	var cycle_number = int(state["cycle"])
 	var shortfalls: Array = []
 	var parts_ran_short = false
+	var goal_reached = false
 	for i in range(elapsed):
 		var cost = upkeep_cost(faction_id)
 		var home_state = FactionHomeBase.load_state(faction_id)
@@ -185,6 +187,9 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 					FactionHomeBase.spend_resource(faction_id, resource_name, cost[resource_name])
 		else:
 			shortfalls.append(cycle_number)
+		home_state = FactionHomeBase.load_state(faction_id)
+		goal_reached = SteadyDays.record(home_state, affordable) or goal_reached
+		FactionHomeBase.save_state(home_state)
 
 	state = load_state()
 	state["last_cycle_time"] = last_cycle_time + float(elapsed) * SECONDS_PER_CYCLE
@@ -197,7 +202,7 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 		if not missed_upkeep.is_empty():
 			FactionHomeBase.save_state(home_state)
 
-	return {"cycles_run": elapsed, "cycle": cycle_number, "shortfalls": shortfalls, "missed_upkeep": missed_upkeep}
+	return {"cycles_run": elapsed, "cycle": cycle_number, "shortfalls": shortfalls, "missed_upkeep": missed_upkeep, "goal_reached": goal_reached}
 
 ## Reports what process_due_cycles() did to the system log.
 static func log_due_cycles(result: Dictionary) -> void:
@@ -206,6 +211,8 @@ static func log_due_cycles(result: Dictionary) -> void:
 	SystemLog.log("[Solar System] %d supply cycle(s) elapsed in real time -- now at cycle %d." % [result["cycles_run"], result["cycle"]])
 	for shortfall_cycle in result["shortfalls"]:
 		SystemLog.log("[Solar System] WARNING: cycle %d ran short on upkeep -- resources were not enough to cover it." % shortfall_cycle)
+	if result["goal_reached"]:
+		SystemLog.log("[Vital Continuity] %d steady days in a row. Everyone has been fed, watered and kept running." % SteadyDays.GOAL)
 	var missed: Dictionary = result["missed_upkeep"]
 	if missed.is_empty():
 		return

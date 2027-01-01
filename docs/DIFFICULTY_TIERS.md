@@ -47,7 +47,8 @@ The first two do nothing at Tier 0, so the picker greys them out there.
 
 ## Not built yet
 
-Each tier's own threats and victory condition, the limits on which parts of
+Each tier's own threats and victory condition (every tier shares the
+fourteen steady days in [VCI_TRACKING.md](VCI_TRACKING.md)), the limits on which parts of
 the Code are available, and the other four modifiers: Hostile Start, Internal
 Dissent, Accelerated Threats and First Contact. The design only describes the Commonwealth's rise, so
 the Combine and the Flotilla have no tiers.

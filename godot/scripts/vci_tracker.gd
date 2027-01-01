@@ -187,6 +187,24 @@ static func compute(state: Dictionary) -> Dictionary:
 		},
 	}
 
+## compute(), scored and banded by the CUR library: {score, band, band_name,
+## categories}. The monitor is a throwaway that never enters the scene tree;
+## update_vital_continuity() doesn't need it to.
+static func assess(state: Dictionary) -> Dictionary:
+	var computed = compute(state)
+	var monitor = CURComplianceMonitor.new()
+	var handle = monitor.register_entity("commonwealth-vci", monitor.EC_CIVIC, monitor.SUBJ_INFRASTRUCTURE, "Aevoria Commonwealth")
+	var score = monitor.update_vital_continuity(handle, computed["inputs"], int(Time.get_unix_time_from_system()))
+	var band = monitor.get_vital_continuity_band()
+	var result = {
+		"score": score,
+		"band": band,
+		"band_name": monitor.vital_continuity_band_name(band),
+		"categories": computed["categories"],
+	}
+	monitor.free()
+	return result
+
 ## The two raw feedstocks everything else in the resource chain is made
 ## from: H2O feeds both Greenhouse Bay (-> Food) and Electrolysis Bay
 ## (-> Potable Water + O2), and PGM feeds Refinery Bay (-> Gold/Platinum/

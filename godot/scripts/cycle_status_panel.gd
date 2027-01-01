@@ -26,6 +26,7 @@ extends CanvasLayer
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
+const SteadyDays = preload("res://scripts/steady_days.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 
 const GROUP_NAME = "cycle_status_panel"
@@ -37,6 +38,7 @@ var _faction_id: String
 var _header: Label
 var _pop_label: Label
 var _status_label: Label
+var _steady_label: Label
 
 func _init(faction_id: String) -> void:
 	_faction_id = faction_id
@@ -89,6 +91,14 @@ func _ready() -> void:
 	_status_label.custom_minimum_size = Vector2(330, 0)
 	outer.add_child(_status_label)
 
+	_steady_label = Label.new()
+	_steady_label.add_theme_font_size_override("font_size", 10)
+	_steady_label.add_theme_color_override("font_color", HudPanelTheme.body_color(light_theme))
+	_steady_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_steady_label.tooltip_text = "A day counts when its upkeep was paid and the Vital Continuity Index ended it above Elevated Risk."
+	_steady_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	outer.add_child(_steady_label)
+
 	refresh()
 
 func refresh() -> void:
@@ -104,6 +114,7 @@ func refresh() -> void:
 	_header.text = "CYCLE %d" % cycle
 	_pop_label.text = "Population: %d biological, %d silicon-based" % [totals["biological"], totals["silicon"]]
 
+	_steady_label.text = SteadyDays.status(state)
 	_status_label.visible = totals["total"] > 0
 	if short:
 		_status_label.text = "WARNING: population at risk of starving -- supply cycle short on resources."

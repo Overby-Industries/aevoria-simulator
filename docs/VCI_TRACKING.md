@@ -144,14 +144,24 @@ they'd need:
   actually playing at once to mean anything — natural to revisit once
   `docs/MULTIPLAYER_ROADMAP.md`'s async governance layer exists.
 
+## The long goal: steady days
+
+A day is steady when its upkeep was paid and the VCI ended it above Elevated
+Risk. Fourteen in a row is the goal (`godot/scripts/steady_days.gd`), and the
+count is on the cycle panel at the top of every level. One bad day starts the
+run again, but reaching the goal once is kept.
+
+- A day is a supply cycle, which is one real day. Days that pass while the
+  game is closed count too, if there was enough banked to pay for them.
+- Fourteen is game balance. It's longer than any difficulty tier's starting
+  supplies last, so no start can wait its way there.
+- It unlocks nothing and a low score locks nothing, for the reason given at
+  the top of this page.
+
 ## Where this is headed
 
-Per the current plan (discussed 2026-07-29): finish fleshing out VCI
-tracking as more real systems get built, then use VCI's score/band as the
-actual pass/fail and pacing signal for longer campaigns/missions that
-span multiple core levels — e.g., "keep the Commonwealth's VCI above
-Elevated Risk for N in-game days" as a real objective, instead of each
-level being an isolated, disconnected checklist item. That's also the
-point at which giving each level a real 3D scene (most are still plain
-gray backgrounds) becomes worth the investment — see the front-of-mind
-note in CONTRIBUTING.md.
+Steady days is the first objective that runs across levels instead of being a
+checklist item in one. Longer campaigns and missions can build on the same
+count. That's also the point at which giving each level a real 3D scene (most
+are still plain gray backgrounds) becomes worth the investment. See the
+front-of-mind note in CONTRIBUTING.md.

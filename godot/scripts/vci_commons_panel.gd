@@ -78,11 +78,11 @@ func _build_vci_panel(column: VBoxContainer, state: Dictionary) -> void:
 	header.add_theme_color_override("font_color", HudPanelTheme.header_color(light_theme))
 	outer.add_child(header)
 
-	var vci = _compute_vci(state)
+	var vci = VCITracker.assess(state)
 	var overall_label = Label.new()
 	overall_label.text = "%.0f / 100 -- %s" % [vci["score"], vci["band_name"]]
 	overall_label.add_theme_font_size_override("font_size", 22)
-	overall_label.add_theme_color_override("font_color", vci["band_color"])
+	overall_label.add_theme_color_override("font_color", _band_color(vci["band"]))
 	outer.add_child(overall_label)
 
 	outer.add_child(HSeparator.new())
@@ -226,29 +226,6 @@ func _supply_health_color(pct: float) -> Color:
 		return HudPanelTheme.high_risk_color(light_theme)
 	else:
 		return HudPanelTheme.bad_color(light_theme)
-
-## Feeds real banked-resource state (via vci_tracker.gd's mapping) into
-## the VCI binding added to CURComplianceMonitor. The monitor here is a
-## throwaway, scene-tree-free instance -- update_vital_continuity() only
-## touches the C++ machine object, not anything that needs to be in the
-## tree (unlike the per-level monitors in governance_level.gd/
-## advocate_level.gd, which also load configured regulations on _ready()
-## -- this one has none to load).
-func _compute_vci(state: Dictionary) -> Dictionary:
-	var computed = VCITracker.compute(state)
-	var monitor = CURComplianceMonitor.new()
-	var handle = monitor.register_entity("commonwealth-vci", monitor.EC_CIVIC, monitor.SUBJ_INFRASTRUCTURE, "Aevoria Commonwealth")
-	var score = monitor.update_vital_continuity(handle, computed["inputs"], int(Time.get_unix_time_from_system()))
-	var band = monitor.get_vital_continuity_band()
-	var band_name = monitor.vital_continuity_band_name(band)
-	var result = {
-		"score": score,
-		"band_name": band_name,
-		"band_color": _band_color(band),
-		"categories": computed["categories"],
-	}
-	monitor.free()
-	return result
 
 func _band_color(band: int) -> Color:
 	match band:
