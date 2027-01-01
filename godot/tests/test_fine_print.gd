@@ -150,6 +150,7 @@ func test_leaving_the_combines_loan_too_long_loses() -> void:
 	var level = await _open()
 	_press(level, COMBINE_LOAN + ["refinery", "supplier", "close", "close", "probe", "close"])
 	runner.check(level._result_label.text.contains("grown to 104"), "the free half year is over")
+	runner.check(level._result_label.text.contains("costs 114") and level._status_label.text.contains("you owe 114"), "and the text and the header agree on the price")
 	runner.check(not _can_press(level, "combine"), "and there isn't enough to pay it off")
 	_press(level, ["close"])
 	runner.check(not level.independent(), "still owing")
@@ -164,6 +165,7 @@ func test_building_with_the_last_credit_loses() -> void:
 	var level = await _open()
 	_press(level, ["refinery", "close"])
 	runner.check(level._over and level._treasury < 0, "the bills can't be paid")
+	runner.check(level._status_label.text.contains("Out of money in quarter 1"), "and it doesn't say the year is over")
 	runner.check(_can_press(level, "again"), "try again")
 	await _close(level)
 
