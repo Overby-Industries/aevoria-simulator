@@ -19,6 +19,11 @@ const CycleStatusPanel = preload("res://scripts/cycle_status_panel.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
 const TierPicker = preload("res://scripts/tier_picker.gd")
+const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+
+## The roster's height and the monument's top when the window has room.
+const ROSTER_HEIGHT := 500.0
+const MONUMENT_Y := 630.0
 
 const FACTION_IDS = [
 	LevelCatalog.AEVORIA_COMMONWEALTH,
@@ -28,6 +33,8 @@ const FACTION_IDS = [
 
 var _faction_id = LevelCatalog.AEVORIA_COMMONWEALTH
 var _founders_monument: CanvasLayer
+var _roster_panel: PanelContainer
+var _roster_scroll: ScrollContainer
 
 func _ready() -> void:
 	if LevelContext.faction_override != "":
@@ -48,6 +55,22 @@ func _ready() -> void:
 	_founders_monument.embedded_mode = true
 	add_child(_founders_monument)
 	_build_situation_view_button()
+	get_viewport().size_changed.connect(_fit_left_column)
+	_founders_monument.panel().minimum_size_changed.connect(_fit_left_column)
+	HudPanelTheme.watch(self, HudPanelTheme.SYSTEM_LOG_GROUP, _fit_left_column)
+	# Nothing in the column has its height until it is laid out.
+	_fit_left_column.call_deferred()
+
+## The left column is the roster, then the monument, then the system log. The
+## log is docked to the bottom, so on a short screen the monument moves up and
+## the roster, which scrolls, ends sooner.
+func _fit_left_column() -> void:
+	var monument = _founders_monument.panel()
+	# Moving a panel keeps the height it has, which before its wrapped text has
+	# a width is far too tall.
+	monument.reset_size()
+	monument.position.y = minf(MONUMENT_Y, HudPanelTheme.clear_top(self, HudPanelTheme.SYSTEM_LOG_GROUP) - monument.size.y)
+	HudPanelTheme.fit_list(_roster_panel, _roster_scroll, monument.position.y - HudPanelTheme.GAP, ROSTER_HEIGHT)
 
 func _build_ui() -> void:
 	var canvas = CanvasLayer.new()
@@ -60,6 +83,7 @@ func _build_ui() -> void:
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.position = Vector2(20, 20)
 	canvas.add_child(panel)
+	_roster_panel = panel
 
 	var panel_bg = GlassPanel.make(Color(0.05, 0.08, 0.15, 0.35), 1.0)
 	panel.add_child(panel_bg)
@@ -68,7 +92,8 @@ func _build_ui() -> void:
 	# there are five cards -- same off-screen-content bug that hit
 	# AssemblyBay earlier, same fix: cap the panel height and scroll.
 	var scroll = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(420, 500)
+	scroll.custom_minimum_size = Vector2(420, ROSTER_HEIGHT)
+	_roster_scroll = scroll
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	panel.add_child(scroll)

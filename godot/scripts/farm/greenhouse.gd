@@ -53,8 +53,6 @@ const EARTH_RADIUS := 22.0
 const SlotButtons = preload("res://scripts/farm/slot_buttons.gd")
 const CrewVoice = preload("res://scripts/farm/crew_voice.gd")
 const CropPicker = preload("res://scripts/farm/crop_picker.gd")
-# The HUD is laid out for a window this big. In a smaller one everything on screen shrinks to fit, until the room is left.
-const HUD_SIZE := Vector2(1600, 900)
 const TRAINING_SCENE := "res://scenes/GreenhouseTraining.tscn"      # the how-to-play training for new players (scripts/farm/training.gd)
 
 var bay: FarmBay
@@ -89,7 +87,6 @@ var _pitch := -0.42
 var _dist := 5.1
 var _orbiting := false
 var _msaa_before := Viewport.MSAA_DISABLED
-var _scale_before := 1.0
 
 # HUD
 var _status_label: Label
@@ -135,9 +132,6 @@ func _ready() -> void:
 
 	_msaa_before = get_viewport().msaa_3d
 	get_viewport().msaa_3d = Viewport.MSAA_4X       # the suit's plates and hoses have fine edges
-	_scale_before = get_window().content_scale_factor
-	get_window().size_changed.connect(_fit_window)
-	_fit_window()
 	_build_environment()
 	_build_room()
 	_build_beds()
@@ -148,15 +142,9 @@ func _ready() -> void:
 	_apply_camera()
 	_refresh_all()
 
-# Both belong to the window, not to this room, so the next scene gets them back as they were.
+# It belongs to the window, not to this room, so the next scene gets it back as it was.
 func _exit_tree() -> void:
-	get_window().size_changed.disconnect(_fit_window)
 	get_viewport().msaa_3d = _msaa_before
-	get_window().content_scale_factor = _scale_before
-
-func _fit_window() -> void:
-	var size := Vector2(get_window().size) / HUD_SIZE
-	get_window().content_scale_factor = clampf(minf(size.x, size.y), 0.4, 1.0)
 
 # ---------------------------------------------------------------------------------------------------------
 # the world

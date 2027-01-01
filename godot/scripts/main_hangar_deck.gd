@@ -26,6 +26,7 @@ const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const HangarBackdrop = preload("res://scripts/hangar_backdrop.gd")
+const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 
 ## One per bay card, in the order LevelCatalog.hangar_levels() returns them
 ## (Assembly Bay, then the production bays) -- the rainbow accent
@@ -38,9 +39,6 @@ const CARD_ACCENT_COLORS = [
 	Color("7b4fa6"),  # Electrolysis Bay -- violet
 	Color("e08a1e"),  # Repair Bay -- orange
 ]
-
-## Height of everything in the panel but the cards, plus the gap around it.
-const CARD_LIST_MARGIN := 210.0
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -114,12 +112,12 @@ func _build_ui(faction_id: String) -> void:
 	for i in range(levels.size()):
 		var accent = CARD_ACCENT_COLORS[i % CARD_ACCENT_COLORS.size()]
 		cards.add_child(_build_bay_card(levels[i], faction_id, state, accent))
+	# The list ends where the whole panel still clears the system log under it.
 	var fit_cards = func():
-		scroll.custom_minimum_size.y = minf(cards.get_combined_minimum_size().y,
-			get_viewport().get_visible_rect().size.y - CARD_LIST_MARGIN)
+		HudPanelTheme.fit_list(panel, scroll, HudPanelTheme.clear_top(self, HudPanelTheme.SYSTEM_LOG_GROUP), cards.get_combined_minimum_size().y)
 	cards.minimum_size_changed.connect(fit_cards)
 	get_viewport().size_changed.connect(fit_cards)
-	fit_cards.call()
+	HudPanelTheme.watch(self, HudPanelTheme.SYSTEM_LOG_GROUP, fit_cards)
 
 	outer.add_child(HSeparator.new())
 
@@ -128,6 +126,8 @@ func _build_ui(faction_id: String) -> void:
 	back_button.theme_type_variation = "AevoriaButton"
 	back_button.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn"))
 	outer.add_child(back_button)
+	# Once everything is in the panel, and again once the log has its size.
+	fit_cards.call_deferred()
 
 func _build_bay_card(level: Dictionary, faction_id: String, state: Dictionary, accent_color: Color) -> PanelContainer:
 	var card = PanelContainer.new()

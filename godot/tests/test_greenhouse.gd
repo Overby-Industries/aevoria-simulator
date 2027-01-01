@@ -217,9 +217,9 @@ func test_the_crew_counts_one_and_many() -> void:
 func test_every_slot_can_be_reached() -> void:
 	var window = runner.get_window()
 	var size_before = window.size
-	var scale_before = window.content_scale_factor
 	for size in [Vector2i(1600, 900), Vector2i(1152, 648), Vector2i(1920, 1080)]:
 		window.size = size
+		var scale = window.content_scale_factor
 		var room = await _enter(_state(64.0))
 		room.close_welcome()
 		await runner.get_tree().process_frame
@@ -239,7 +239,7 @@ func test_every_slot_can_be_reached() -> void:
 			for panel in panels:
 				runner.check(not panel.intersects(button), "slot %s clear of the panels at %s" % [key, size])
 		await _close(room)
-		runner.check_equal(window.content_scale_factor, scale_before, "the next level's scale")
+		runner.check_equal(window.content_scale_factor, scale, "the next level's scale")
 	window.size = size_before
 
 func test_training_plays_through_by_itself() -> void:

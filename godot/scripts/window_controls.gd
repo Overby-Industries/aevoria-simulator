@@ -7,6 +7,19 @@ extends Node
 ## game convention for toggling it, so it's handled once here globally
 ## rather than duplicated in every level script.
 
+## The HUD is laid out for a window at least this big. A smaller one shows it
+## scaled down instead of letting the panels cover each other; a bigger one
+## shows it at its normal size. The 3D scene behind is not scaled.
+const HUD_SIZE := Vector2(1600, 900)
+
+func _ready() -> void:
+	get_window().size_changed.connect(_fit_window)
+	_fit_window()
+
+func _fit_window() -> void:
+	var size := Vector2(get_window().size) / HUD_SIZE
+	get_window().content_scale_factor = clampf(minf(size.x, size.y), 0.4, 1.0)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 		var window = get_window()

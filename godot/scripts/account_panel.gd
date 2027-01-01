@@ -43,6 +43,7 @@ func _build_ui():
 	_panel = PanelContainer.new()
 	_panel.theme = ThemeBootstrap.theme
 	_panel.custom_minimum_size = Vector2(280, 0)
+	_panel.add_to_group(HudPanelTheme.ACCOUNT_GROUP)
 	# Must be in the tree before set_anchors_and_offsets_preset() is
 	# called -- it computes offsets against the real parent-area size,
 	# which isn't known correctly before add_child() (see

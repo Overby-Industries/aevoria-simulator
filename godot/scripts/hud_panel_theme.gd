@@ -14,8 +14,47 @@ extends RefCounted
 ## read on near-black glass (e.g. Color(0.6, 0.8, 0.95)) is nowhere near
 ## dark enough to read on white -- that decision should only be made once,
 ## not drift slightly different across four files.
+##
+## It also holds what the panels use to keep out of each other's way.
 
 const GlassPanel = preload("res://scripts/glass_panel.gd")
+
+## Panels that others have to keep clear of join these groups, so the ones
+## with room to give can measure them (see clear_top()).
+const ACCOUNT_GROUP := "hud_account_panel"
+const SYSTEM_LOG_GROUP := "hud_system_log"
+## Level panels along the top that the cycle readout must not sit on.
+const TOP_ROW_GROUP := "hud_top_row"
+
+## Space left between two panels that stack.
+const GAP := 12.0
+## A list that scrolls is never squeezed shorter than this.
+const LIST_MIN_HEIGHT := 100.0
+
+## Sets the height of the list in `panel` so that the panel ends by `bottom`,
+## without making the list taller than `most`. The panel has to be anchored to
+## the top of the screen.
+static func fit_list(panel: Control, scroll: ScrollContainer, bottom: float, most: float) -> void:
+	var other = panel.get_combined_minimum_size().y - scroll.get_combined_minimum_size().y
+	scroll.custom_minimum_size.y = clampf(bottom - panel.position.y - other, minf(LIST_MIN_HEIGHT, most), most)
+	# A panel keeps its old height when something in it gets shorter. This lets
+	# go of it. Setting size would also fix the panel's x where it is now, which
+	# on a window being resized is not yet where a right-docked one belongs.
+	panel.offset_bottom = panel.offset_top
+
+## Calls `changed` whenever `group`'s panel moves or changes size.
+static func watch(node: Node, group: String, changed: Callable) -> void:
+	var other := node.get_tree().get_first_node_in_group(group) as Control
+	if other:
+		other.item_rect_changed.connect(changed)
+
+## The y a panel stacked above `group`'s panel has to end by, or the bottom
+## margin of the screen when the level has no such panel.
+static func clear_top(node: Node, group: String) -> float:
+	var below := node.get_tree().get_first_node_in_group(group) as Control
+	if below == null:
+		return node.get_viewport().get_visible_rect().size.y - 20.0
+	return below.get_global_rect().position.y - GAP
 
 static func panel_variation(light: bool) -> String:
 	return "AevoriaPanel" if light else "GlassPanelFrame"
