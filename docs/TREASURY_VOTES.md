@@ -52,4 +52,5 @@ The Code doesn't permit proxy voting in the General Assembly
 (`cur/governance/pddc-governance-mechanics.md` §1.6(d)). Nothing here
 delegates a vote, so the question is still open.
 
-The General Assembly is in [GENERAL_ASSEMBLY.md](GENERAL_ASSEMBLY.md).
+The General Assembly is in [GENERAL_ASSEMBLY.md](GENERAL_ASSEMBLY.md), and
+borrowing is in [BORROWING.md](BORROWING.md).

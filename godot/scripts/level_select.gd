@@ -230,7 +230,8 @@ func _build_level_card(level: Dictionary, state: Dictionary) -> PanelContainer:
 
 	var complete = state["completed_levels"].has(level["id"])
 	var title = Label.new()
-	title.text = "%s%s" % [level["title"], "  [DONE]" if complete else ""]
+	var is_goal = _faction_id == LevelCatalog.AEVORIA_COMMONWEALTH and level["id"] == DifficultyTier.goal(state["tier"])
+	title.text = "%s%s%s" % [level["title"], "  [TIER %d GOAL]" % state["tier"] if is_goal else "", "  [DONE]" if complete else ""]
 	inner.add_child(title)
 
 	var objective = Label.new()

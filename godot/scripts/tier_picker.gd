@@ -105,7 +105,7 @@ func _refresh() -> void:
 		_start_button.text = "Replace my saved game"
 		_back_button.text = "Go back"
 	else:
-		_detail.text = "%s\n\n%s" % [DifficultyTier.TIERS[tier]["situation"], DifficultyTier.summary(tier, _modifiers())]
+		_detail.text = "%s\n\n%s" % [DifficultyTier.situation(tier), DifficultyTier.summary(tier, _modifiers())]
 		_start_button.text = "Start at Tier %d" % tier
 		_back_button.text = "Cancel"
 
