@@ -71,6 +71,12 @@ static func miss_upkeep(state: Dictionary) -> Dictionary:
 	_store(state, hit_id, hit)
 	return {"ship_id": hit_id, "failed": not hit.provides_service()}
 
+## For a ship that's already broken when the game starts (difficulty_tier.gd).
+static func fail(state: Dictionary, ship_id: String) -> void:
+	var service := unit(state, ship_id)
+	service.miss_upkeep()
+	_store(state, ship_id, service)
+
 static func repair(state: Dictionary, ship_id: String) -> bool:
 	return _pay_for(state, ship_id, REPAIR_COST, func(service): return service.repair())
 

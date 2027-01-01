@@ -24,7 +24,7 @@ static func _path(faction_id: String) -> String:
 	return "%s/%s.json" % [DIR, faction_id]
 
 static func new_state(faction_id: String) -> Dictionary:
-	return {"faction_id": faction_id, "tier": 0, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}}
+	return {"faction_id": faction_id, "tier": 0, "modifiers": [], "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}}
 
 static func has_save(faction_id: String) -> bool:
 	return FileAccess.file_exists(_path(faction_id))
@@ -46,6 +46,7 @@ static func load_state(faction_id: String) -> Dictionary:
 	# Which difficulty tier this game started at (difficulty_tier.gd). JSON
 	# gives it back as a float.
 	parsed["tier"] = int(parsed.get("tier", 0))
+	parsed["modifiers"] = parsed.get("modifiers", [])
 	parsed["resources"] = parsed.get("resources", {})
 	parsed["completed_levels"] = parsed.get("completed_levels", [])
 	parsed["built_infrastructure"] = parsed.get("built_infrastructure", {})

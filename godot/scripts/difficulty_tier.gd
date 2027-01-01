@@ -14,6 +14,7 @@ extends RefCounted
 ## nobody else's.
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 
 ## stations: sectors held, the home station included.
@@ -57,6 +58,18 @@ const TIERS = [
 	},
 ]
 
+## The design document's modifiers that the game can already act on. Its other
+## four need things that aren't built: faction disposition, a faction inside
+## the Commonwealth, threat events and First Contact.
+const RESOURCE_SCARCITY = "resource_scarcity"
+const LEGACY_SYSTEMS = "legacy_systems"
+const BLIND_GOVERNANCE = "blind_governance"
+const MODIFIERS = {
+	RESOURCE_SCARCITY: {"name": "Resource Scarcity", "effect": "Half of those supplies"},
+	LEGACY_SYSTEMS: {"name": "Legacy Systems", "effect": "Half of those ships start broken"},
+	BLIND_GOVERNANCE: {"name": "Blind Governance", "effect": "Capture Risk isn't shown"},
+}
+
 const SHIP_NAMES = {
 	"shelter": "Founding Habitat",
 	"power": "Founding Reactor",
@@ -67,7 +80,7 @@ const SHIP_NAMES = {
 static func title(tier: int) -> String:
 	return "Tier %d: %s" % [tier, TIERS[tier]["name"]]
 
-static func summary(tier: int) -> String:
+static func summary(tier: int, modifiers: Array = []) -> String:
 	var start: Dictionary = TIERS[tier]
 	var stations: int = start["stations"]
 	var lines = ["%d station%s, %d biological and %d silicon-based residents" % [
@@ -82,13 +95,25 @@ static func summary(tier: int) -> String:
 			start["ships"], "" if start["ships"] == 1 else "s"])
 	else:
 		lines.append("No ships")
+	for modifier in modifiers:
+		lines.append("%s: %s" % [MODIFIERS[modifier]["name"], MODIFIERS[modifier]["effect"]])
 	return "\n".join(lines)
 
+## Tier 0 has no supplies to halve and no ships to break.
+static func modifier_applies(modifier: String, tier: int) -> bool:
+	match modifier:
+		RESOURCE_SCARCITY:
+			return TIERS[tier]["cycles_banked"] > 0
+		LEGACY_SYSTEMS:
+			return TIERS[tier]["ships"] > 0
+	return true
+
 ## The faction's save file on its first day.
-static func starting_home(faction_id: String, tier: int) -> Dictionary:
+static func starting_home(faction_id: String, tier: int, modifiers: Array = []) -> Dictionary:
 	var start: Dictionary = TIERS[tier]
 	var state = FactionHomeBase.new_state(faction_id)
 	state["tier"] = tier
+	state["modifiers"] = modifiers.duplicate()
 	if start["cycles_banked"] > 0:
 		var upkeep = SolarSystemState.upkeep_for(start["stations"] * start["biological"], start["stations"] * start["silicon"])
 		for resource_name in upkeep:
@@ -97,7 +122,14 @@ static func starting_home(faction_id: String, tier: int) -> Dictionary:
 			state["resources"][resource_name] = start["reserves"]
 	for category in SHIP_NAMES:
 		for i in start["ships"]:
-			state["built_infrastructure"].get_or_add(category, []).append("%s %d" % [SHIP_NAMES[category], i + 1])
+			var ship_id = "%s %d" % [SHIP_NAMES[category], i + 1]
+			state["built_infrastructure"].get_or_add(category, []).append(ship_id)
+			# Every other ship, the first one included.
+			if modifiers.has(LEGACY_SYSTEMS) and i % 2 == 0:
+				InfrastructureCondition.fail(state, ship_id)
+	if modifiers.has(RESOURCE_SCARCITY):
+		for resource_name in state["resources"]:
+			state["resources"][resource_name] *= 0.5
 	return state
 
 ## The sector table with this faction's stations swapped for the tier's. Every
@@ -125,11 +157,12 @@ static func starting_claims(claims: Dictionary, faction_id: String, tier: int) -
 ## Replaces the faction's saved game. The old files are kept beside the new
 ## ones with a .bak ending, one game back. Ship designs and the shared cycle
 ## clock carry on.
-static func start_new_game(faction_id: String, tier: int) -> void:
+static func start_new_game(faction_id: String, tier: int, modifiers: Array = []) -> void:
 	FactionHomeBase.back_up(faction_id)
 	SolarSystemState.back_up()
-	FactionHomeBase.save_state(starting_home(faction_id, tier))
+	FactionHomeBase.save_state(starting_home(faction_id, tier, modifiers))
 	var world = SolarSystemState.load_state()
 	world["claims"] = starting_claims(world["claims"], faction_id, tier)
 	SolarSystemState.save_state(world)
-	SystemLog.log("New game at %s." % title(tier))
+	var names = modifiers.map(func(modifier): return MODIFIERS[modifier]["name"])
+	SystemLog.log("New game at %s%s." % [title(tier), "" if names.is_empty() else " with " + ", ".join(names)])

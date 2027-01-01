@@ -76,7 +76,7 @@ func test_rivals_keep_their_stations() -> void:
 func _open(replaces_save: bool, picks: Array) -> Node:
 	var picker = TierPicker.new()
 	picker.replaces_save = replaces_save
-	picker.picked.connect(func(tier): picks.append(tier))
+	picker.picked.connect(func(tier, modifiers): picks.append([tier, modifiers]))
 	runner.add_child(picker)
 	return picker
 
@@ -94,7 +94,7 @@ func test_picker_asks_before_replacing_a_game() -> void:
 	picker._start_button.pressed.emit()
 	runner.check_equal(picks, [], "a new tier is asked about again")
 	picker._start_button.pressed.emit()
-	runner.check_equal(picks, [2], "the second press starts it")
+	runner.check_equal(picks, [[2, []]], "the second press starts it")
 	picker.queue_free()
 	await runner.get_tree().process_frame
 
@@ -103,7 +103,48 @@ func test_picker_starts_a_first_game_at_once() -> void:
 	var picker = _open(false, picks)
 	picker._tier_buttons[4].pressed.emit()
 	picker._start_button.pressed.emit()
-	runner.check_equal(picks, [4], "no game to replace")
+	runner.check_equal(picks, [[4, []]], "no game to replace")
 	picker._back_button.pressed.emit()
 	await runner.get_tree().process_frame
 	runner.check(not is_instance_valid(picker), "cancel closes it")
+
+func test_modifiers_change_the_start() -> void:
+	var plain = DifficultyTier.starting_home(US, 2)
+	var scarce = DifficultyTier.starting_home(US, 2, [DifficultyTier.RESOURCE_SCARCITY])
+	for resource_name in plain["resources"]:
+		runner.check_equal(scarce["resources"][resource_name], plain["resources"][resource_name] / 2.0, "half the " + resource_name)
+
+	for tier in range(1, DifficultyTier.TIERS.size()):
+		var legacy = DifficultyTier.starting_home(US, tier, [DifficultyTier.LEGACY_SYSTEMS])
+		for category in DifficultyTier.SHIP_NAMES:
+			runner.check_equal(InfrastructureCondition.count_working(legacy, category), DifficultyTier.TIERS[tier]["ships"] / 2, "tier %d working %s" % [tier, category])
+
+## A modifier that would do nothing at a tier can't be picked there, and isn't
+## saved if it was ticked before the tier changed.
+func test_picker_drops_modifiers_that_do_nothing() -> void:
+	var picks: Array = []
+	var picker = _open(false, picks)
+	picker._tier_buttons[1].pressed.emit()
+	for button in picker._modifier_buttons.values():
+		button.button_pressed = true
+	picker._start_button.pressed.emit()
+	picker._tier_buttons[0].pressed.emit()
+	runner.check(picker._modifier_buttons[DifficultyTier.LEGACY_SYSTEMS].disabled, "no ships to break at Tier 0")
+	picker._start_button.pressed.emit()
+	runner.check_equal(picks, [[1, DifficultyTier.MODIFIERS.keys()], [0, [DifficultyTier.BLIND_GOVERNANCE]]], "what was picked")
+	picker.queue_free()
+	await runner.get_tree().process_frame
+
+func test_blind_governance_hides_capture_risk() -> void:
+	var level = load("res://scenes/TreasuryVoteLevel.tscn").instantiate()
+	runner.add_child(level)
+	var display = level.hud.fsm_display
+	display.hide_capture_risk = true
+	var hidden: String = display._capture_risk_label.text
+	level.monitor.update_capture_risk({"ici": 90.0, "thi": 10.0}, 99)
+	runner.check_equal(display._capture_risk_label.text, hidden, "no reading")
+	display.hide_capture_risk = false
+	level.monitor.update_capture_risk({"ici": 95.0, "thi": 5.0}, 100)
+	runner.check(display._capture_risk_label.text != hidden, "shown without the modifier")
+	level.queue_free()
+	await runner.get_tree().process_frame

@@ -24,6 +24,18 @@ The design gives no numbers, so these are game balance. To change them, edit
 A higher tier is harder for one reason so far: more people need more food,
 water and Steel every day. Tier 4 uses 16 times the Steel that Tier 0 does.
 
+## Modifiers
+
+Three of the design's seven modifiers can be switched on in the picker:
+
+| Modifier | What it does |
+|---|---|
+| Resource Scarcity | Halves every starting resource |
+| Legacy Systems | Half the starting ships of each kind (rounded up) start broken. The Repair Bay fixes them for 5 Steel each |
+| Blind Governance | The compliance panel doesn't show Capture Risk, so you have to spot a capture attempt from the record |
+
+The first two do nothing at Tier 0, so the picker greys them out there.
+
 ## What happens to a saved game
 
 - Starting a new game replaces the Commonwealth's save, and the picker asks
@@ -36,6 +48,6 @@ water and Steel every day. Tier 4 uses 16 times the Steel that Tier 0 does.
 ## Not built yet
 
 Each tier's own threats and victory condition, the limits on which parts of
-the Code are available, and the seven modifiers (Hostile Start, Resource
-Scarcity and the rest). The design only describes the Commonwealth's rise, so
+the Code are available, and the other four modifiers: Hostile Start, Internal
+Dissent, Accelerated Threats and First Contact. The design only describes the Commonwealth's rise, so
 the Combine and the Flotilla have no tiers.

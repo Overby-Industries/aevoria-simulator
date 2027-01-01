@@ -6,7 +6,7 @@ extends CanvasLayer
 
 const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
 
-signal picked(tier: int)
+signal picked(tier: int, modifiers: Array)
 
 ## Set both before add_child().
 var tier: int = 0
@@ -14,6 +14,7 @@ var replaces_save: bool = false
 
 var _confirming: bool = false
 var _tier_buttons: Array = []
+var _modifier_buttons: Dictionary = {}  # modifier -> Button
 var _detail: Label
 var _start_button: Button
 var _back_button: Button
@@ -48,8 +49,19 @@ func _ready() -> void:
 	outer.add_child(HSeparator.new())
 	_detail = _make_label("", 13)
 	# Room for the longest tier, so the window doesn't jump between them.
-	_detail.custom_minimum_size = Vector2(520, 150)
+	_detail.custom_minimum_size = Vector2(520, 205)
 	outer.add_child(_detail)
+
+	outer.add_child(_make_label("Make it harder:", 13))
+	var modifier_row = HBoxContainer.new()
+	outer.add_child(modifier_row)
+	for modifier in DifficultyTier.MODIFIERS:
+		var button = _make_button(DifficultyTier.MODIFIERS[modifier]["name"], func(): _select(tier))
+		button.toggle_mode = true
+		button.tooltip_text = DifficultyTier.MODIFIERS[modifier]["effect"]
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_modifier_buttons[modifier] = button
+		modifier_row.add_child(button)
 
 	var row = HBoxContainer.new()
 	outer.add_child(row)
@@ -59,6 +71,10 @@ func _ready() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(button)
 	_refresh()
+
+func _modifiers() -> Array:
+	return _modifier_buttons.keys().filter(func(modifier):
+		return _modifier_buttons[modifier].button_pressed and DifficultyTier.modifier_applies(modifier, tier))
 
 func _select(new_tier: int) -> void:
 	tier = new_tier
@@ -70,7 +86,7 @@ func _on_start() -> void:
 		_confirming = true
 		_refresh()
 		return
-	picked.emit(tier)
+	picked.emit(tier, _modifiers())
 
 func _on_back() -> void:
 	if _confirming:
@@ -82,12 +98,14 @@ func _on_back() -> void:
 func _refresh() -> void:
 	for i in _tier_buttons.size():
 		_tier_buttons[i].set_pressed_no_signal(i == tier)
+	for modifier in _modifier_buttons:
+		_modifier_buttons[modifier].disabled = not DifficultyTier.modifier_applies(modifier, tier)
 	if _confirming:
 		_detail.text = "This replaces your saved Commonwealth game: its resources, stations, ships in service and finished levels.\n\nYour ship designs and the other factions' games stay."
 		_start_button.text = "Replace my saved game"
 		_back_button.text = "Go back"
 	else:
-		_detail.text = "%s\n\n%s" % [DifficultyTier.TIERS[tier]["situation"], DifficultyTier.summary(tier)]
+		_detail.text = "%s\n\n%s" % [DifficultyTier.TIERS[tier]["situation"], DifficultyTier.summary(tier, _modifiers())]
 		_start_button.text = "Start at Tier %d" % tier
 		_back_button.text = "Cancel"
 
