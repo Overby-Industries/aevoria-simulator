@@ -84,7 +84,7 @@ func refresh() -> void:
 	_needs_button.visible = not needs.is_empty()
 	_needs_button.text = "Get what your people need: %s. Pay what you can, owe the rest" % _amounts(needs)
 	_pay_button.visible = debt > 0.0
-	_pay_button.disabled = SupplyTrade.banked(buyer, SupplyTrade.CURRENCY) <= 0.0
+	_pay_button.disabled = float(buyer["resources"].get(SupplyTrade.CURRENCY, 0.0)) <= 0.0
 	_pay_button.text = "Pay what you owe"
 
 func _on_buy(resource: String) -> void:
@@ -129,15 +129,15 @@ func _price_list() -> String:
 		parts.append("%s for a unit of %s" % [String.num(SupplyTrade.PRICES[resource], 1), resource])
 	return ", ".join(parts)
 
-func _owed(buyer: Dictionary) -> String:
-	var owed = SupplyTrade.debt(buyer)
-	return "nothing" if owed <= 0.0 else "%s %s" % [FactionHomeBase.amount_text(owed), SupplyTrade.CURRENCY]
-
 func _amounts(supplies: Dictionary) -> String:
 	var parts = []
 	for resource in supplies:
 		parts.append("%s %s" % [FactionHomeBase.amount_text(supplies[resource]), resource])
 	return " and ".join(parts)
+
+func _owed(buyer: Dictionary) -> String:
+	var owed = SupplyTrade.debt(buyer)
+	return "nothing" if owed <= 0.0 else "%s %s" % [FactionHomeBase.amount_text(owed), SupplyTrade.CURRENCY]
 
 func _make_label(color: Color) -> Label:
 	var label = Label.new()

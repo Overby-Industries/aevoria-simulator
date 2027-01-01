@@ -264,8 +264,8 @@ func _refresh():
 	for i in range(RECIPES.size()):
 		var recipe = RECIPES[i]
 		var have = float(state["resources"].get(recipe["input_resource"], 0.0))
-		_recipe_buttons[i].disabled = have < recipe["input_amount"]
-		_recipe_buttons[i].tooltip_text = "" if have >= recipe["input_amount"] else "Need %.1f %s (have %.1f)." % [recipe["input_amount"], recipe["input_resource"], have]
+		_recipe_buttons[i].disabled = not FactionHomeBase.holds(state["resources"], recipe["input_resource"], recipe["input_amount"])
+		_recipe_buttons[i].tooltip_text = "" if not _recipe_buttons[i].disabled else "Need %.1f %s (have %.1f)." % [recipe["input_amount"], recipe["input_resource"], have]
 
 func _on_smelt_pressed(recipe_index: int):
 	var recipe = RECIPES[recipe_index]

@@ -106,10 +106,7 @@ func refresh() -> void:
 	var totals = SolarSystemState.total_population(_faction_id)
 	var cost = SolarSystemState.upkeep_cost(_faction_id)
 	var state = FactionHomeBase.load_state(_faction_id)
-	var short = false
-	for resource_name in cost.keys():
-		if FactionHomeBase.is_short(state["resources"], resource_name, cost[resource_name]):
-			short = true
+	var short = not FactionHomeBase.covers(state["resources"], cost)
 
 	_header.text = "CYCLE %d" % cycle
 	_pop_label.text = "Population: %d biological, %d silicon-based" % [totals["biological"], totals["silicon"]]

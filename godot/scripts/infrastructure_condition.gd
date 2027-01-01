@@ -12,6 +12,8 @@ extends RefCounted
 ## and leaves loading and saving to the caller, so tests never touch a
 ## player's save.
 
+const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+
 const REPAIR_COST = 5.0     # Steel
 const REINFORCE_COST = 3.0  # Steel
 const PARTS = "Steel"
@@ -87,9 +89,9 @@ static func reinforce(state: Dictionary, ship_id: String) -> bool:
 static func _pay_for(state: Dictionary, ship_id: String, cost: float, step: Callable) -> bool:
 	var banked := float(state["resources"].get(PARTS, 0.0))
 	var service := unit(state, ship_id)
-	if banked < cost or not step.call(service):
+	if not FactionHomeBase.holds(state["resources"], PARTS, cost) or not step.call(service):
 		return false
-	state["resources"][PARTS] = banked - cost
+	state["resources"][PARTS] = FactionHomeBase.settle(banked - cost)
 	_store(state, ship_id, service)
 	return true
 

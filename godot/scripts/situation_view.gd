@@ -482,10 +482,7 @@ func _current_faction() -> String:
 ## speculatively, so an unaffordable multi-line cost never partially
 ## spends before failing on a later line.
 static func _can_afford(resources: Dictionary, cost: Dictionary) -> bool:
-	for resource_name in cost.keys():
-		if FactionHomeBase.is_short(resources, resource_name, cost[resource_name]):
-			return false
-	return true
+	return FactionHomeBase.covers(resources, cost)
 
 ## "have/need" for whichever cost lines are actually short -- feeds the
 ## tooltip on every disabled cost-gated button below, so hovering a grayed-
@@ -494,8 +491,10 @@ static func _can_afford(resources: Dictionary, cost: Dictionary) -> bool:
 static func _missing_resources_text(resources: Dictionary, cost: Dictionary) -> String:
 	var parts: Array = []
 	for resource_name in cost.keys():
-		if FactionHomeBase.is_short(resources, resource_name, cost[resource_name]):
-			parts.append("%s %.1f/%.1f" % [resource_name, float(resources.get(resource_name, 0.0)), cost[resource_name]])
+		var have = float(resources.get(resource_name, 0.0))
+		var need = float(cost[resource_name])
+		if not FactionHomeBase.holds(resources, resource_name, need):
+			parts.append("%s %.1f/%.1f" % [resource_name, have, need])
 	return ", ".join(parts)
 
 func _refresh_detail_panel() -> void:
