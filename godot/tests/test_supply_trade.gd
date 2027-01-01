@@ -1,0 +1,121 @@
+extends RefCounted
+
+## Buying the Commonwealth's food and water (supply_trade.gd) and the panel
+## for it.
+
+const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
+const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const LevelCatalog = preload("res://scripts/level_catalog.gd")
+const SupplyTrade = preload("res://scripts/supply_trade.gd")
+const SupplyTradePanel = preload("res://scripts/supply_trade_panel.gd")
+
+const US = LevelCatalog.AEVORIA_COMMONWEALTH
+const FLOTILLA = LevelCatalog.NOMAD_FLOTILLA
+const COMBINE = LevelCatalog.OLIGARCH_COMBINE
+const UPKEEP = {"Food": 2.4, "Potable Water": 2.4, "Steel": 2.8}
+
+var runner
+
+func _home(faction_id: String, resources: Dictionary) -> Dictionary:
+	var state = FactionHomeBase.new_state(faction_id)
+	state["resources"] = resources
+	return state
+
+func _check_banked(state: Dictionary, resource: String, expected: float, what: String) -> void:
+	var banked = float(state["resources"].get(resource, 0.0))
+	runner.check(is_equal_approx(banked, expected), "%s: expected %s %s, got %s" % [what, expected, resource, banked])
+
+func test_buying_pays_us() -> void:
+	var us = _home(US, {"Food": 50.0, "H2O": 4.0, "PGM": 1.0})
+	var them = _home(FLOTILLA, {"PGM": 12.0})
+	runner.check_equal(SupplyTrade.buy(them, us, UPKEEP, "Food"), 10.0, "Food bought")
+	_check_banked(them, "Food", 10.0, "the buyer")
+	_check_banked(us, "Food", 40.0, "us")
+	_check_banked(them, "PGM", 2.0, "the buyer")
+	_check_banked(us, "PGM", 11.0, "us")
+	runner.check_equal(SupplyTrade.debt(them), 0.0, "nothing owed")
+
+	runner.check_equal(SupplyTrade.buy(them, us, UPKEEP, "H2O"), 2.5, "H2O for the last 2 PGM")
+	runner.check_equal(SupplyTrade.buy(them, us, UPKEEP, "Food"), 0.0, "nothing without PGM")
+	_check_banked(them, "PGM", 0.0, "the buyer")
+
+func test_we_keep_our_own_people_fed() -> void:
+	var us = _home(US, {"Food": 5.4})
+	var them = _home(COMBINE, {"PGM": 100.0})
+	runner.check(is_equal_approx(SupplyTrade.buy(them, us, UPKEEP, "Food"), 3.0), "all but one cycle")
+	runner.check_equal(SupplyTrade.buy(them, us, UPKEEP, "Food"), 0.0, "and no more")
+	runner.check_equal(SupplyTrade.buy(them, us, UPKEEP, "Potable Water"), 0.0, "nor what we don't have")
+	runner.check(SupplyTrade.needs(_home(FLOTILLA, {}), us, UPKEEP, UPKEEP).is_empty(), "on account neither")
+
+func test_nobody_goes_hungry_for_want_of_pgm() -> void:
+	var us = _home(US, {"Food": 50.0, "Potable Water": 50.0})
+	var them = _home(FLOTILLA, {"Food": 1.0, "PGM": 0.8})
+	var got = SupplyTrade.cover_needs(them, us, UPKEEP, UPKEEP)
+	runner.check(is_equal_approx(got["Food"], 1.4) and is_equal_approx(got["Potable Water"], 2.4), "exactly what was lacking: %s" % [got])
+	_check_banked(us, "PGM", 0.8, "they pay what they have")
+	runner.check(is_equal_approx(SupplyTrade.debt(them), 3.0), "and owe the rest: %s" % SupplyTrade.debt(them))
+
+	runner.check(SupplyTrade.cover_needs(them, us, UPKEEP, UPKEEP).is_empty(), "covered is covered")
+	them["resources"]["Food"] = 0.0
+	runner.check(is_equal_approx(SupplyTrade.cover_needs(them, us, UPKEEP, UPKEEP)["Food"], 2.4), "owing doesn't stop the next one")
+	runner.check(is_equal_approx(SupplyTrade.debt(them), 5.4), "which is added: %s" % SupplyTrade.debt(them))
+
+	them["resources"]["PGM"] = 5.0
+	runner.check_equal(SupplyTrade.buy(them, us, UPKEEP, "Food"), 0.0, "anything more waits until it's paid")
+	runner.check_equal(SupplyTrade.pay_debt(them, us), 5.0, "a part payment")
+	them["resources"]["PGM"] = 5.0
+	runner.check(is_equal_approx(SupplyTrade.pay_debt(them, us), 0.4), "the rest, and no more than that")
+	runner.check(SupplyTrade.debt(them) == 0.0, "nothing owed: %s" % SupplyTrade.debt(them))
+	runner.check(SupplyTrade.buy(them, us, UPKEEP, "Food") > 0.0, "and they can buy again")
+
+## A rich tier shouldn't be able to buy for less than nothing, and a trade
+## makes nothing out of thin air.
+func test_trades_balance() -> void:
+	for tier in DifficultyTier.TIERS.size():
+		var us = DifficultyTier.starting_home(US, tier)
+		var them = DifficultyTier.starting_home(COMBINE, tier)
+		var before = {}
+		for resource in ["Food", "Potable Water", "H2O", "PGM"]:
+			before[resource] = float(us["resources"].get(resource, 0.0)) + float(them["resources"].get(resource, 0.0))
+		for i in 40:
+			SupplyTrade.buy(them, us, UPKEEP, ["Food", "Potable Water", "H2O"][i % 3])
+			SupplyTrade.cover_needs(them, us, UPKEEP, UPKEEP)
+			SupplyTrade.pay_debt(them, us)
+		for resource in before:
+			var after = float(us["resources"].get(resource, 0.0)) + float(them["resources"].get(resource, 0.0))
+			runner.check(absf(after - before[resource]) < 0.001, "%s at tier %d: %s, then %s" % [resource, tier, before[resource], after])
+			runner.check(float(us["resources"].get(resource, 0.0)) >= 0.0 and float(them["resources"].get(resource, 0.0)) >= 0.0, "no %s below zero" % resource)
+
+func test_panel_sells_and_shows_who_owes() -> void:
+	var states = {US: _home(US, {"Food": 500.0, "Potable Water": 500.0, "H2O": 500.0}), FLOTILLA: _home(FLOTILLA, {"PGM": 4.0}), COMBINE: _home(COMBINE, {})}
+	var panel = SupplyTradePanel.new(FLOTILLA)
+	panel.use_save = false
+	panel.states = states
+	runner.add_child(panel)
+	var trades = [0]
+	panel.traded.connect(func(): trades[0] += 1)
+	runner.check_equal(panel._buy_buttons["Food"].text, "Buy 4.0 Food for 4.0 PGM", "what 4 PGM buys")
+	panel._buy_buttons["Food"].pressed.emit()
+	runner.check(panel._buy_buttons["Food"].disabled and panel._buy_buttons["H2O"].disabled, "nothing left to pay with")
+	runner.check(panel._needs_button.visible, "but people still need water")
+	panel._needs_button.pressed.emit()
+	runner.check(not panel._needs_button.visible, "now they have it")
+	runner.check(panel._pay_button.visible and panel._pay_button.disabled, "the debt shows, and can't be paid yet")
+	runner.check_equal(trades[0], 2, "trades")
+	runner.check(SystemLog.get_recent(1)[0]["text"].begins_with("[Trade] "), "trades are published")
+
+	var ours = SupplyTradePanel.new(US)
+	ours.use_save = false
+	ours.states = states
+	runner.add_child(ours)
+	var owed = SupplyTrade.debt(states[FLOTILLA])
+	runner.check(owed > 0.0 and ours._label.text.contains("%s owes us %.1f PGM" % [LevelCatalog.faction_label(FLOTILLA), owed]), "we see who owes us: %s" % ours._label.text)
+	runner.check(ours._buy_buttons.is_empty(), "and don't sell to ourselves")
+	states[FLOTILLA]["resources"]["PGM"] = 100.0
+	panel.refresh()
+	panel._pay_button.pressed.emit()
+	ours.refresh()
+	runner.check(ours._label.text.contains("Nobody owes us anything"), "until it's paid")
+	panel.queue_free()
+	ours.queue_free()
+	await runner.get_tree().process_frame

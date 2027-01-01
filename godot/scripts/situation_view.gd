@@ -26,6 +26,7 @@ const SimpleShapes = preload("res://scripts/simple_shapes.gd")
 const FactionVisuals = preload("res://scripts/faction_visuals.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const Starfield = preload("res://scripts/starfield.gd")
+const SupplyTradePanel = preload("res://scripts/supply_trade_panel.gd")
 const SpaceEnvironment = preload("res://scripts/space_environment.gd")
 
 const WIDE_OFFSET = Vector3(0, 26, 11)
@@ -90,6 +91,7 @@ var _detail_label: Label
 var _expand_button: Button
 var _enter_button: Button
 var _civil_label: Label
+var _trade_panel: SupplyTradePanel
 var _inspect_button: Button
 var _zoom_out_button: Button
 var _grow_bio_button: Button
@@ -406,6 +408,11 @@ func _build_ui() -> void:
 	outer.add_child(_status_label)
 
 	outer.add_child(HSeparator.new())
+	_trade_panel = SupplyTradePanel.new(_current_faction())
+	_trade_panel.traded.connect(_refresh_ui)
+	outer.add_child(_trade_panel)
+
+	outer.add_child(HSeparator.new())
 
 	var back_button = Button.new()
 	back_button.text = "Back to Level Select"
@@ -536,9 +543,11 @@ func _refresh_civil_panel() -> void:
 		"Supply cycles run automatically, once per real 24h day.",
 	]
 	if short:
-		lines.append("WARNING: population is at risk of starving -- not enough banked to cover the next automatic supply cycle. Grow greenhouse/electrolysis/refinery production before adding more population.")
+		lines.append("WARNING: population is at risk of starving -- not enough banked to cover the next automatic supply cycle. Grow greenhouse/electrolysis/refinery production before adding more population%s." % ("" if faction_id == LevelCatalog.AEVORIA_COMMONWEALTH else ", or buy from the Commonwealth below"))
 	_civil_label.text = "\n".join(lines)
 	_civil_label.add_theme_color_override("font_color", Color(0.95, 0.55, 0.5) if short else Color(0.75, 0.85, 0.95))
+
+	_trade_panel.refresh()
 
 	var selected_claim = _claims.get(_selected_sector_id)
 	var owns_selected = selected_claim != null and selected_claim["faction_id"] == faction_id

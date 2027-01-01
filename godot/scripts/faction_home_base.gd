@@ -24,7 +24,7 @@ static func _path(faction_id: String) -> String:
 	return "%s/%s.json" % [DIR, faction_id]
 
 static func new_state(faction_id: String) -> Dictionary:
-	return {"faction_id": faction_id, "tier": 0, "modifiers": [], "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}, "greenhouse": {}, "steady_days": 0, "steady_goal_met": false}
+	return {"faction_id": faction_id, "tier": 0, "modifiers": [], "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}, "greenhouse": {}, "supply_debt": 0.0, "steady_days": 0, "steady_goal_met": false}
 
 static func has_save(faction_id: String) -> bool:
 	return FileAccess.file_exists(_path(faction_id))
@@ -57,6 +57,8 @@ static func load_state(faction_id: String) -> Dictionary:
 	# The farm in the Greenhouse Bay, in FarmBay.get_state()'s terms; empty
 	# until the faction first goes there (greenhouse_supplies.gd).
 	parsed["greenhouse"] = parsed.get("greenhouse", {})
+	# PGM owed to the Commonwealth for food and water (supply_trade.gd).
+	parsed["supply_debt"] = float(parsed.get("supply_debt", 0.0))
 	parsed["steady_days"] = int(parsed.get("steady_days", 0))
 	parsed["steady_goal_met"] = parsed.get("steady_goal_met", false)
 	return parsed
