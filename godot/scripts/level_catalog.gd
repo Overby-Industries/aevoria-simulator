@@ -220,6 +220,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/FinePrintLevel.tscn",
 		},
 		{
+			"id": "governance_only_housekeeping",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Only Housekeeping",
+			"objective": "Seven changes to your constitution arrive at once, filed as housekeeping. You have ten days to find out which ones aren't and take them to the Court.",
+			"scene_path": "res://scenes/HousekeepingLevel.tscn",
+		},
+		{
 			"id": "oligarch_boardroom_capture",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": OLIGARCH_COMBINE,

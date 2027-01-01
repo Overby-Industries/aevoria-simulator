@@ -7,8 +7,8 @@ extends RefCounted
 ##
 ## Nothing here makes a tier harder by itself. A higher tier starts with more
 ## people on more stations, and they all need feeding every supply cycle
-## (solar_system_state.gd's upkeep). Tier 1 has its own threats and victory
-## condition as a level. The other tiers' aren't built yet.
+## (solar_system_state.gd's upkeep). Tiers 1 and 2 have a level each for
+## their own threats and victory condition. The other tiers' aren't built yet.
 ##
 ## Only the Commonwealth has tiers, because the document describes its rise and
 ## nobody else's.
@@ -47,6 +47,7 @@ const TIERS = [
 		"situation": "Several installations and a mining fleet, and enough weight in the market to make enemies.",
 		"stations": 3, "biological": 10, "silicon": 20,
 		"cycles_banked": 7, "reserves": 30.0, "ships": 2,
+		"goal": "governance_only_housekeeping",
 	},
 	{
 		"name": "The Siege",
