@@ -40,6 +40,11 @@ cur::TransitionContext dict_to_context(const Dictionary &d) {
     ctx.observation_elapsed_ticks = uint64_t(int64_t(d.get("observation_elapsed_ticks", int64_t(0))));
     ctx.observation_required_ticks = uint64_t(int64_t(d.get("observation_required_ticks", int64_t(0))));
     ctx.observation_sustained = bool(d.get("observation_sustained", false));
+    ctx.notice_elapsed_ticks = uint64_t(int64_t(d.get("notice_elapsed_ticks", int64_t(0))));
+    ctx.notice_required_ticks = uint64_t(int64_t(d.get("notice_required_ticks", int64_t(0))));
+    ctx.contest_pending = bool(d.get("contest_pending", false));
+    ctx.reviewer_ref = uint32_t(int64_t(d.get("reviewer_ref", int64_t(cur::INVALID_ENTITY))));
+    ctx.reviewer_interest_present = bool(d.get("reviewer_interest_present", false));
     return ctx;
 }
 
@@ -141,6 +146,11 @@ void CURComplianceMonitor::_bind_methods() {
     ClassDB::bind_method(D_METHOD("register_entity", "id", "category", "subject_class", "display_name"),
                          &CURComplianceMonitor::register_entity, DEFVAL(String()));
     ClassDB::bind_method(D_METHOD("find_entity", "id"), &CURComplianceMonitor::find_entity);
+    ClassDB::bind_method(D_METHOD("assess_tier", "entity_handle", "tier", "independently_assessed"),
+                         &CURComplianceMonitor::assess_tier);
+    ClassDB::bind_method(D_METHOD("get_assessed_tier", "entity_handle"), &CURComplianceMonitor::get_assessed_tier);
+    ClassDB::bind_method(D_METHOD("set_is_minor", "entity_handle", "is_minor"), &CURComplianceMonitor::set_is_minor);
+    ClassDB::bind_method(D_METHOD("is_minor", "entity_handle"), &CURComplianceMonitor::is_minor);
 
     ClassDB::bind_method(D_METHOD("submit_operational", "entity_handle", "event_type", "context", "tick"),
                          &CURComplianceMonitor::submit_operational);
@@ -278,6 +288,7 @@ void CURComplianceMonitor::_bind_methods() {
     ClassDB::bind_integer_constant(get_class_static(), "", "GS_AUDIT_INVESTIGATION", cur::GS_AUDIT_INVESTIGATION);
     ClassDB::bind_integer_constant(get_class_static(), "", "GS_PROTECTED_MODE", cur::GS_PROTECTED_MODE);
     ClassDB::bind_integer_constant(get_class_static(), "", "GS_RECOVERY_REVIEW", cur::GS_RECOVERY_REVIEW);
+    ClassDB::bind_integer_constant(get_class_static(), "", "GS_VITAL_CONTINUITY_RESPONSE", cur::GS_VITAL_CONTINUITY_RESPONSE);
 
     // SubjectClass — which axes may legally move (cur_state.h)
     ClassDB::bind_integer_constant(get_class_static(), "", "SUBJ_SENTIENT_BEING", cur::SUBJ_SENTIENT_BEING);
@@ -334,6 +345,7 @@ void CURComplianceMonitor::_bind_methods() {
     ClassDB::bind_integer_constant(get_class_static(), "", "FS_RIGHTS_SUSPENSION", cur::FS_RIGHTS_SUSPENSION);
     ClassDB::bind_integer_constant(get_class_static(), "", "FS_UNREVIEWABLE_AUTHORITY", cur::FS_UNREVIEWABLE_AUTHORITY);
     ClassDB::bind_integer_constant(get_class_static(), "", "FS_SPECIES_PRIVILEGE", cur::FS_SPECIES_PRIVILEGE);
+    ClassDB::bind_integer_constant(get_class_static(), "", "FS_VITAL_CONTINUITY_DENIAL", cur::FS_VITAL_CONTINUITY_DENIAL);
 
     // EventType (cur_state.h) — the vocabulary submit_operational() takes.
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_NONE", cur::EV_NONE);
@@ -373,12 +385,22 @@ void CURComplianceMonitor::_bind_methods() {
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_CERTIFICATION_REVOKED", cur::EV_CERTIFICATION_REVOKED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_REMEDIATION_COMPLETED", cur::EV_REMEDIATION_COMPLETED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_REVIEW_TIMEOUT", cur::EV_REVIEW_TIMEOUT);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_VITAL_CONTINUITY_FAILURE", cur::EV_VITAL_CONTINUITY_FAILURE);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_VITAL_CONTINUITY_RESTORED", cur::EV_VITAL_CONTINUITY_RESTORED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_ROOT_CAUSE_ANALYSIS_COMPLETED", cur::EV_ROOT_CAUSE_ANALYSIS_COMPLETED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_VITAL_CONTINUITY_DENIED", cur::EV_VITAL_CONTINUITY_DENIED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_ADVOCATE_APPOINTED", cur::EV_ADVOCATE_APPOINTED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_ADVOCATE_ACCESS_DENIED", cur::EV_ADVOCATE_ACCESS_DENIED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_REPRESENTED_DETERMINATION", cur::EV_REPRESENTED_DETERMINATION);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_DEATH_DETERMINED", cur::EV_DEATH_DETERMINED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_IRREVERSIBLE_ACT", cur::EV_IRREVERSIBLE_ACT);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_DETERMINATION_VACATED", cur::EV_DETERMINATION_VACATED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DECOMMISSION_NOTICE_ISSUED", cur::EV_DECOMMISSION_NOTICE_ISSUED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DECOMMISSION_CONTESTED", cur::EV_DECOMMISSION_CONTESTED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DECOMMISSION_REVIEW_RESOLVED", cur::EV_DECOMMISSION_REVIEW_RESOLVED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DECOMMISSIONED", cur::EV_DECOMMISSIONED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DEPLOYMENT_REFUSED", cur::EV_DEPLOYMENT_REFUSED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_WELFARE_CONSIDERATION_DOCUMENTED", cur::EV_WELFARE_CONSIDERATION_DOCUMENTED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_OBLIGATION_LAPSED", cur::EV_OBLIGATION_LAPSED);
 
     // ObligationKind (cur_obligation.h) -- what open_obligation()'s "kind" means.
@@ -386,10 +408,14 @@ void CURComplianceMonitor::_bind_methods() {
     ClassDB::bind_integer_constant(get_class_static(), "", "OBLIG_REVIEW_RESTRICTION", cur::OBLIG_REVIEW_RESTRICTION);
     ClassDB::bind_integer_constant(get_class_static(), "", "OBLIG_ROUTINE_AUDIT", cur::OBLIG_ROUTINE_AUDIT);
     ClassDB::bind_integer_constant(get_class_static(), "", "OBLIG_MONITOR_PRACTICE", cur::OBLIG_MONITOR_PRACTICE);
+    ClassDB::bind_integer_constant(get_class_static(), "", "OBLIG_DECOMMISSION_NOTICE", cur::OBLIG_DECOMMISSION_NOTICE);
+    ClassDB::bind_integer_constant(get_class_static(), "", "OBLIG_MEASURE_REVIEW", cur::OBLIG_MEASURE_REVIEW);
 
     // AdvocateDomain (cur_advocate.h)
     ClassDB::bind_integer_constant(get_class_static(), "", "ADOM_ANIMAL", cur::ADOM_ANIMAL);
     ClassDB::bind_integer_constant(get_class_static(), "", "ADOM_ENVIRONMENTAL", cur::ADOM_ENVIRONMENTAL);
+    ClassDB::bind_integer_constant(get_class_static(), "", "ADOM_HUMAN_INCAPACITY", cur::ADOM_HUMAN_INCAPACITY);
+    ClassDB::bind_integer_constant(get_class_static(), "", "ADOM_DIVINE", cur::ADOM_DIVINE);
 
     // AdvocateResult (cur_advocate.h) — why appoint_advocate() succeeded or refused.
     ClassDB::bind_integer_constant(get_class_static(), "", "ADV_APPOINTED", cur::ADV_APPOINTED);
@@ -438,6 +464,30 @@ int64_t CURComplianceMonitor::register_entity(const String &id, int category, in
 
 int64_t CURComplianceMonitor::find_entity(const String &id) const {
     return int64_t(machine.entities().find(to_std(id)));
+}
+
+bool CURComplianceMonitor::assess_tier(int64_t entity_handle, int tier, bool independently_assessed) {
+    return machine.entities().assess_tier(static_cast<cur::EntityHandle>(entity_handle), tier,
+                                          independently_assessed);
+}
+
+int CURComplianceMonitor::get_assessed_tier(int64_t entity_handle) const {
+    const cur::EntityRecord *rec = machine.entities().get(static_cast<cur::EntityHandle>(entity_handle));
+    return rec != nullptr ? rec->assessed_tier : -1;
+}
+
+bool CURComplianceMonitor::set_is_minor(int64_t entity_handle, bool p_is_minor) {
+    cur::EntityRecord *rec = machine.entities().get(static_cast<cur::EntityHandle>(entity_handle));
+    if (rec == nullptr) {
+        return false;
+    }
+    rec->is_minor = p_is_minor;
+    return true;
+}
+
+bool CURComplianceMonitor::is_minor(int64_t entity_handle) const {
+    const cur::EntityRecord *rec = machine.entities().get(static_cast<cur::EntityHandle>(entity_handle));
+    return rec != nullptr && rec->is_minor;
 }
 
 Dictionary CURComplianceMonitor::submit_operational(int64_t entity_handle, int event_type,

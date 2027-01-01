@@ -59,6 +59,8 @@ void CURGodotBridge::_bind_methods() {
     ClassDB::bind_integer_constant(get_class_static(), "", "GUARD_ADVOCATE_CLEARED", cur::guard::ADVOCATE_CLEARED);
     ClassDB::bind_integer_constant(get_class_static(), "", "GUARD_DETERMINATION_INDEPENDENT", cur::guard::DETERMINATION_INDEPENDENT);
     ClassDB::bind_integer_constant(get_class_static(), "", "GUARD_DEATH_INTERVAL_ELAPSED", cur::guard::DEATH_INTERVAL_ELAPSED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "GUARD_DECOMMISSION_NOTICE_ELAPSED", cur::guard::DECOMMISSION_NOTICE_ELAPSED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "GUARD_INDEPENDENT_REVIEW_COMPLETE", cur::guard::INDEPENDENT_REVIEW_COMPLETE);
 
     // FaultClass (cur_state.h)
     ClassDB::bind_integer_constant(get_class_static(), "", "FC_NONE", cur::FC_NONE);
@@ -78,6 +80,7 @@ void CURGodotBridge::_bind_methods() {
     ClassDB::bind_integer_constant(get_class_static(), "", "FS_RIGHTS_SUSPENSION", cur::FS_RIGHTS_SUSPENSION);
     ClassDB::bind_integer_constant(get_class_static(), "", "FS_UNREVIEWABLE_AUTHORITY", cur::FS_UNREVIEWABLE_AUTHORITY);
     ClassDB::bind_integer_constant(get_class_static(), "", "FS_SPECIES_PRIVILEGE", cur::FS_SPECIES_PRIVILEGE);
+    ClassDB::bind_integer_constant(get_class_static(), "", "FS_VITAL_CONTINUITY_DENIAL", cur::FS_VITAL_CONTINUITY_DENIAL);
 
     // EventType (cur_state.h) — the vocabulary a regulation's event_triggers and
     // a monitor's submit_operational() calls are drawn from.
@@ -118,6 +121,23 @@ void CURGodotBridge::_bind_methods() {
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_CERTIFICATION_REVOKED", cur::EV_CERTIFICATION_REVOKED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_REMEDIATION_COMPLETED", cur::EV_REMEDIATION_COMPLETED);
     ClassDB::bind_integer_constant(get_class_static(), "", "EV_REVIEW_TIMEOUT", cur::EV_REVIEW_TIMEOUT);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_VITAL_CONTINUITY_FAILURE", cur::EV_VITAL_CONTINUITY_FAILURE);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_VITAL_CONTINUITY_RESTORED", cur::EV_VITAL_CONTINUITY_RESTORED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_ROOT_CAUSE_ANALYSIS_COMPLETED", cur::EV_ROOT_CAUSE_ANALYSIS_COMPLETED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_VITAL_CONTINUITY_DENIED", cur::EV_VITAL_CONTINUITY_DENIED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_ADVOCATE_APPOINTED", cur::EV_ADVOCATE_APPOINTED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_ADVOCATE_ACCESS_DENIED", cur::EV_ADVOCATE_ACCESS_DENIED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_REPRESENTED_DETERMINATION", cur::EV_REPRESENTED_DETERMINATION);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DEATH_DETERMINED", cur::EV_DEATH_DETERMINED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_IRREVERSIBLE_ACT", cur::EV_IRREVERSIBLE_ACT);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DETERMINATION_VACATED", cur::EV_DETERMINATION_VACATED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DECOMMISSION_NOTICE_ISSUED", cur::EV_DECOMMISSION_NOTICE_ISSUED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DECOMMISSION_CONTESTED", cur::EV_DECOMMISSION_CONTESTED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DECOMMISSION_REVIEW_RESOLVED", cur::EV_DECOMMISSION_REVIEW_RESOLVED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DECOMMISSIONED", cur::EV_DECOMMISSIONED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_DEPLOYMENT_REFUSED", cur::EV_DEPLOYMENT_REFUSED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_WELFARE_CONSIDERATION_DOCUMENTED", cur::EV_WELFARE_CONSIDERATION_DOCUMENTED);
+    ClassDB::bind_integer_constant(get_class_static(), "", "EV_OBLIGATION_LAPSED", cur::EV_OBLIGATION_LAPSED);
 }
 
 CURGodotBridge::CURGodotBridge() {}

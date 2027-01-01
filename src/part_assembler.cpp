@@ -5,6 +5,7 @@
 #include "procedural_art_generator.h"
 
 #include <godot_cpp/classes/image.hpp>
+#include <godot_cpp/classes/mesh.hpp>
 #include <godot_cpp/classes/standard_material3d.hpp>
 #include <godot_cpp/core/math.hpp>
 #include <godot_cpp/variant/basis.hpp>
@@ -49,6 +50,18 @@ void collect_mesh_instances(Node3D *node, std::vector<MeshInstance3D *> &out) {
     for (int i = 0; i < node->get_child_count(); ++i) {
         collect_mesh_instances(Object::cast_to<Node3D>(node->get_child(i)), out);
     }
+}
+
+bool has_uvs(const Ref<Mesh> &mesh) {
+    if (mesh.is_null() || mesh->get_surface_count() == 0) {
+        return true;  // nothing to project onto
+    }
+    const Array arrays = mesh->surface_get_arrays(0);
+    if (arrays.size() <= Mesh::ARRAY_TEX_UV) {
+        return false;
+    }
+    const PackedVector2Array uvs = arrays[Mesh::ARRAY_TEX_UV];
+    return !uvs.is_empty();
 }
 
 }  // namespace
@@ -234,8 +247,30 @@ Node3D *PartAssembler::assemble(const Ref<AssemblyBlueprint> &blueprint) {
         // hand-verify winding on every custom face.
         material->set_cull_mode(BaseMaterial3D::CULL_DISABLED);
 
+        // An imported model may carry no UVs (Helga's XFLR5 export doesn't),
+        // and without them every vertex samples the same texel and the skin
+        // comes out as one flat color. Those meshes get the same texture
+        // projected from three sides instead, stretched to cover the largest
+        // of them once so the pattern stays one scale across the ship and
+        // the texture's edge never shows as a seam.
+        float projected_size = 0.0f;
         for (MeshInstance3D *mesh_instance : mesh_instances) {
-            mesh_instance->set_material_override(material);
+            if (!has_uvs(mesh_instance->get_mesh())) {
+                projected_size = Math::max(projected_size, float(mesh_instance->get_aabb().get_longest_axis_size()));
+            }
+        }
+
+        for (MeshInstance3D *mesh_instance : mesh_instances) {
+            if (projected_size <= 0.0f || has_uvs(mesh_instance->get_mesh())) {
+                mesh_instance->set_material_override(material);
+                continue;
+            }
+            const float scale = 1.0f / projected_size;
+            Ref<StandardMaterial3D> projected = material->duplicate();
+            projected->set_flag(BaseMaterial3D::FLAG_UV1_USE_TRIPLANAR, true);
+            projected->set_uv1_scale(Vector3(scale, scale, scale));
+            projected->set_uv1_offset(mesh_instance->get_aabb().position * -scale);
+            mesh_instance->set_material_override(projected);
         }
     }
 

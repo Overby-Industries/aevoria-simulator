@@ -167,7 +167,7 @@ python -m SCons platform=windows target=template_debug -j4
 
 Full build/run/troubleshooting details, project layout, and how to make
 your own changes (including the procedural graphics system — every ship,
-resource node, and room prop is code-generated, no imported 3D models) live
+resource node, and room prop is code-generated except Helga's hull) live
 in [CONTRIBUTING.md](CONTRIBUTING.md) and
 [docs/GRAPHICS_GUIDE.md](docs/GRAPHICS_GUIDE.md).
 

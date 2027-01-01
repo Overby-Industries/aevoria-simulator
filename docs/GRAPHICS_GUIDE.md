@@ -1,7 +1,8 @@
 # Graphics Guide: procedural art, ship parts, and level props
 
-Aevoria's visuals are entirely code-generated — no imported 3D models, no
-texture files. This is deliberate: it means anyone who can edit a GDScript
+Aevoria's visuals are code-generated, with one exception: Helga's hull is
+an imported 3D model (see "Imported models" below). There are no texture
+files. This is deliberate: it means anyone who can edit a GDScript
 dictionary can change the look of a ship, a resource node, or a room prop,
 without a modeling tool in the loop. This doc explains the three systems
 that make that true, and — the important part — **which changes need a C++
@@ -45,7 +46,12 @@ is the C++ that turns a `mesh_recipe` dictionary into an actual mesh).
 {"shape": "capsule", "radius": 0.5, "height": 1.0}
 ```
 
-**`"winged_fuselage"`** — the SSTO hull's shape. A capsule body + a tapered
+Cylinders and capsules stand upright (their long axis is Y). Ships run along
+Z, with the nose at -Z, so anything that should lie along the ship — a
+thruster, a drill arm, a rocket-shaped hull — needs `"axis": "z"` as well.
+
+**`"winged_fuselage"`** — the SSTO hull's fallback shape, used only if its
+imported model is removed. A capsule body + a tapered
 nose cone + a mirrored pair of swept delta wings, all in one composite part.
 ```gdscript
 {
@@ -61,10 +67,17 @@ nose cone + a mirrored pair of swept delta wings, all in one composite part.
     "wing_y_offset": -3.05,     # where along the body the wings attach (0 = center, negative = toward the tail)
 }
 ```
-All nine keys are plain floats — this is the one to reach for if you want to
-change the SSTO's proportions yourself (`ssto_hull_helga` in
-`part_catalog.gd`). **No rebuild needed** — this whole shape is driven by
-data, even though the shape-*builder* itself is C++.
+All nine keys are plain floats. **No rebuild needed** — this whole shape is
+driven by data, even though the shape-*builder* itself is C++.
+
+### Imported models
+
+A part with `imported_model` set to a scene shows that instead of its
+`mesh_recipe`. `ssto_hull_helga` is the one that does, with
+`models/helga_hull.tscn`. Sockets, stats and skins work the same either way.
+A model with no UVs still takes a skin: `PartAssembler` projects the texture
+onto it. [godot/models/README.md](../godot/models/README.md) covers where
+the model came from and how to replace it.
 
 **Scale convention: 1 Godot unit = 1 meter.** Every hull and accessory in
 `part_catalog.gd` is sized to real-world aerospace proportions (Helga's
@@ -344,8 +357,8 @@ To make a new button match: `button.theme_type_variation = "GlassButton"`.
 
 ## Quick recipe: "I want to change X"
 
-- **"Make the SSTO's wings bigger"** → `part_catalog.gd`, `ssto_hull.mesh_recipe`,
-  bump `wing_span`/`wing_root_chord`. No rebuild.
+- **"Change the SSTO's shape"** → replace `godot/models/helga.glb` (see
+  `godot/models/README.md`). No rebuild.
 - **"Add a chair next to the desk in Greenhouse Bay"** → `greenhouse_bay.gd`,
   copy `_spawn_desk()`, change the box sizes, call it from `_ready()`. No rebuild.
 - **"Make the Refinery furnaces glow a different color"** →

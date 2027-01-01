@@ -52,6 +52,16 @@ public:
                             const String &display_name = String());
     int64_t find_entity(const String &id) const;
 
+    // CUR-S.1 §1.2, CUR-S.4 §4.2. Every entity starts at Tier 2, the
+    // precautionary default. Going below 2 is refused (returns false, changes
+    // nothing) unless the assessment was independent. get_assessed_tier()
+    // returns -1 for an unknown entity.
+    bool assess_tier(int64_t entity_handle, int tier, bool independently_assessed);
+    int get_assessed_tier(int64_t entity_handle) const;
+    // CUR-H.6 §6.5: a flag, deliberately not an age.
+    bool set_is_minor(int64_t entity_handle, bool p_is_minor);
+    bool is_minor(int64_t entity_handle) const;
+
     // --- stepping -------------------------------------------------------------
     Dictionary submit_operational(int64_t entity_handle, int event_type,
                                   const Dictionary &context, int64_t tick);
@@ -123,7 +133,7 @@ public:
     // --- violations -----------------------------------------------------------------
     Array get_violations_for(const String &entity_id) const;
 
-    // --- advocate registry, CUR-A §7.7 / CUR-E §1.6 -----------------------------------
+    // --- advocate registry, CUR-A §7.7 / CUR-E §1.6 / CUR-H.5 §5.7(g) / CUR-D.5 §5.5 -----------------------------------
     // Representation of interests that cannot speak for themselves. Confers no
     // authority over any being -- cur::AdvocateRegistry::confers_authority() is
     // false unconditionally; nothing here produces a measure, sanction, or
