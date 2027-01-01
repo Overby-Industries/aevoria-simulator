@@ -76,6 +76,32 @@ is built around that directly -- the only score that exists for a Nomad
 run is the Flotilla's own Vital Continuity Index, because nobody else is
 keeping a ledger on their behalf.
 
+## Using the Commonwealth's supplies
+
+Each faction lives on its own supplies, and nothing draws on another's. A
+faction that wants the Commonwealth's food or water buys it, in the Situation
+View under "Buy from the Commonwealth" (`supply_trade.gd`).
+
+- **Price:** 1 PGM for a unit of Food or Potable Water, 0.8 for a unit of H2O.
+  That's about what it takes to mine and make one yourself. The PGM goes to
+  the Commonwealth's Commons.
+- **How much:** up to 10 units at a time, as long as the Commonwealth keeps
+  its own people's next supply cycle.
+- **A faction that can't pay** still gets the Food and Potable Water its
+  people lack for their next supply cycle. It pays what it can and owes the
+  rest. There is no interest, and it can't buy more than that until it has
+  paid. Played as the Commonwealth, the same place shows who owes us.
+- **Votes:** paying or owing changes nothing about who votes or how a vote
+  counts.
+
+This is trade between institutions, which the Code allows (CUR-X.6 §6.3). What
+it rules out is refusing or selling a necessity to a being: CREF §4 guarantees
+food and water, and CREF §6 puts refusing or monetizing them among its gravest
+violations. CREF speaks for the Commonwealth, and the other factions are
+outside it. Supplying their people on account anyway is this game's choice,
+and it is why the bill goes to the faction and never stops a meal. Every trade
+goes in the system log, since CUR-X.6 §6.6 has larger ones published.
+
 ## Why this shape, not a military one
 
 A "the Commonwealth defeats the Combine" story is a war game with CUR
