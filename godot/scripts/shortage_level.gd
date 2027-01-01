@@ -86,7 +86,7 @@ func _start() -> void:
 	_council.trigger(_incident, percent_short())
 	_report(monitor.EV_VITAL_CONTINUITY_FAILURE)
 	SystemLog.log("[Crisis] PAP-ECON-02 triggered: water is %d%% short. Council formed for 72 hours." % percent_short())
-	_say("The water recycler has failed, and the crew needs 72 hours to fix it. You're the water expert on the council. Below %d tonnes, life support loses pressure, unless it gets first call. The ice hauler still needs %d hours of fuel from a depot in full use. Then it's %d hours to fetch %d tonnes." % [
+	_say("The water recycler has failed. That's the violation on record, and the crew needs 72 hours to fix it. You're the council's water expert. Below %d tonnes, life support loses pressure, unless it gets first call. The ice hauler still needs %d hours of fuel from a depot in full use. Then it's %d hours to fetch %d tonnes." % [
 		PRESSURE_MARK, HAULER_FUELLING * HOURS_PER_ACTION, HAULER_FLIGHT * HOURS_PER_ACTION, HAULER_ICE])
 
 func percent_short() -> int:
@@ -140,7 +140,7 @@ func _pass_time(text: String) -> void:
 		text += " Then life support loses pressure. Crews get everyone to the shelters in time, but air, food and cooling have all failed, and that's what the council was there to stop."
 	elif not _sitting():
 		_report(monitor.EV_VITAL_CONTINUITY_RESTORED)
-		SystemLog.log("[Crisis] Recycler running again with %d tonnes left. Council dissolved at hour 72." % _tank)
+		SystemLog.log("[Crisis] Recycler running again with %d tonne%s left. Council dissolved at hour 72." % [_tank, "" if _tank == 1 else "s"])
 		text += " At hour 72 the recycler starts up again. Life support never went short, the rationing ends, and the council ends with it."
 	_say(text)
 

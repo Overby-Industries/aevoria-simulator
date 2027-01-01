@@ -39,6 +39,7 @@ func test_the_shortage_triggers_the_protocol() -> void:
 func test_life_support_holds() -> void:
 	var level = await _open()
 	runner.check_equal(level.monitor.get_compliance_state(level._operator), level.monitor.KS_VIOLATION, "failed recycler")
+	runner.check(level._result_label.text.contains("violation on record"), "and the level says that's the violation")
 	_press(level, ["foundry", "route"])
 	runner.check(level._hauler_left(), "24 hours of fuel sends the hauler")
 	_press(level, ["depot", "pools"])
