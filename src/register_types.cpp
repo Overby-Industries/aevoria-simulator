@@ -6,6 +6,7 @@
 #include "alarm_system.h"
 #include "simulation_controller.h"
 #include "miner_swarm.h"
+#include "vital_service_unit.h"
 #include "my_class.h"
 #include "procedural_art_generator.h"
 #include "cur_godot_bridge.h"
@@ -31,6 +32,7 @@ void initialize_aevoria_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<AlarmSystem>();
     ClassDB::register_class<SimulationController>();
     ClassDB::register_class<MinerSwarm>();
+    ClassDB::register_class<VitalServiceUnit>();
     ClassDB::register_class<MyClass>();
     ClassDB::register_class<ProceduralArtGenerator>();
     ClassDB::register_class<CURGodotBridge>();

@@ -67,8 +67,8 @@ registers a single throwaway `"commonwealth-vci"` entity for this.
 This is the actual game-design work: turning real banked-resource state
 (`FactionHomeBase`) into the four category scores above. **Most of VCI's
 ~20 sub-measures have no backing game system yet** — there's no comms
-network, no failure-and-repair model, no multi-citizen population/equity
-model. Rather than fake those, every sub-measure is either:
+network and no multi-citizen population/equity model. Rather than fake those,
+every sub-measure is either:
 
 - **`"tracked": true`** — computed from a real banked resource, scaled
   0-100 against a target amount in `vci_tracker.gd`'s `TARGETS` dict
@@ -98,7 +98,8 @@ Current mapping:
 | Infrastructure Resilience | Reserve capacity | tracked — banked `PGM`/`Gold`/`Platinum`/`Steel` |
 | | Life-support surplus | tracked — `O2`/`Potable Water`/`Food` banked *beyond* their Biological Life Support target, a second reserve-capacity signal from the same resources |
 | | System redundancy | tracked — average across Shelter/Power/Sanitation/Healthcare of distinct built ships *beyond* `BUILT_TARGETS`' base "sufficient" count |
-| | Recovery capability / distribution network reliability | baseline — no system yet |
+| | Recovery capability | tracked — share of failed ships that have been repaired (see below); baseline until something has failed |
+| | Distribution network reliability | baseline — no system yet |
 | Accessibility | Service availability | tracked — banked `CompliancePoints`, as a thin proxy for "the CUR/governance apparatus is functioning" |
 | | Distribution effectiveness / equity / consistency | baseline — only one faction/player exists, nothing to be inequitable about yet |
 
@@ -107,6 +108,19 @@ Current mapping:
 **Life-support surplus scoring**: `vci_tracker.gd`'s `_surplus(resources, key)` scores `(banked - target) / target`, clamped 0-100 — banking a full second target's worth beyond what Biological Life Support already needs reads as 100. This double-counts the same banked resource across two categories on purpose: a stockpile beyond immediate needs is a real resilience signal distinct from "are current needs met," which is exactly what FOUNDATION-003 §11 means by Infrastructure Resilience as opposed to the raw life-support scores.
 
 **System redundancy scoring**: `_redundancy_availability(state, category)` reuses the exact same `built_infrastructure` arrays as Shelter/Power/Sanitation/Healthcare above (`mark_infrastructure_built` dedupes by *ship id*, not part id, so a player who saves 6 differently-named habitat ships already produces the data this needs) — 0 at `BUILT_TARGETS`' base count (that's "sufficient," not "redundant" yet), 100 at 2x that count. Averaged across all four categories so backup shelter with zero backup power doesn't read as fully redundant. No new part type was needed for this one, unlike Sanitation/Healthcare above — worth remembering the next time a sub-measure looks "blocked on a missing system": check whether the existing dedup-by-ship-id data already carries the signal before assuming it doesn't.
+
+**Recovery scoring**: a supply cycle that runs short of Steel (the spare parts in `solar_system_state.gd`'s upkeep) makes one built ship fail. It's the working ship with the fewest past failures, and never more than one per catch-up, however many days have passed. A failed ship stops counting toward Shelter/Power/Sanitation/Healthcare and System redundancy until it's repaired in the **Repair Bay** (`repair_bay.gd`, behind the Main Hangar Deck) for 5 Steel. 3 more Steel fixes the cause, and the ship then rides out its next missed upkeep. The score is `(failures - ships still down) / failures`.
+
+The states live in `core/vital_service.hpp`, in the order of FOUNDATION-013's response sequence. Restoring service comes before looking for the cause, so a ship that's still down can't be reinforced:
+
+| State | Missed upkeep | Repair | Fix the cause |
+|---|---|---|---|
+| Running | Failed | refused | refused |
+| Failed | no effect | Restored | refused |
+| Restored | Failed | refused | Reinforced |
+| Reinforced | Running | refused | refused |
+
+The costs are in `infrastructure_condition.gd`. They're a starting balance, like the resource `TARGETS`.
 
 ## How to make more of this real
 
@@ -125,11 +139,6 @@ Each new tracked sub-measure follows the same shape:
 
 Good next candidates, roughly in order of how little new infrastructure
 they'd need:
-- **Recovery capability** (Infrastructure Resilience) still needs an actual
-  failure/recovery simulation (something breaking and being repaired) to
-  mean anything real — unlike System redundancy above, "having spares"
-  and "successfully recovering from a failure" aren't the same claim, so
-  this one is still genuinely blocked on a system that doesn't exist yet.
 - **Distribution network reliability** and **Distribution effectiveness /
   access equity** (Accessibility) both need more than one faction/player
   actually playing at once to mean anything — natural to revisit once

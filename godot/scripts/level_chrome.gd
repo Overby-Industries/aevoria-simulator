@@ -82,7 +82,5 @@ func _process_due_cycles(faction_id: String) -> void:
 	var result = SolarSystemState.process_due_cycles(faction_id)
 	if int(result["cycles_run"]) <= 0:
 		return
-	SystemLog.log("[Solar System] %d supply cycle(s) elapsed in real time -- now at cycle %d." % [result["cycles_run"], result["cycle"]])
-	for shortfall_cycle in result["shortfalls"]:
-		SystemLog.log("[Solar System] WARNING: cycle %d ran short on upkeep -- resources were not enough to cover it." % shortfall_cycle)
+	SolarSystemState.log_due_cycles(result)
 	get_tree().call_group("cycle_status_panel", "refresh")

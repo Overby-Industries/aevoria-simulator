@@ -107,10 +107,11 @@ For anything visual, you have to actually launch it windowed and look.
 ```
 
 It prints PASS or FAIL per test and never writes to your save. The tests
-cover the CUR bindings, the part catalog, the miner swarms, and the
-Commonwealth's four governance levels (`godot/tests/`). To add one, write a `test_...` function in an existing
-file there, or a new file listed in `test_runner.gd`'s `TEST_SCRIPTS`. CI
-runs them on every pull request and also starts every scene once.
+cover the CUR bindings, the part catalog, the miner swarms, failures and
+repairs, and the Commonwealth's four governance levels (`godot/tests/`). To
+add one, write a `test_...` function in an existing file there, or a new file
+listed in `test_runner.gd`'s `TEST_SCRIPTS`. CI runs them on every pull
+request and also starts every scene once.
 
 ## Where levels live and how they're wired up
 

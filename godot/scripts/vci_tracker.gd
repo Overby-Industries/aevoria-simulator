@@ -10,8 +10,8 @@ extends RefCounted
 ## VCI has four top-level category scores (0-100, higher is better), each
 ## conceptually an average of several sub-measures (FOUNDATION-003 §11's
 ## "VCI Variables"). Some sub-measures have no backing game system yet --
-## no comms network, no failure-and-repair model, no multi-citizen
-## population/equity model -- so they're scored at a flat 100 (neutral,
+## no comms network, no multi-citizen population/equity model -- so
+## they're scored at a flat 100 (neutral,
 ## not a false "everything's fine") and marked `"tracked": false` so the
 ## UI can show them honestly instead of pretending they're real. Every
 ## `"tracked": true` entry below is computed from an actual resource
@@ -22,6 +22,8 @@ extends RefCounted
 ## considered fully sufficient; below that it scales linearly to 0. No
 ## consumption/decay model exists yet (resources only ever accumulate),
 ## so this is intentionally the simplest scoring that's still real.
+
+const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
 
 const TARGETS = {
 	"O2": 50.0,
@@ -53,10 +55,11 @@ static func _availability(resources: Dictionary, key: String) -> float:
 	var target = float(TARGETS.get(key, 1.0))
 	return clamp(banked / target * 100.0, 0.0, 100.0)
 
+## Only ships that are working count: one that has failed provides nothing
+## until it's repaired (infrastructure_condition.gd).
 static func _built_availability(state: Dictionary, category: String) -> float:
-	var built: Array = state.get("built_infrastructure", {}).get(category, [])
 	var target = float(BUILT_TARGETS.get(category, 1.0))
-	return clamp(float(built.size()) / target * 100.0, 0.0, 100.0)
+	return clamp(float(InfrastructureCondition.count_working(state, category)) / target * 100.0, 0.0, 100.0)
 
 ## System redundancy: distinct built ships *beyond* BUILT_TARGETS' "just
 ## sufficient" count. mark_infrastructure_built() already dedupes by ship
@@ -65,10 +68,16 @@ static func _built_availability(state: Dictionary, category: String) -> float:
 ## exists today, no new part type required. 0 at the base target (that's
 ## "sufficient," not "redundant" yet), 100 at 2x the base target.
 static func _redundancy_availability(state: Dictionary, category: String) -> float:
-	var built: Array = state.get("built_infrastructure", {}).get(category, [])
+	var working = InfrastructureCondition.count_working(state, category)
 	var base_target = float(BUILT_TARGETS.get(category, 1.0))
 	var full_redundancy_target = base_target * 2.0
-	return clamp((float(built.size()) - base_target) / (full_redundancy_target - base_target) * 100.0, 0.0, 100.0)
+	return clamp((float(working) - base_target) / (full_redundancy_target - base_target) * 100.0, 0.0, 100.0)
+
+## Share of the faction's failures it has repaired. Baseline until something
+## has failed: never having been tested isn't proof of being able to recover.
+static func _recovery_measure(state: Dictionary) -> Dictionary:
+	var score = InfrastructureCondition.recovery_score(state)
+	return {"label": "Recovery capability (failures repaired)", "score": score if score >= 0.0 else 100.0, "tracked": score >= 0.0}
 
 ## Share of the faction's AI miner swarms (faction_home_base.gd's
 ## save_swarms()) that are not in any of the given states, 0-100. A faction
@@ -148,7 +157,7 @@ static func compute(state: Dictionary) -> Dictionary:
 		{"label": "Reserve capacity (raw + refined materials)", "score": reserve_capacity, "tracked": true},
 		{"label": "Life-support surplus (O2/Water/Food above target)", "score": life_support_surplus, "tracked": true},
 		{"label": "System redundancy (2x built ships per category)", "score": redundancy, "tracked": true},
-		{"label": "Recovery capability", "score": 100.0, "tracked": false},
+		_recovery_measure(state),
 		{"label": "Distribution network reliability", "score": 100.0, "tracked": false},
 	])
 
