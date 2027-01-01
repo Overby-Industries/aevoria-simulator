@@ -20,6 +20,27 @@ extends RefCounted
 
 const DIR = "user://factions"
 
+## Amounts closer than this are the same amount. Sums of fractions, 6 people x
+## 0.4 Food for one, don't come back from a save file exactly, so without it a
+## faction holding just what it needs counts as a hair short.
+const ROUNDING := 0.000001
+
+## Whether `resources` holds `amount` of a resource.
+static func holds(resources: Dictionary, resource_name: String, amount: float) -> bool:
+	return float(resources.get(resource_name, 0.0)) > amount - ROUNDING
+
+## Whether `resources` holds everything `cost` asks for.
+static func covers(resources: Dictionary, cost: Dictionary) -> bool:
+	for resource_name in cost:
+		if not holds(resources, resource_name, float(cost[resource_name])):
+			return false
+	return true
+
+## What's left after taking one amount from another, with a sliver counted as
+## nothing.
+static func settle(amount: float) -> float:
+	return 0.0 if absf(amount) < ROUNDING else amount
+
 static func _path(faction_id: String) -> String:
 	return "%s/%s.json" % [DIR, faction_id]
 
@@ -96,10 +117,9 @@ static func add_resource(faction_id: String, resource_name: String, amount: floa
 ## commons go negative.
 static func spend_resource(faction_id: String, resource_name: String, amount: float) -> bool:
 	var state = load_state(faction_id)
-	var current = float(state["resources"].get(resource_name, 0.0))
-	if current < amount:
+	if not holds(state["resources"], resource_name, amount):
 		return false
-	state["resources"][resource_name] = current - amount
+	state["resources"][resource_name] = settle(float(state["resources"].get(resource_name, 0.0)) - amount)
 	save_state(state)
 	return true
 
