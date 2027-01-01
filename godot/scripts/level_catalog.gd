@@ -228,6 +228,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/HousekeepingLevel.tscn",
 		},
 		{
+			"id": "governance_until_its_over",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Until It's Over",
+			"objective": "The Combine attacks from every side, and somebody in office is helping it. Keep the stations running, find out who it is, and get them a public hearing before the Assembly votes on emergency powers.",
+			"scene_path": "res://scenes/SiegeLevel.tscn",
+		},
+		{
 			"id": "oligarch_boardroom_capture",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": OLIGARCH_COMBINE,
