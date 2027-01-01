@@ -28,7 +28,7 @@ const LevelChrome = preload("res://scripts/level_chrome.gd")
 const HangarBackdrop = preload("res://scripts/hangar_backdrop.gd")
 
 ## One per bay card, in the order LevelCatalog.hangar_levels() returns them
-## (Assembly Bay, then the three production bays) -- the rainbow accent
+## (Assembly Bay, then the production bays) -- the rainbow accent
 ## that replaced hangar_backdrop.gd's door banners once the hangar itself
 ## went back to plain white/gold (see that file's top comment).
 const CARD_ACCENT_COLORS = [
@@ -36,7 +36,11 @@ const CARD_ACCENT_COLORS = [
 	Color("3aa655"),  # Greenhouse Bay -- green
 	Color("2b6cb0"),  # Refinery Bay -- blue
 	Color("7b4fa6"),  # Electrolysis Bay -- violet
+	Color("e08a1e"),  # Repair Bay -- orange
 ]
+
+## Height of everything in the panel but the cards, plus the gap around it.
+const CARD_LIST_MARGIN := 210.0
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -94,11 +98,27 @@ func _build_ui(faction_id: String) -> void:
 
 	outer.add_child(HSeparator.new())
 
+	# Five cards are taller than a small window, so the list scrolls and the
+	# back button below it always stays on screen.
+	var scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var cards = VBoxContainer.new()
+	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards.add_theme_constant_override("separation", 10)
+	scroll.add_child(cards)
+
 	var state = FactionHomeBase.load_state(faction_id)
 	var levels = LevelCatalog.hangar_levels(faction_id)
 	for i in range(levels.size()):
 		var accent = CARD_ACCENT_COLORS[i % CARD_ACCENT_COLORS.size()]
-		outer.add_child(_build_bay_card(levels[i], faction_id, state, accent))
+		cards.add_child(_build_bay_card(levels[i], faction_id, state, accent))
+	var fit_cards = func():
+		scroll.custom_minimum_size.y = minf(cards.get_combined_minimum_size().y,
+			get_viewport().get_visible_rect().size.y - CARD_LIST_MARGIN)
+	cards.minimum_size_changed.connect(fit_cards)
+	get_viewport().size_changed.connect(fit_cards)
+	fit_cards.call()
 
 	outer.add_child(HSeparator.new())
 

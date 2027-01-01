@@ -18,6 +18,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_cur_bindings.gd"),
 	preload("res://tests/test_decommission_level.gd"),
 	preload("res://tests/test_parts.gd"),
+	preload("res://tests/test_recovery.gd"),
 	preload("res://tests/test_swarms.gd"),
 	preload("res://tests/test_walkthrough_levels.gd"),
 ]

@@ -14,6 +14,7 @@ extends RefCounted
 
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
 
 const PATH = "user://solar_system.json"
 
@@ -129,6 +130,11 @@ static func advance_cycle() -> int:
 ## whether or not the bill got paid) but skips the spend and is reported
 ## back as a shortfall rather than driving resources negative.
 ##
+## If any of those cycles was short of Steel, one built ship feels it
+## (infrastructure_condition.gd) and comes back as missed_upkeep. One per
+## catch-up, not one per cycle, so coming back after a month away doesn't
+## mean finding everything broken.
+##
 ## A save with no last_cycle_time yet (pre-existing save from before this
 ## feature existed) is treated as "starting now" rather than retroactively
 ## charging for however many days-old the save file is.
@@ -138,15 +144,16 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 	if not state.has("last_cycle_time"):
 		state["last_cycle_time"] = now
 		save_state(state)
-		return {"cycles_run": 0, "cycle": int(state["cycle"]), "shortfalls": []}
+		return {"cycles_run": 0, "cycle": int(state["cycle"]), "shortfalls": [], "missed_upkeep": {}}
 
 	var last_cycle_time = float(state["last_cycle_time"])
 	var elapsed = int(floor((now - last_cycle_time) / SECONDS_PER_CYCLE))
 	if elapsed <= 0:
-		return {"cycles_run": 0, "cycle": int(state["cycle"]), "shortfalls": []}
+		return {"cycles_run": 0, "cycle": int(state["cycle"]), "shortfalls": [], "missed_upkeep": {}}
 
 	var cycle_number = int(state["cycle"])
 	var shortfalls: Array = []
+	var parts_ran_short = false
 	for i in range(elapsed):
 		var cost = upkeep_cost(faction_id)
 		var home_state = FactionHomeBase.load_state(faction_id)
@@ -154,6 +161,8 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 		for resource_name in cost.keys():
 			if float(home_state["resources"].get(resource_name, 0.0)) < float(cost[resource_name]):
 				affordable = false
+				if resource_name == InfrastructureCondition.PARTS:
+					parts_ran_short = true
 		cycle_number = advance_cycle()
 		if affordable:
 			for resource_name in cost.keys():
@@ -166,7 +175,29 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 	state["last_cycle_time"] = last_cycle_time + float(elapsed) * SECONDS_PER_CYCLE
 	save_state(state)
 
-	return {"cycles_run": elapsed, "cycle": cycle_number, "shortfalls": shortfalls}
+	var missed_upkeep = {}
+	if parts_ran_short:
+		var home_state = FactionHomeBase.load_state(faction_id)
+		missed_upkeep = InfrastructureCondition.miss_upkeep(home_state)
+		if not missed_upkeep.is_empty():
+			FactionHomeBase.save_state(home_state)
+
+	return {"cycles_run": elapsed, "cycle": cycle_number, "shortfalls": shortfalls, "missed_upkeep": missed_upkeep}
+
+## Reports what process_due_cycles() did to the system log.
+static func log_due_cycles(result: Dictionary) -> void:
+	if int(result["cycles_run"]) <= 0:
+		return
+	SystemLog.log("[Solar System] %d supply cycle(s) elapsed in real time -- now at cycle %d." % [result["cycles_run"], result["cycle"]])
+	for shortfall_cycle in result["shortfalls"]:
+		SystemLog.log("[Solar System] WARNING: cycle %d ran short on upkeep -- resources were not enough to cover it." % shortfall_cycle)
+	var missed: Dictionary = result["missed_upkeep"]
+	if missed.is_empty():
+		return
+	if missed["failed"]:
+		SystemLog.log("[Vital Continuity] FAILURE: %s went without spare parts and is down. Repair it in the Repair Bay." % missed["ship_id"])
+	else:
+		SystemLog.log("[Vital Continuity] %s went without spare parts, but its reinforcement held." % missed["ship_id"])
 
 static func claim_sector(sector_id: String, faction_id: String, station_name: String) -> void:
 	var state = load_state()

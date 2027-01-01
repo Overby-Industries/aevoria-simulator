@@ -26,15 +26,18 @@ static func _path(faction_id: String) -> String:
 static func load_state(faction_id: String) -> Dictionary:
 	var path = _path(faction_id)
 	if not FileAccess.file_exists(path):
-		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "swarms": {}}
+		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}}
 	var file = FileAccess.open(path, FileAccess.READ)
 	var parsed = JSON.parse_string(file.get_as_text())
 	file.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
-		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "swarms": {}}
+		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}}
 	parsed["resources"] = parsed.get("resources", {})
 	parsed["completed_levels"] = parsed.get("completed_levels", [])
 	parsed["built_infrastructure"] = parsed.get("built_infrastructure", {})
+	# {ship_id: {"state": int, "failures": int}} in VitalServiceUnit's terms;
+	# a ship with no entry has never failed (infrastructure_condition.gd).
+	parsed["infrastructure_condition"] = parsed.get("infrastructure_condition", {})
 	parsed["swarms"] = parsed.get("swarms", {})
 	return parsed
 

@@ -35,11 +35,7 @@ func _ready() -> void:
 	# of the real-time cycle clock -- otherwise a player who only ever
 	# looks at this screen and Situation View's own scenes would never see
 	# the very first catch-up happen before entering a level.
-	var cycle_result = SolarSystemState.process_due_cycles(_faction_id)
-	if int(cycle_result["cycles_run"]) > 0:
-		SystemLog.log("[Solar System] %d supply cycle(s) elapsed in real time -- now at cycle %d." % [cycle_result["cycles_run"], cycle_result["cycle"]])
-		for shortfall_cycle in cycle_result["shortfalls"]:
-			SystemLog.log("[Solar System] WARNING: cycle %d ran short on upkeep -- resources were not enough to cover it." % shortfall_cycle)
+	SolarSystemState.log_due_cycles(SolarSystemState.process_due_cycles(_faction_id))
 	add_child(HeroBackdrop.new())
 	add_child(ConsoleLogPanel.new())
 	SystemLog.log("Level Select loaded.")

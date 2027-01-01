@@ -72,8 +72,8 @@ const ASSEMBLY_LEVEL_BY_FACTION = {
 	},
 }
 
-## The three production bays are already faction-agnostic (greenhouse_bay.gd/
-## refinery_bay.gd/electrolysis_bay.gd all spend/bank through
+## The production bays are already faction-agnostic (greenhouse_bay.gd/
+## refinery_bay.gd/electrolysis_bay.gd/repair_bay.gd all spend/bank through
 ## LevelContext.current_faction_id, never a hardcoded faction) -- one set of
 ## ids shared by every faction. FactionHomeBase already namespaces
 ## completed_levels/resources by faction_id, so the same level id
@@ -97,11 +97,17 @@ const PRODUCTION_LEVELS = [
 		"objective": "Split banked H2O into Potable Water and O2.",
 		"scene_path": "res://scenes/ElectrolysisBay.tscn",
 	},
+	{
+		"id": "production_repair_bay",
+		"title": "Repair Bay",
+		"objective": "Spend Steel to repair ships that failed when spare parts ran short.",
+		"scene_path": "res://scenes/RepairBay.tscn",
+	},
 ]
 
 ## What main_hangar_deck.gd shows as sub-options for the given faction --
 ## Assembly Bay first (that's the one with a faction-specific flavor),
-## then the three shared production bays.
+## then the shared production bays.
 static func hangar_levels(faction_id: String) -> Array:
 	var levels: Array = [ASSEMBLY_LEVEL_BY_FACTION.get(faction_id, ASSEMBLY_LEVEL_BY_FACTION[AEVORIA_COMMONWEALTH])]
 	levels.append_array(PRODUCTION_LEVELS)
