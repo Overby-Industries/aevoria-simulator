@@ -78,4 +78,8 @@ func _on_violation_detected(entity_id: String, violation_id: String, citation: S
 	_list_vbox.move_child(row, 0)
 
 	while _list_vbox.get_child_count() > max_entries:
-		_list_vbox.get_child(_list_vbox.get_child_count() - 1).queue_free()
+		# Removed first, because queue_free() waits for the end of the frame
+		# and this loop would never end.
+		var oldest = _list_vbox.get_child(-1)
+		_list_vbox.remove_child(oldest)
+		oldest.queue_free()

@@ -76,7 +76,11 @@ func _add_line(entry: Dictionary) -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lines_vbox.add_child(label)
 	while _lines_vbox.get_child_count() > MAX_VISIBLE_LINES:
-		_lines_vbox.get_child(0).queue_free()
+		# queue_free() alone only removes it at the end of the frame, so this
+		# loop would never end.
+		var oldest = _lines_vbox.get_child(0)
+		_lines_vbox.remove_child(oldest)
+		oldest.queue_free()
 
 func _scroll_to_bottom() -> void:
 	# The scrollbar's max_value isn't updated until layout recomputes on
