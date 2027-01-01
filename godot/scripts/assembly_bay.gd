@@ -50,6 +50,13 @@ const GANTRY_X_INSET := 2.0   # how far in from the side walls each gantry frame
 const GANTRY_Z_NEAR := BAY_HALF_DEPTH - 5.0
 const GANTRY_Z_FAR := -(BAY_HALF_DEPTH - 5.0)
 
+## The Commonwealth's near-white backdrop palette, lit for a build floor,
+## washes out to the same white as its own Helga hull. Floor and walls
+## brighter than this get darkened so the ship is always the bright thing
+## in the room; the other factions' darker palettes pass through unchanged.
+const BAY_SURFACE_MAX_LUMINANCE := 0.25
+const BAY_SURFACE_DARKEN := 0.72
+
 @onready var assembler: PartAssembler = $PartAssembler
 @onready var camera: Camera3D = $Camera3D
 
@@ -137,6 +144,8 @@ func _build_backdrop() -> void:
 	if faction_id == "":
 		faction_id = LevelCatalog.AEVORIA_COMMONWEALTH
 	var palette = FactionVisuals.backdrop_palette(faction_id)
+	palette["wall"] = _bay_surface_color(palette["wall"])
+	palette["floor"] = _bay_surface_color(palette["floor"])
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -175,6 +184,9 @@ func _build_backdrop() -> void:
 	var accent_light = SimpleShapes.make_point_light(palette["accent"], 0.7, 16.0)
 	accent_light.position = Vector3(0, 4.0, -BAY_HALF_DEPTH + 4.0)
 	add_child(accent_light)
+
+static func _bay_surface_color(color: Color) -> Color:
+	return color.darkened(BAY_SURFACE_DARKEN) if color.get_luminance() > BAY_SURFACE_MAX_LUMINANCE else color
 
 ## A flat wall that faces the middle of the room. A quad is drawn from its
 ## front only, so this disappears when the camera is behind it.

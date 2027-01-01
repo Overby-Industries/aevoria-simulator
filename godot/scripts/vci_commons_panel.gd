@@ -172,6 +172,7 @@ func _build_commons_panel(column: VBoxContainer, state: Dictionary) -> void:
 		var empty_label = Label.new()
 		empty_label.text = "(nothing banked yet)"
 		empty_label.add_theme_font_size_override("font_size", 11)
+		empty_label.add_theme_color_override("font_color", HudPanelTheme.body_color(light_theme))
 		resources_vbox.add_child(empty_label)
 
 	outer.add_child(HSeparator.new())
