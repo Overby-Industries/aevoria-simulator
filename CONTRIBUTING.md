@@ -107,8 +107,8 @@ For anything visual, you have to actually launch it windowed and look.
 ```
 
 It prints PASS or FAIL per test and never writes to your save. The tests cover
-the CUR bindings, the part catalog, the miner swarms, failures and repairs,
-the difficulty tiers, and the Commonwealth's twelve governance levels
+the CUR bindings, the part catalog, the greenhouse, the miner swarms,
+failures and repairs, the difficulty tiers, and the Commonwealth's twelve governance levels
 (`godot/tests/`). To add one, write a `test_...` function in an existing file
 there, or a new file listed in `test_runner.gd`'s `TEST_SCRIPTS`. CI runs them
 on every pull request and also starts every scene once.
@@ -122,7 +122,7 @@ add a new level:
 
 1. Build the scene's script (`Node3D` root, usually a `Camera3D` +
    `DirectionalLight3D`, plus whatever UI/props the level needs — copy an
-   existing level like `greenhouse_bay.gd` as a starting skeleton).
+   existing level like `electrolysis_bay.gd` as a starting skeleton).
 2. Add a `.tscn` for it (again, copy an existing one's structure).
 3. Add an entry to `level_catalog.gd`'s `build_levels()` array.
 4. Every level should end with a "Back to Level Select" button

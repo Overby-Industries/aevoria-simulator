@@ -39,6 +39,10 @@ const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 ## wash out against it.
 var light_theme: bool = false
 
+## Set before add_child(). Off for a level that needs the top-right corner
+## itself and shows the supplies it uses in its own panel (Greenhouse Bay).
+var show_vci: bool = true
+
 ## How often to recheck the real-time cycle clock while a level stays
 ## open, so a session left running across a day rollover still catches
 ## the cycle instead of waiting for the next scene load.
@@ -59,9 +63,10 @@ func _ready() -> void:
 	console.light_theme = light_theme
 	add_child(console)
 
-	var vci = VCICommonsPanel.new(faction_id)
-	vci.light_theme = light_theme
-	add_child(vci)
+	if show_vci:
+		var vci = VCICommonsPanel.new(faction_id)
+		vci.light_theme = light_theme
+		add_child(vci)
 
 	var cycle = CycleStatusPanel.new(faction_id)
 	cycle.light_theme = light_theme

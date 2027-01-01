@@ -5,6 +5,12 @@
 | `helga.glb` | Project Helga's SSTO hull: body, main wing and elevator, exported from XFLR5. Copied unchanged from `godot/assets/models/helga.glb` in [helga-flight-sim](https://github.com/Overby-Industries/helga-flight-sim) (commit `9a70f20`, Apache License 2.0). |
 | `helga_hull.tscn` | Places `helga.glb` the way Aevoria's sockets expect. This is what `part_catalog.gd` loads. |
 
+`farm/` holds the Greenhouse Bay's furniture and the parts of its astronaut,
+copied unchanged from `godot/models/` in
+[aevoria-space-station-farming](https://github.com/Overby-Industries/aevoria-space-station-farming)
+(commit `a256ca6`, Apache License 2.0). The Blender scripts that build them
+are in that repository.
+
 ## Replacing helga.glb
 
 Sizes are in meters, the nose points at -Z and up is +Y.

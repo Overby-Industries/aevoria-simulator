@@ -5,9 +5,9 @@ extends Node3D
 ## now be smelted into Gold, Platinum, or Steel -- the "unlock more
 ## resources" step the user asked for after Greenhouse Bay closed the
 ## H2O -> Food loop. Same explicit-UI-command conversion pattern as
-## greenhouse_bay.gd (instant, no real-time smelt wait), but three
+## electrolysis_bay.gd (instant, no real-time smelt wait), but three
 ## distinct recipes off one shared PGM stockpile rather than three
-## identical bays -- each furnace here is a different output, not a
+## identical tanks -- each furnace here is a different output, not a
 ## repeat of the same one.
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
@@ -145,7 +145,7 @@ func _spawn_furnace(index: int) -> void:
 
 	# Molten-metal "window" in the furnace face -- an emissive slab
 	# tinted per-recipe so the three furnaces read as different outputs
-	# at a glance, same cheap-and-readable stand-in as Greenhouse's LEDs.
+	# at a glance, cheap and readable.
 	var window = SimpleShapes.make_mesh_instance({
 		"shape": "box", "size": Vector3(1.2, 0.7, 0.05),
 		"albedo_color": recipe["glow"],

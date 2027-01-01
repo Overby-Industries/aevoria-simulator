@@ -6,6 +6,9 @@
 #include "alarm_system.h"
 #include "amendment.h"
 #include "capture_tribunal.h"
+#include "farm/farm_bay.h"
+#include "farm/farm_shape_builder.h"
+#include "farm/farm_skin_generator.h"
 #include "general_assembly.h"
 #include "loan_book.h"
 #include "treasury_assembly.h"
@@ -37,6 +40,9 @@ void initialize_aevoria_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<AlarmSystem>();
     ClassDB::register_class<Amendment>();
     ClassDB::register_class<CaptureTribunal>();
+    ClassDB::register_class<FarmSkinGenerator>();
+    ClassDB::register_class<FarmShapeBuilder>();
+    ClassDB::register_class<FarmBay>();
     ClassDB::register_class<GeneralAssembly>();
     ClassDB::register_class<LoanBook>();
     ClassDB::register_class<TreasuryAssembly>();

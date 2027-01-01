@@ -82,7 +82,7 @@ const PRODUCTION_LEVELS = [
 	{
 		"id": "production_greenhouse_bay",
 		"title": "Greenhouse Bay",
-		"objective": "Spend banked H2O in the station's LED grow bays to produce Food.",
+		"objective": "Grow crops under LEDs with banked H2O, and harvest them to bank Food.",
 		"scene_path": "res://scenes/GreenhouseBay.tscn",
 	},
 	{

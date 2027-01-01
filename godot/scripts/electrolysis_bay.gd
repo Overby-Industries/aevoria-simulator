@@ -5,8 +5,7 @@ extends Node3D
 ## can now be split into Potable Water and O2 -- the life-support side
 ## of the resource loop, alongside Greenhouse Bay's direct H2O -> Food
 ## use. Three identical electrolysis tanks (unlike Refinery's three
-## distinct recipes) since this is one recipe run in parallel, same
-## shape as Greenhouse Bay's three grow bays. One split produces two
+## distinct recipes) since this is one recipe run in parallel. One split produces two
 ## outputs at once, which FactionHomeBase already supports -- it's just
 ## two add_resource calls, no new system needed.
 
@@ -39,9 +38,8 @@ const CEILING_HEIGHT := 6.0
 # so they plant on it instead of floating above it or sinking through it.
 const FLOOR_TOP_Y := -1.0
 
-# Base tank-room colors -- dark clinical blue-gray, more technical than
-# Greenhouse's green-black and less industrial-grimy than Refinery, per
-# the brief. FactionVisuals.backdrop_palette() is blended in at
+# Base tank-room colors -- dark clinical blue-gray, less industrial-grimy
+# than Refinery, per the brief. FactionVisuals.backdrop_palette() is blended in at
 # FACTION_TINT_WEIGHT so the room still picks up a faint per-faction
 # identity without losing that clinical mood or blowing out past what the
 # dark glass UI (light_theme stays false) can stay readable against.
