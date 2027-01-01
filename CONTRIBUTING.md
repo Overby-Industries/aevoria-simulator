@@ -208,7 +208,7 @@ forget this last step (players still get whatever the last deploy shipped).
    need to re-sync without doing a full deploy.
 3. Confirm it actually landed (don't just trust a clean exit code):
    ```powershell
-   c:\Users\keefe\AppData\Local\butler\butler.exe status aevoria-simulator/aevoria-simulator-per-avia-ad-astra
+   c:\Users\keefe\AppData\Local\butler\butler.exe status overby-industries/aevoria-simulator-per-avia-ad-astra
    ```
    Check the build number incremented and the timestamp is recent — that's
    also exactly what shows up as the version number on the public itch.io

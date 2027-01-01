@@ -17,7 +17,7 @@ $ErrorActionPreference = "Stop"
 # Adjust if Godot is installed somewhere else on this machine.
 $GodotExe = "c:\Users\keefe\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe"
 $ButlerExe = "c:\Users\keefe\AppData\Local\butler\butler.exe"
-$ItchTarget = "aevoria-simulator/aevoria-simulator-per-avia-ad-astra:windows"
+$ItchTarget = "overby-industries/aevoria-simulator-per-avia-ad-astra:windows"
 $BuildDir = Join-Path $PSScriptRoot "builds\windows-release"
 $BuildExe = Join-Path $BuildDir "AevoriaSimulator.exe"
 
@@ -82,4 +82,4 @@ Write-Host "Syncing repo version numbers to build #$buildNumber..."
 powershell -File (Join-Path $PSScriptRoot "..\sync_version.ps1") -BuildNumber $buildNumber
 if ($LASTEXITCODE -ne 0) { throw "sync_version.ps1 failed with exit code $LASTEXITCODE" }
 
-Write-Host "Done. Live version: 1.0.$buildNumber -- check status with: $ButlerExe status aevoria-simulator/aevoria-simulator-per-avia-ad-astra"
+Write-Host "Done. Live version: 1.0.$buildNumber -- check status with: $ButlerExe status overby-industries/aevoria-simulator-per-avia-ad-astra"
