@@ -72,7 +72,7 @@ func _start() -> void:
 	_backdrop.show_powered(false)
 	_backdrop.show_isolated(false)
 	SystemLog.log("[Crisis] PAP-ISRU-01 triggered: %d miners trapped. Council formed for 48 hours." % CREW)
-	_say("A tunnel has come down with %d miners behind it, and the air is leaking. That triggers a protocol the citizens approved long ago. You're the mining expert on its council, beside citizens drawn by lot and constitutional auditors." % CREW)
+	_say("A tunnel has come down with %d miners behind it, and the air is leaking. That's the violation on record, and it triggers a protocol the citizens approved long ago. You're the mining expert on its council, beside citizens drawn by lot and constitutional auditors." % CREW)
 
 func _report(event: int, context: Dictionary = {}) -> void:
 	_tick += 1
