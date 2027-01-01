@@ -188,6 +188,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/CrisisLevel.tscn",
 		},
 		{
+			"id": "governance_fourteen_days",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Fourteen Days",
+			"objective": "Take the tunnel repair to the General Assembly. Hear the citizens out, write a text most of them can back, and win the vote in one session, with one vote each and no shortcuts.",
+			"scene_path": "res://scenes/GeneralAssemblyLevel.tscn",
+		},
+		{
 			"id": "oligarch_boardroom_capture",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": OLIGARCH_COMBINE,

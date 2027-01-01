@@ -52,7 +52,4 @@ The Code doesn't permit proxy voting in the General Assembly
 (`cur/governance/pddc-governance-mechanics.md` §1.6(d)). Nothing here
 delegates a vote, so the question is still open.
 
-## Not built yet
-
-Citizens voting in the General Assembly, proposals, and deliberation.
-`DirectDemocracyOS` is still a simple tally that no level uses.
+The General Assembly is in [GENERAL_ASSEMBLY.md](GENERAL_ASSEMBLY.md).
