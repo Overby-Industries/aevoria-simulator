@@ -215,7 +215,8 @@ func _close_quarter() -> void:
 		text += " Then two things happen in one week. The Combine buys your parts supplier%s. And an investigator it pays for opens a probe with four hundred questions. Answering them will cost %d credits." % [
 			". Your second supplier keeps the price where it was" if _second_supplier else " and parts go up by %d credits a quarter" % DEAR_PARTS, PROBE_PRICE]
 	elif _book.get_state(_combine) == LoanBook.LOAN_OWED and _quarter > COMBINE_FREE_QUARTERS:
-		text += " The free half year is over, and the Combine's loan has grown to %d." % _book.get_owed(_combine)
+		text += " The free half year is over, and the Combine's loan has grown to %d. With the exit fee, paying it off costs %d." % [
+			_book.get_owed(_combine), _book.get_payoff(_combine)]
 	_say(text)
 
 func quarter_income() -> int:
@@ -374,7 +375,9 @@ func _say(text: String) -> void:
 	var squeezed = _quarter >= SQUEEZE_QUARTER
 
 	if _over:
-		_status_label.text = "The year is over -- %s" % ("independent" if independent() else "not independent")
+		_status_label.text = "%s -- %s" % [
+			"Out of money in quarter %d" % _quarter if _treasury < 0 else "The year is over",
+			"independent" if independent() else "not independent"]
 	else:
 		_status_label.text = "Quarter %d of %d -- %d credits -- this quarter: %d in, %d out -- you owe %d" % [
 			_quarter, QUARTERS, _treasury, quarter_income(), quarter_costs(), _owing()]
