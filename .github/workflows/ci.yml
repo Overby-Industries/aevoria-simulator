@@ -47,11 +47,10 @@ jobs:
   # The GDExtension is built for Windows in practice, and MSVC accepts things
   # GCC does not -- a missing <string> include once stopped the Linux build at
   # src/part_assembler.h. Compiling it with GCC keeps that class of error out.
-  # This checks that the C++ compiles and links; it does not load the result in
-  # Godot, which the .gdextension manifest (Windows libraries only) would not
-  # let it do on Linux.
+  # The result is then loaded in headless Godot, which catches what a compile
+  # can't: a wrong binding, a script error, a level that no longer starts.
   gdextension:
-    name: GDExtension compiles (Linux)
+    name: GDExtension compiles and passes headless tests (Linux)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,3 +66,35 @@ jobs:
 
       - name: Build
         run: scons platform=linux target=template_debug -j4
+
+      - name: Download Godot 4.6.3
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo "a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip" | sha512sum -c
+          unzip -q Godot_v4.6.3-stable_linux.x86_64.zip -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.6.3-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      # The founders list on Level Select reads the live site; tests shouldn't.
+      - name: Keep the game off the live site
+        run: echo "127.0.0.1 www.aevoria.space" | sudo tee -a /etc/hosts
+
+      - name: Import the project
+        run: timeout 300 "$GODOT" --headless --path godot --import
+
+      - name: Run the tests
+        run: timeout 300 "$GODOT" --headless --path godot res://tests/TestRunner.tscn
+
+      - name: Start every scene
+        run: |
+          failed=0
+          for scene in godot/scenes/*.tscn; do
+            name=$(basename "$scene")
+            status=0
+            timeout 60 "$GODOT" --headless --path godot "res://scenes/$name" --quit-after 60 > scene.log 2>&1 || status=$?
+            if [ $status -ne 0 ] || grep -q "ERROR:" scene.log; then
+              echo "::error::$name did not start cleanly"
+              cat scene.log
+              failed=1
+            fi
+          done
+          exit $failed

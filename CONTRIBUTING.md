@@ -16,6 +16,8 @@ front door) and what's real vs. placeholder in it today, see
 godot/                 Godot 4 project (scenes, GDScript, shaders)
   scenes/               .tscn scene files -- one per level, plus shared HUD scenes
   scripts/              GDScript -- level logic, catalogs, UI
+  models/               Imported 3D models (Helga's hull) -- see its README
+  tests/                Headless tests, run in CI (not part of the exported game)
   shaders/              .gdshader files (e.g. the frosted-glass panel background)
   bin/                  Built GDExtension DLL lands here (gitignored)
 src/                   C++ GDExtension source -- the game logic exposed to GDScript
@@ -96,6 +98,19 @@ catches parse errors, missing autoloads, and null-reference crashes, but
 **cannot** catch layout/rendering problems (a panel positioned off-screen, a
 mesh with a hole in it, wrong colors) — headless mode uses a dummy renderer.
 For anything visual, you have to actually launch it windowed and look.
+
+**Automated tests** -- run these after any change to `src/`, `cur/`,
+`part_catalog.gd` or a governance level:
+
+```bash
+"<godot>/Godot_v4.6.3-stable_win64_console.exe" --headless --path godot res://tests/TestRunner.tscn
+```
+
+It prints PASS or FAIL per test and never writes to your save. The tests
+cover the CUR bindings, the part catalog, and the three walkthrough levels
+(`godot/tests/`). To add one, write a `test_...` function in an existing
+file there, or a new file listed in `test_runner.gd`'s `TEST_SCRIPTS`. CI
+runs them on every pull request and also starts every scene once.
 
 ## Where levels live and how they're wired up
 
@@ -234,6 +249,9 @@ When it's updated (`git submodule update --remote cur` or a fast-forward
 `TransitionContext` fields) and wire it into
 `src/cur_compliance_monitor.cpp`'s `dict_to_context()` and `_bind_methods()`
 the same way every existing field is: read by name with a default, bound as
-a named constant. Then rebuild both targets and verify with a real (not just
+a named constant. Event types, fault classes and forbidden states go in
+`src/cur_godot_bridge.cpp` too, and so do guard bitflags. Then rebuild both targets and verify with a real (not just
 compiled) test before considering it done — a wrong guard-bit binding won't
-show up as a compile error.
+show up as a compile error. `godot/tests/test_cur_bindings.gd` is where
+those tests go; its enum check already fails if a new value was added to the
+middle of a `cur/` enum and not bound.
