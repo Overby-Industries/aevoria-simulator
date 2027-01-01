@@ -182,6 +182,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/SituationTable.tscn",
 		},
 		{
+			"id": "swarm_rotation",
+			"kind": Kind.EXTRACTION,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Swarm Rotation",
+			"objective": "Run three AI miner swarms through a twelve-shift tour. Decide who mines and who rests each shift, and bring in the quota without a mining failure.",
+			"scene_path": "res://scenes/SwarmRotation.tscn",
+		},
+		{
 			"id": "oligarch_prospecting_run",
 			"kind": Kind.EXTRACTION,
 			"faction_id": OLIGARCH_COMBINE,

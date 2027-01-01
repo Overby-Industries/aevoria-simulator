@@ -66,8 +66,8 @@ registers a single throwaway `"commonwealth-vci"` entity for this.
 
 This is the actual game-design work: turning real banked-resource state
 (`FactionHomeBase`) into the four category scores above. **Most of VCI's
-~20 sub-measures have no backing game system yet** — there's no AI miner
-swarm, no power grid, no habitat count, no multi-citizen population/equity
+~20 sub-measures have no backing game system yet** — there's no comms
+network, no failure-and-repair model, no multi-citizen population/equity
 model. Rather than fake those, every sub-measure is either:
 
 - **`"tracked": true`** — computed from a real banked resource, scaled
@@ -91,7 +91,10 @@ Current mapping:
 | | Sanitation availability | tracked — distinct saved ships including the `waste_recycler_mk1` part, same mechanism as Shelter |
 | | Basic healthcare access | tracked — distinct saved ships including the `medbay_mk1` part, same mechanism as Shelter |
 | Silicon-Based Life Support | Electrical power continuity | tracked — distinct saved ships including `power_cell_mk1`, same mechanism as Shelter above |
-| | Computational / data / memory / comms continuity | baseline — no silicon-based-life system exists in the game yet at all |
+| | Computational continuity | tracked — share of the faction's AI miner swarms that aren't Halted ([AI_SWARMS.md](AI_SWARMS.md)); baseline until it has run one |
+| | Data integrity preservation | tracked — same, not Hallucinating or worse |
+| | Memory continuity protection | tracked — same, not Drifting or worse (overdue for consolidation) |
+| | Communication network availability | baseline — no comms system yet |
 | Infrastructure Resilience | Reserve capacity | tracked — banked `PGM`/`Gold`/`Platinum`/`Steel` |
 | | Life-support surplus | tracked — `O2`/`Potable Water`/`Food` banked *beyond* their Biological Life Support target, a second reserve-capacity signal from the same resources |
 | | System redundancy | tracked — average across Shelter/Power/Sanitation/Healthcare of distinct built ships *beyond* `BUILT_TARGETS`' base "sufficient" count |
@@ -131,11 +134,9 @@ they'd need:
   access equity** (Accessibility) both need more than one faction/player
   actually playing at once to mean anything — natural to revisit once
   `docs/MULTIPLAYER_ROADMAP.md`'s async governance layer exists.
-- Everything under Silicon-Based Life Support past Electrical power
-  (compute, data integrity, memory continuity, comms) is blocked on the
-  "AI Cognitive Health Management" mechanic from the README's vision even
-  existing in any form — there's no AI miner swarm system in the game yet
-  at all, just the concept.
+- **Communication network availability** (Silicon-Based Life Support) needs
+  some comms system that can go down. The other three silicon measures have
+  been real since the miner swarms were built ([AI_SWARMS.md](AI_SWARMS.md)).
 
 ## Where this is headed
 

@@ -9,8 +9,8 @@ extends RefCounted
 ##
 ## VCI has four top-level category scores (0-100, higher is better), each
 ## conceptually an average of several sub-measures (FOUNDATION-003 §11's
-## "VCI Variables"). Most sub-measures have no backing game system yet --
-## no AI miner swarms, no power grid, no habitat count, no multi-citizen
+## "VCI Variables"). Some sub-measures have no backing game system yet --
+## no comms network, no failure-and-repair model, no multi-citizen
 ## population/equity model -- so they're scored at a flat 100 (neutral,
 ## not a false "everything's fine") and marked `"tracked": false` so the
 ## UI can show them honestly instead of pretending they're real. Every
@@ -70,6 +70,20 @@ static func _redundancy_availability(state: Dictionary, category: String) -> flo
 	var full_redundancy_target = base_target * 2.0
 	return clamp((float(built.size()) - base_target) / (full_redundancy_target - base_target) * 100.0, 0.0, 100.0)
 
+## Share of the faction's AI miner swarms (faction_home_base.gd's
+## save_swarms()) that are not in any of the given states, 0-100. A faction
+## that has never run a swarm has nothing to measure, so that stays an
+## untracked baseline instead of scoring 0 or a false 100.
+static func _swarm_measure(label: String, state: Dictionary, bad_states: Array) -> Dictionary:
+	var swarms: Dictionary = state.get("swarms", {})
+	if swarms.is_empty():
+		return {"label": label, "score": 100.0, "tracked": false}
+	var sound = 0
+	for swarm in swarms.values():
+		if not bad_states.has(int(swarm["state"])):
+			sound += 1
+	return {"label": label, "score": float(sound) / swarms.size() * 100.0, "tracked": true}
+
 ## Banked amount *beyond* the immediate-use target counts toward reserve
 ## capacity (Infrastructure Resilience) -- e.g. banking 2x the O2 target
 ## means half of it is genuinely spare, not just enough to get by. Scaled
@@ -103,9 +117,13 @@ static func compute(state: Dictionary) -> Dictionary:
 
 	var silicon = _category([
 		{"label": "Electrical power continuity", "score": _built_availability(state, "power"), "tracked": true},
-		{"label": "Computational continuity", "score": 100.0, "tracked": false},
-		{"label": "Data integrity preservation", "score": 100.0, "tracked": false},
-		{"label": "Memory continuity protection", "score": 100.0, "tracked": false},
+		# Each step down in a swarm's condition costs one more of these:
+		# overdue for consolidation, then no longer trustworthy, then
+		# stopped. Resting counts as sound in all three.
+		_swarm_measure("Computational continuity", state, [MinerSwarm.SWARM_HALTED]),
+		_swarm_measure("Data integrity preservation", state, [MinerSwarm.SWARM_HALTED, MinerSwarm.SWARM_HALLUCINATING]),
+		_swarm_measure("Memory continuity protection", state,
+			[MinerSwarm.SWARM_HALTED, MinerSwarm.SWARM_HALLUCINATING, MinerSwarm.SWARM_DRIFTING]),
 		{"label": "Communication network availability", "score": 100.0, "tracked": false},
 	])
 
