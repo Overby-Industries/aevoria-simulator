@@ -26,15 +26,16 @@ static func _path(faction_id: String) -> String:
 static func load_state(faction_id: String) -> Dictionary:
 	var path = _path(faction_id)
 	if not FileAccess.file_exists(path):
-		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}}
+		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "swarms": {}}
 	var file = FileAccess.open(path, FileAccess.READ)
 	var parsed = JSON.parse_string(file.get_as_text())
 	file.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
-		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}}
+		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "swarms": {}}
 	parsed["resources"] = parsed.get("resources", {})
 	parsed["completed_levels"] = parsed.get("completed_levels", [])
 	parsed["built_infrastructure"] = parsed.get("built_infrastructure", {})
+	parsed["swarms"] = parsed.get("swarms", {})
 	return parsed
 
 static func save_state(state: Dictionary) -> void:
@@ -42,6 +43,14 @@ static func save_state(state: Dictionary) -> void:
 	var file = FileAccess.open(_path(state["faction_id"]), FileAccess.WRITE)
 	file.store_string(JSON.stringify(state))
 	file.close()
+
+## Condition of each AI miner swarm, {name: {"state": int, "rest_remaining":
+## int}} in MinerSwarm's terms (swarm_rotation.gd writes it, vci_tracker.gd
+## reads it back). Empty until the faction has run a swarm.
+static func save_swarms(faction_id: String, swarms: Dictionary) -> void:
+	var state = load_state(faction_id)
+	state["swarms"] = swarms
+	save_state(state)
 
 static func mark_level_complete(faction_id: String, level_id: String) -> void:
 	var state = load_state(faction_id)
