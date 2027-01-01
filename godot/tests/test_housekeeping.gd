@@ -188,6 +188,22 @@ func test_the_tutorial_comes_first() -> void:
 	runner.check(level._panel.visible and not level._tutorial.visible, "and skipped")
 	await _close(level)
 
+## It once came up taller than the window the first time, sized before its text
+## had a width to wrap to.
+func test_the_tutorial_fits_its_text() -> void:
+	var level = await _open()
+	var tutorial = level._tutorial
+	for i in level.TUTORIAL.size():
+		await runner.get_tree().process_frame
+		var height: float = tutorial.size.y
+		runner.check(height < 300.0, "step %d is a few lines tall, not %d pixels" % [i, height])
+		tutorial._next_button.pressed.emit()
+	# The first step is shorter than the last, so this has to shrink.
+	level._open_tutorial()
+	await runner.get_tree().process_frame
+	runner.check_equal(tutorial.size.y, tutorial.get_combined_minimum_size().y, "opened again, it fits")
+	await _close(level)
+
 ## Three reads are enough, because the changes give each other away.
 func test_the_constitution_holds() -> void:
 	var level = await _open()
