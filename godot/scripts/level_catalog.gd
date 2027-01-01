@@ -188,6 +188,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/CrisisLevel.tscn",
 		},
 		{
+			"id": "governance_seventy_two_hours",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Seventy-Two Hours",
+			"objective": "The water recycler is down and the tank won't last. Ration what people can live without, never what they can't, and keep life support running until it's fixed.",
+			"scene_path": "res://scenes/ShortageLevel.tscn",
+		},
+		{
 			"id": "governance_fourteen_days",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": AEVORIA_COMMONWEALTH,

@@ -327,7 +327,11 @@ func _status_text() -> String:
 		what = "Ready for a vote"
 	elif state == GeneralAssembly.PROPOSAL_DEBATE:
 		what += ", vote in %d days" % _assembly.get_days_left()
-	return "TUNNEL REPAIR -- day %d of %d -- %s" % [_assembly.get_day(), SESSION_DAYS, what]
+	# A vote on the last days takes effect after the session, so there's no
+	# "of 42" then.
+	var day = SESSION_DAYS if session_missed() else _assembly.get_day()
+	var of_session = " of %d" % SESSION_DAYS if day <= SESSION_DAYS else ""
+	return "TUNNEL REPAIR -- day %d%s -- %s" % [day, of_session, what]
 
 func _refresh() -> void:
 	var state = _assembly.get_state()

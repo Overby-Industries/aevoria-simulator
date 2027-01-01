@@ -178,8 +178,23 @@ func test_listen_then_amend_once() -> void:
 	runner.check_equal(level._assembly.get_tally()["yes"], 185, "yes")
 	runner.check_equal(level._assembly.get_tally()["no"], 75, "no, the guild's votes counted")
 	runner.check_equal(level._assembly.get_day(), 42, "the last day of the session")
+	runner.check(level._status_label.text.contains("day 42 of 42"), "header on the last day")
 	_press(level, ["effect"])
+	runner.check(level._status_label.text.contains("day 45 --"), "the law starts after the session: %s" % level._status_label.text)
 	runner.check(_can_press(level._buttons["finish"]), "Finish is offered")
+	await _close(level)
+
+## The first text, put to a vote with nobody heard.
+func test_a_lost_vote_means_trying_again() -> void:
+	var level = await _open_level()
+	_press(level, ["wait", "vote"])
+	runner.check_equal(level._assembly.get_state(), GeneralAssembly.PROPOSAL_REJECTED, "rejected")
+	runner.check(level._result_label.text.contains("so it fails"), "and it says so")
+	for action in ["effect", "finish", "vote", "amend"]:
+		runner.check(not _can_press(level._buttons[action]), "no '%s' after a lost vote" % action)
+	_press(level, ["again"])
+	runner.check(not level._counted and level._assembly.get_day() == 7, "a fresh start")
+	runner.check(level._status_label.text.contains("day 7 of 42"), "header: %s" % level._status_label.text)
 	await _close(level)
 
 func test_an_amendment_at_a_time_runs_out_of_session() -> void:
@@ -188,6 +203,7 @@ func test_an_amendment_at_a_time_runs_out_of_session() -> void:
 	runner.check(level._buttons["amend"].text.contains("too late"), "the button warns first")
 	_press(level, ["amend", "wait", "wait"])
 	runner.check(level.session_missed(), "no vote could open in time")
+	runner.check(level._status_label.text.contains("day 42 of 42 -- Session closed"), "header: %s" % level._status_label.text)
 	runner.check(not _can_press(level._buttons["vote"]), "so there's no vote")
 	_press(level, ["again"])
 	runner.check_equal([level._assembly.get_day(), level._heard, level._text], [7, [], []], "a fresh start")
