@@ -40,6 +40,10 @@ func _ready() -> void:
 	_skip_button = _make_button(close)
 	_skip_button.text = "Skip"
 	row.add_child(_skip_button)
+	# Wrapped text only knows its height once it has a width, which is after
+	# this. A panel grows by itself but has to be told to shrink, so tell it
+	# whenever the height it needs changes.
+	minimum_size_changed.connect(reset_size)
 	open()
 
 func open() -> void:
@@ -63,7 +67,6 @@ func _show_step(step: int) -> void:
 	_text.text = steps[step]
 	_next_button.text = "Start" if last else "Next"
 	_skip_button.visible = not last
-	reset_size()
 
 func _make_label(font_size: int, color: Color) -> Label:
 	var label = Label.new()
