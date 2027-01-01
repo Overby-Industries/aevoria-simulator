@@ -1,27 +1,27 @@
 extends Node
 ## The training for new players: the real game, played through with a coach.
 ##
-## It hosts the project's own main scene (greenhouse.gd or dome.gd, whichever the project starts with) and lays a coach panel over
+## It hosts a farm of its own (greenhouse.gd), which has nothing to do with the faction's bay or its supplies, and lays a coach panel over
 ## it. The panel says what to do next, a ring marks the control to use, and "Show me" does the step on the real buttons while a
-## pointer shows where. The six lessons are the journey tests/crew_ui_test.gd drives through the game, with the same
-## scripts/training_driver.gd helpers for the parts about time:
+## pointer shows where. The six lessons are the journey tests/test_greenhouse.gd drives through the game, with the same
+## scripts/farm/training_driver.gd helpers for the parts about time:
 ##
 ##   SOW     press the + over a slot            GROW     run the clock and watch the plant's percentage climb
 ##   DRY     a bed runs low: press Water        HARVEST  a crop is ripe: press Harvest
 ##   SELECT  click a plant, hear it described   ASK      press Ask crew, hear what to do next
 ##
 ## The crew reads each instruction aloud and, as in the game, describes what you select and answers Ask crew. "Watch it all" plays
-## the whole training with the pointer, one lesson after another. The game's own How to play button opens this scene
-## (scenes/training.tscn); "Start a new game" or "Skip training" goes to the project's main scene, "Keep this farm" carries on
-## in the farm the training grew.
+## the whole training with the pointer, one lesson after another. The greenhouse's How to play button opens this scene
+## (scenes/GreenhouseTraining.tscn), and every way out of it leads back to the greenhouse.
 ##
 ## Everything is driven by `tick(delta)` (called every frame), so the tests can play the training with the clock they want.
 
-const Driver = preload("res://scripts/training_driver.gd")
-const Settlement = preload("res://scripts/settlement.gd")
+const Driver = preload("res://scripts/farm/training_driver.gd")
+const Greenhouse = preload("res://scripts/farm/greenhouse.gd")
+const BAY_SCENE := "res://scenes/GreenhouseBay.tscn"        # where the player goes from here
 
 signal step_changed(index: int, id: String)
-signal finished(start_game: bool)
+signal finished
 
 const GROW_TO := 0.25          # the Grow lesson is done when a plant is this far along (0 to 1)
 const FAST := 64.0             # the clock speed the pointer picks, game hours per second
@@ -83,17 +83,11 @@ var _b_days: Button
 var _b_watch: Button
 var _b_voice: Button
 var _b_skip: Button
-var _b_new: Button
-var _b_keep: Button
+var _b_done: Button
 var _spacer: Control
 
 func _ready() -> void:
-	Settlement.reset()                       # the training is a game of its own: no units left over from another
-	var path := str(ProjectSettings.get_setting("application/run/main_scene"))
-	if path == scene_file_path:
-		push_error("The training hosts the project's main scene, so it cannot be the main scene itself.")
-		return
-	farm = (load(path) as PackedScene).instantiate()
+	farm = Greenhouse.new()
 	farm.astronaut_recipe = farm_recipe
 	farm.set_meta("training", true)         # the game hides its How to play button while it is hosted
 	add_child(farm)
@@ -102,8 +96,6 @@ func _ready() -> void:
 	voice.describe_selection = false        # ... and does not describe every slot the lessons press, until the Select lesson
 	voice.asked.connect(func(): _asked = true)
 	farm.set_speed(0.0)                     # the clock waits until a lesson starts it
-	if farm.get("_next_storm_sol") != null:
-		farm._next_storm_sol = 1000000      # the dome: no dust storm in the middle of the training
 	farm._toast.position.y = 232            # the game's messages appear under the coach panel
 	_choose_crop()
 	_build_overlay()
@@ -134,9 +126,9 @@ func _crop_name() -> String:
 func _make_steps() -> Array:
 	return [
 		{"id": "welcome", "title": "Welcome aboard", "lesson": 0, "phases": [{
-			"text": "This is a short training in the real game. You will sow {crop}, let it grow, water it when it runs dry, harvest it, look at a plant and ask me what to do next.",
-			"hint": "Press Start and do each step yourself, or Watch it all and I will play it through for you.",
-			"say": "Welcome aboard. This is a short training in the real game. You will sow {crop}, let it grow, water it when it runs dry, harvest it, look at a plant and ask me what to do next."}]},
+			"text": "This is a short training in a real bay. You will sow {crop}, let it grow, water it when it runs dry, harvest it, look at a plant and ask me what to do next.",
+			"hint": "This is a practice bay: nothing here touches your supplies. Press Start and do each step yourself, or Watch it all and I will play it through for you.",
+			"say": "Welcome aboard. This is a short training in a real bay. You will sow {crop}, let it grow, water it when it runs dry, harvest it, look at a plant and ask me what to do next."}]},
 		{"id": "sow", "title": "Sow", "lesson": 1, "praise": "Sown.", "phases": [{
 			"text": "Every empty slot has a + over it. Press one to sow {crop} in that slot.",
 			"hint": "The crop comes from the list on the right. For the training I chose {crop}, the quickest to grow.",
@@ -171,9 +163,9 @@ func _make_steps() -> Array:
 			"hint": "Ask as often as you like.",
 			"say": "Not sure what to do next? Press Ask crew, or the C key, and I will say the most useful thing right now."}]},
 		{"id": "finish", "title": "Training complete", "lesson": 0, "phases": [{
-			"text": "That is the whole loop: sow, grow, water, harvest, and ask me when you are unsure. In a new game you choose how hard the colony's situation is, and win by keeping the crew fed. Start one, or keep playing in this farm.",
+			"text": "That is the whole loop: sow, grow, water, harvest, and ask me when you are unsure. In your own greenhouse the water comes from your Commons, and every harvest is banked there as Food.",
 			"hint": "The How to play button at the bottom brings this training back any time.",
-			"say": "Training complete. That is the whole loop: sow, grow, water, harvest, and ask me when you are unsure. In a new game you choose how hard the colony's situation is, and win by keeping the crew fed. Start one, or keep playing in this farm."}]},
+			"say": "Training complete. That is the whole loop: sow, grow, water, harvest, and ask me when you are unsure. In your own greenhouse the water comes from your Commons, and every harvest is banked there as Food."}]},
 	]
 
 func _fmt(text: String) -> String:
@@ -249,8 +241,7 @@ func _show_phase() -> void:
 	_b_watch.visible = id != "finish"
 	_b_watch.text = "Stop watching" if auto else ("Watch it all" if id == "welcome" else "Watch the rest")
 	_b_skip.visible = id != "finish"
-	_b_new.visible = id == "finish"
-	_b_keep.visible = id == "finish"
+	_b_done.visible = id == "finish"
 	_spacer.visible = id != "finish"
 	for i in _dots.size():
 		var c := _accent
@@ -413,26 +404,15 @@ func toggle_watch() -> void:
 		_script = []
 		_ptr_on = false
 
-# End the training: `start_game` goes to the project's main scene (a fresh farm), otherwise the coach goes and this farm carries on.
-func finish(start_game: bool) -> void:
+# End the training and go to the faction's own greenhouse.
+func finish() -> void:
 	if closed:
 		return
 	closed = true
 	_script = []
-	finished.emit(start_game)
-	if start_game:
-		if change_scene:
-			get_tree().change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
-		return
-	_layer.queue_free()
-	voice.spontaneous = true
-	voice.describe_selection = true
-	farm._toast.position.y = 70
-	farm.remove_meta("training")
-	var how: Button = _find_button("How to play")
-	if how != null:
-		how.visible = true
-		(how.get_parent().get_child(how.get_index() - 1) as Control).visible = true       # and the separator before it
+	finished.emit()
+	if change_scene:
+		get_tree().change_scene_to_file(BAY_SCENE)
 
 # ---------------------------------------------------------------------------------------------------------
 # the pointer: what "Show me" does, step by step, on the real controls
@@ -772,10 +752,9 @@ func _build_overlay() -> void:
 	_b_voice = _make_button("Voice: Male", toggle_voice)
 	_spacer = Control.new()
 	_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_b_skip = _make_button("Skip training", func(): finish(true))
-	_b_new = _make_button("Start a new game", func(): finish(true))
-	_b_keep = _make_button("Keep this farm", func(): finish(false))
-	for c in [_b_start, _b_voice, _b_show, _b_days, _b_watch, _spacer, _b_skip, _b_new, _b_keep]:
+	_b_skip = _make_button("Skip training", finish)
+	_b_done = _make_button("Open the greenhouse", finish)
+	for c in [_b_start, _b_voice, _b_show, _b_days, _b_watch, _spacer, _b_skip, _b_done]:
 		row.add_child(c)
 
 	# the ring and the pointer are drawn on top of everything

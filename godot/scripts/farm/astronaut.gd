@@ -1,5 +1,5 @@
 extends Node3D
-## The crew astronaut, put together from the modular suit components in res://models/astronaut/ (built by
+## The crew astronaut, put together from the modular suit components in res://models/farm/astronaut/ (built by
 ## blender/build_astronaut.py): torso, helmet, backpack, an arm, a glove, a leg and a boot for each side.
 ##
 ## Each component is its own glb with its origin at its joint and its limbs hanging straight down. A component hangs on a
@@ -7,7 +7,7 @@ extends Node3D
 ## change here. The stance is data (REST_DEG), not baked into the models, and the idle animation moves the same pivots:
 ## the helmet turns slowly, the chest breathes, the arms sway a little.
 ##
-## Use:  var man := Astronaut.new()      # const Astronaut = preload("res://scripts/astronaut.gd")
+## Use:  var man := Astronaut.new()      # const Astronaut = preload("res://scripts/farm/astronaut.gd")
 ##       man.recipe = {"colors": {"Suit_Orange": Color("2f9e6b")}, "hidden": ["Backpack"]}   # all optional
 ##       add_child(man)                  # assembles itself on entering the tree; man.pose(t) freezes the idle at t seconds
 ##
@@ -20,7 +20,7 @@ extends Node3D
 ## lit through a normal map. Both are made here from code (nothing on disk), tiled by triplanar mapping so the models
 ## need no UVs, and shared by every astronaut in the game.
 
-const DIR := "res://models/astronaut/"
+const DIR := "res://models/farm/astronaut/"
 
 # material name -> the skin it gets: its kind and how many texture tiles fit in a metre
 const SKINS := {

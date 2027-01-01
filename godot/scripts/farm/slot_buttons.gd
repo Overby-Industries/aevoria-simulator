@@ -6,11 +6,11 @@ extends Control
 ##   Water     the plant's bed has run low on water        Feed     its bed has run low on nutrients
 ##   +         the slot is empty: sow the chosen crop      42%      all is well: how far the plant has grown
 ##
-## It works with any scene shaped like greenhouse.gd and dome.gd (a `bay`, BED_CENTERS, BED_ROWS, BED_COLS, `_slot_offsets`,
+## It works with any scene shaped like greenhouse.gd (a `bay`, BED_CENTERS, BED_ROWS, BED_COLS, `_slot_offsets`,
 ## `_plants`, `_cam`, `selected`, `select_slot()` and the `action_*()` calls). Add it to the HUD BEFORE the panels, so the
 ## panels draw over it and take the clicks that fall on them:
 ##
-##   var slot_buttons = SlotButtons.new()      # const SlotButtons = preload("res://scripts/slot_buttons.gd")
+##   var slot_buttons = SlotButtons.new()      # const SlotButtons = preload("res://scripts/farm/slot_buttons.gd")
 ##   hud_root.add_child(slot_buttons)
 ##   slot_buttons.setup(self, {"feed": Color("e8861f")})     # the palette is optional: see `palette`
 

@@ -1,7 +1,10 @@
 extends Node3D
-## The first playable slice: one hydroponics bay on the station. Four planter beds on two benches under LED
+## One hydroponics bay on the station, from Aevoria Space Station Farming (docs/GREENHOUSE.md says what came over). On its own this is the
+## farm with nothing around it, which is what the training plays; scripts/greenhouse_bay.gd adds the faction's water, food and save file.
+##
+## Four planter beds on two benches under LED
 ## grow lights, a water tank, a window onto space. Click a slot, sow a crop, keep it watered and fed, and
-## harvest it when it is ready. Everything you see is built here from recipes (docs/GRAPHICS_GUIDE.md); the
+## harvest it when it is ready. Everything you see is built here from recipes (docs/GREENHOUSE.md); the
 ## growing itself is the C++ simulation behind FarmBay.
 ##
 ## Left-drag nothing, right-drag orbits, mouse wheel zooms, left-click picks a slot.
@@ -22,24 +25,24 @@ const BED_COLS := 4
 const BED_CENTERS := [Vector3(-0.78, 0.80, -1.05), Vector3(0.78, 0.80, -1.05), Vector3(-0.78, 0.80, 0.55), Vector3(0.78, 0.80, 0.55)]
 const SPEEDS := [["Pause", 0.0], ["1x", 1.0], ["4x", 4.0], ["16x", 16.0], ["64x", 64.0]]
 
-# The Blender-modelled props (blender/build_assets.py). Each replaces its procedural twin through the "model" seam;
+# The Blender-modelled props (built by blender/build_assets.py in the farming game). Each replaces its procedural twin through the "model" seam;
 # if a file is missing the procedural shape is used instead, so the scene never breaks for want of an asset.
-const MODEL_TRAY := "res://models/planter_tray.glb"
-const MODEL_LIGHT := "res://models/grow_light.glb"
-const MODEL_TANK := "res://models/water_tank.glb"
-const MODEL_CRATE := "res://models/seed_crate.glb"
-const MODEL_WALL := "res://models/wall_panel.glb"
+const MODEL_TRAY := "res://models/farm/planter_tray.glb"
+const MODEL_LIGHT := "res://models/farm/grow_light.glb"
+const MODEL_TANK := "res://models/farm/water_tank.glb"
+const MODEL_CRATE := "res://models/farm/seed_crate.glb"
+const MODEL_WALL := "res://models/farm/wall_panel.glb"
 const REFRESH_SECONDS := 0.25
 
 # How high the LED bars hang above a bench top (the soil is 0.17 m higher still) and where their wires end. Low bars used to
 # cut across the far beds in the start view and poke into a full-grown tomato; at 1.55 m they clear the tallest crop (0.7 m)
-# by more than half a metre, and from the start view and the orbit views around it no bar hides a slot (greenhouse_test.gd).
+# by more than half a metre, and from the start view and the orbit views around it no bar hides a slot (tests/test_greenhouse.gd).
 const LIGHT_HEIGHT := 1.55
 const ROOM_TOP := 3.35
 
-# The crew astronaut (scripts/astronaut.gd puts it together from the modular components in models/astronaut/). It stands
+# The crew astronaut (scripts/farm/astronaut.gd puts it together from the modular components in models/farm/astronaut/). It stands
 # on the walkway in front of the near bench, beside its left-hand end, looking over the beds at the window and the Earth.
-const Astronaut = preload("res://scripts/astronaut.gd")
+const Astronaut = preload("res://scripts/farm/astronaut.gd")
 const ASTRONAUT_POS := Vector3(-1.95, 0.0, 1.55)
 const ASTRONAUT_YAW_DEG := -12.0          # 0 faces the window; negative turns toward the beds on its right
 
@@ -47,29 +50,21 @@ const ASTRONAUT_YAW_DEG := -12.0          # 0 faces the window; negative turns t
 const EARTH_POS := Vector3(-4.0, -24.0, -42.0)
 const EARTH_RADIUS := 22.0
 
-const SlotButtons = preload("res://scripts/slot_buttons.gd")
-const CrewVoice = preload("res://scripts/crew_voice.gd")
-const ColonyUI = preload("res://scripts/colony_ui.gd")
-const CropPicker = preload("res://scripts/crop_picker.gd")
-const Settlement = preload("res://scripts/settlement.gd")
-const SETTLEMENT_SCENE := "res://scenes/settlement.tscn"      # the overview of the units and the sites for new ones (scripts/settlement_view.gd)
-const MAX_SITES := 4                                            # sites for greenhouses on the overview
-const TRAINING_SCENE := "res://scenes/training.tscn"      # the how-to-play training for new players (scripts/training.gd)
+const SlotButtons = preload("res://scripts/farm/slot_buttons.gd")
+const CrewVoice = preload("res://scripts/farm/crew_voice.gd")
+const CropPicker = preload("res://scripts/farm/crop_picker.gd")
+# The HUD is laid out for a window this big. In a smaller one everything on screen shrinks to fit, until the room is left.
+const HUD_SIZE := Vector2(1600, 900)
+const TRAINING_SCENE := "res://scenes/GreenhouseTraining.tscn"      # the how-to-play training for new players (scripts/farm/training.gd)
 
-var bay := FarmBay.new()
+var bay: FarmBay
 var builder := FarmShapeBuilder.new()
-var slot_buttons: Control                  # the floating buttons over the slots (scripts/slot_buttons.gd)
-var voice: Node                            # the crew member's voice (scripts/crew_voice.gd)
+var slot_buttons: Control                  # the floating buttons over the slots (scripts/farm/slot_buttons.gd)
+var voice: Node                            # the crew member's voice (scripts/farm/crew_voice.gd)
 var hud_palette := {}                       # the HUD's accent, panel and text colours; the training scene dresses its coach panel to match
-var unit_index := 0                        # which unit of the settlement this scene shows (the first, unless the overview sent the player to another)
-var colony_bay: FarmBay                    # the bay that holds the colony: the first unit's, whichever unit this scene shows
-var unit_noun := "greenhouse"              # what a unit is called here
-var colony_ui: Control                     # the colony bar, the difficulty picker, the ending and the leaderboard (scripts/colony_ui.gd); none while the training hosts the game
-var ask_difficulty := DisplayServer.get_name() != "headless"      # open the difficulty picker with the scene; headless runs (the tests) start as a sandbox
-var colony_place := "station"                    # how the ending texts name the place
-var colony_tuning := {}                    # scales for what this bay can grow, by difficulty: {"demand": [...], "reserve": [...]}, 1.0 when absent
 var astronaut: Node3D
-var astronaut_recipe := {}                  # optional look of the crew member (scripts/astronaut.gd lists the keys); set before the scene enters the tree
+var astronaut_pos := ASTRONAUT_POS
+var astronaut_recipe := {}                  # optional look of the crew member (scripts/farm/astronaut.gd lists the keys); set before the scene enters the tree
 
 var selected := Vector2i(-1, -1)          # (bed, slot), or (-1, -1)
 var crop_key := "lettuce"
@@ -87,12 +82,14 @@ var _species: Array = []
 var _cam: Camera3D
 var _pivot: Node3D
 # The start view: over the astronaut's shoulder at the benches, the window and the Earth beyond. The pivot sits left of
-# the middle so the walkway is in the picture; every slot stays clear of the HUD panels (greenhouse_test.gd checks).
+# the middle so the walkway is in the picture; every slot stays clear of the HUD panels (tests/test_greenhouse.gd checks).
 const START_PIVOT := Vector3(-0.3, 1.02, 0.35)
 var _yaw := 0.14
 var _pitch := -0.42
 var _dist := 5.1
 var _orbiting := false
+var _msaa_before := Viewport.MSAA_DISABLED
+var _scale_before := 1.0
 
 # HUD
 var _status_label: Label
@@ -102,7 +99,7 @@ var _sel_title: Label
 var _sel_info: Label
 var _sel_progress: ProgressBar
 var _sel_health: ProgressBar
-var _crop_picker: Control                  # a CropPicker: the group, then the crop (scripts/crop_picker.gd)
+var _crop_picker: Control                  # a CropPicker: the group, then the crop (scripts/farm/crop_picker.gd)
 var _plant_btn: Button
 var _sow_btn: Button
 var _water_btn: Button
@@ -111,10 +108,12 @@ var _harvest_btn: Button
 var _remove_btn: Button
 var _auto_check: CheckBox
 var _led_slider: HSlider
+var _hud_root: Control
+var _left_box: VBoxContainer                # the panel on the left, for a scene that adds to it
 var _toast: Label
 var _toast_time := 0.0
 
-# A bay as this game's units are: four beds of eight slots (the settlement builds every unit after the first with this).
+# A new bay: four beds of eight slots, a part-filled tank and nothing growing.
 static func make_bay() -> FarmBay:
 	var b := FarmBay.new()
 	for i in BED_CENTERS.size():
@@ -122,23 +121,23 @@ static func make_bay() -> FarmBay:
 	b.time_scale = 4.0
 	return b
 
+# The bay this room shows. The simulator's own room (scripts/greenhouse_bay.gd) opens the one its faction left here.
+func _open_bay() -> FarmBay:
+	return make_bay()
+
 func _ready() -> void:
-	var st: Node = null if has_meta("training") else Settlement.peek()
-	bay.free()                                    # (the default one: this scene gets its own below, or a unit of the settlement)
-	if st != null and st.has_unit(st.current):    # a settlement is under way: this scene shows one of its units
-		unit_index = st.current
-		bay = st.unit_bay(unit_index)
-		colony_bay = st.primary()
-	else:
-		bay = make_bay()
-		bay.name = "Bay"
-		add_child(bay)
-		colony_bay = bay
+	bay = _open_bay()
+	bay.name = "Bay"
+	add_child(bay)
 	_species = bay.get_species_list()
 	bay.plant_stage_changed.connect(_on_stage_changed)
 	bay.plant_died.connect(func(b, s): _say("A plant in bed %d died" % (b + 1)))
 
+	_msaa_before = get_viewport().msaa_3d
 	get_viewport().msaa_3d = Viewport.MSAA_4X       # the suit's plates and hoses have fine edges
+	_scale_before = get_window().content_scale_factor
+	get_window().size_changed.connect(_fit_window)
+	_fit_window()
 	_build_environment()
 	_build_room()
 	_build_beds()
@@ -148,6 +147,16 @@ func _ready() -> void:
 	_build_hud()
 	_apply_camera()
 	_refresh_all()
+
+# Both belong to the window, not to this room, so the next scene gets them back as they were.
+func _exit_tree() -> void:
+	get_window().size_changed.disconnect(_fit_window)
+	get_viewport().msaa_3d = _msaa_before
+	get_window().content_scale_factor = _scale_before
+
+func _fit_window() -> void:
+	var size := Vector2(get_window().size) / HUD_SIZE
+	get_window().content_scale_factor = clampf(minf(size.x, size.y), 0.4, 1.0)
 
 # ---------------------------------------------------------------------------------------------------------
 # the world
@@ -439,7 +448,7 @@ func _build_astronaut() -> void:
 	astronaut = Astronaut.new()
 	astronaut.name = "Astronaut"
 	astronaut.recipe = astronaut_recipe
-	astronaut.position = ASTRONAUT_POS
+	astronaut.position = astronaut_pos
 	astronaut.rotation_degrees.y = ASTRONAUT_YAW_DEG
 	add_child(astronaut)
 
@@ -543,9 +552,12 @@ func action_harvest() -> Dictionary:
 		return {"ok": false}
 	var h := bay.harvest(selected.x, selected.y)
 	if h["ok"]:
-		_say("Harvested %.2f kg of %s" % [h["kg"], h["species"]])
+		_say(_harvest_text(h))
 	_refresh_all()
 	return h
+
+func _harvest_text(h: Dictionary) -> String:
+	return "Harvested %.2f kg of %s" % [h["kg"], str(h["species"]).replace("_", " ")]
 
 func action_remove() -> bool:
 	if selected.x < 0:
@@ -555,19 +567,7 @@ func action_remove() -> bool:
 	return ok
 
 func set_speed(hours_per_second: float) -> void:
-	var st := Settlement.peek()
-	if st != null and not has_meta("training"):
-		st.set_speed(hours_per_second)                     # every unit keeps the same clock
-	else:
-		bay.time_scale = hours_per_second
-
-# The overview of the settlement: its units, and the sites for new ones. The first visit hands this scene's bay over as the first unit.
-func open_settlement() -> void:
-	var st = Settlement.get_or_create(get_tree())
-	if st.units.is_empty():
-		st.adopt(bay, Callable(get_script(), "make_bay"), MAX_SITES)
-	st.current = unit_index
-	get_tree().change_scene_to_file(SETTLEMENT_SCENE)
+	bay.time_scale = hours_per_second
 
 # ---------------------------------------------------------------------------------------------------------
 # visuals that follow the simulation
@@ -722,6 +722,7 @@ func _build_hud() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
+	_hud_root = root
 
 	var theme := Theme.new()
 	for state in ["normal", "hover", "pressed", "disabled"]:
@@ -751,12 +752,14 @@ func _build_hud() -> void:
 	root.add_child(left)
 	var lbox := _panel(left)
 	lbox.custom_minimum_size = Vector2(290, 0)
-	_label(lbox, "HYDROPONICS BAY %d" % (unit_index + 1), 16, COL_AMBER)
+	_left_box = lbox
+	_label(lbox, "GREENHOUSE BAY", 16, COL_AMBER)
 	_status_label = _label(lbox, "")
 	_label(lbox, "Water tank", 12, COL_LABEL)
 	_tank_bar = _bar(lbox, Color("3aa0e0"))
 	_auto_check = CheckBox.new()
 	_auto_check.text = "Automatic irrigation"
+	_auto_check.button_pressed = bay.get_setting("auto_irrigate")
 	_auto_check.toggled.connect(func(on): bay.set_setting("auto_irrigate", on))
 	lbox.add_child(_auto_check)
 	_label(lbox, "LED brightness (all beds)", 12, COL_LABEL)
@@ -764,7 +767,7 @@ func _build_hud() -> void:
 	_led_slider.min_value = 0.0
 	_led_slider.max_value = 1.0
 	_led_slider.step = 0.05
-	_led_slider.value = 0.6
+	_led_slider.value = bay.get_bed_info(0)["light_level"]
 	_led_slider.value_changed.connect(func(v): for i in BED_CENTERS.size(): bay.set_bed_light_level(i, v))
 	lbox.add_child(_led_slider)
 	_harvest_label = _label(lbox, "", 13, Color(0.8, 0.95, 0.8))
@@ -830,7 +833,8 @@ func _build_hud() -> void:
 	_toast.position.y = 70
 	_toast.add_theme_font_size_override("font_size", 18)
 	_toast.add_theme_color_override("font_color", COL_AMBER)
-	_toast.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_toast.add_theme_constant_override("outline_size", 6)
 	_toast.modulate.a = 0.0
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_toast)
@@ -841,31 +845,15 @@ func _build_hud() -> void:
 	hud_palette = {"accent": COL_AMBER, "panel": COL_PANEL, "text": COL_ALU}
 	voice.setup(self, astronaut, root, hud_palette)
 
-	# the colony: its bar, the choice of difficulty and voice, the ending and the leaderboard (the training hosts the game without one)
-	if not has_meta("training"):
-		colony_ui = ColonyUI.new()
-		root.add_child(colony_ui)
-		colony_ui.setup(self, hud_palette, ask_difficulty)
-
-# What the crew voice may add to its usual advice (scripts/crew_voice.gd calls this): the colony's food, the station's power budget.
+# What the crew voice may add to its usual advice (scripts/farm/crew_voice.gd calls this): the station's power budget.
 func voice_notes() -> Array:
-	var notes: Array = colony_ui.voice_notes() if colony_ui != null else []
-	notes.append_array(_power_notes())
-	return notes
+	return _power_notes()
 
 func _power_notes() -> Array:
 	var s := bay.get_status()
 	if s["lights_on"] and s["power_demand_w"] > s["power_budget_w"] * 1.001:
 		return [{"key": "power", "text": "We are over the power budget, so the lights on every bed are dimmed. Turn the LED brightness down to save power."}]
 	return []
-
-# What cannot wait (scripts/crew_voice.gd calls this): the colony is out of food.
-func urgent_notes() -> Array:
-	return colony_ui.urgent_notes() if colony_ui != null else []
-
-# While the difficulty picker, an ending or the leaderboard covers the game, the crew does not chat (scripts/crew_voice.gd asks).
-func voice_held() -> bool:
-	return colony_ui != null and ["picker", "ending", "board"].has(colony_ui.phase)
 
 func _refresh_hud() -> void:
 	if _status_label == null:
@@ -877,11 +865,11 @@ func _refresh_hud() -> void:
 		s["day"], hh, mm, "ON" if s["lights_on"] else "off", s["temp_c"], s["power_demand_w"], s["power_budget_w"],
 		s["energy_kwh"], s["nutrient_stock"], s["tank_l"], s["tank_capacity_l"], s["water_lost_l"]]
 	_tank_bar.value = s["tank_l"] / maxf(s["tank_capacity_l"], 0.001)
-	var parts: PackedStringArray = []
+	var kinds := 0
 	for k in s["harvested_by_species"]:
 		if s["harvested_by_species"][k] > 0.0:
-			parts.append("%s %.2f kg" % [k, s["harvested_by_species"][k]])
-	_harvest_label.text = "Harvested %.2f kg%s" % [s["harvested_kg"], ("\n" + ", ".join(parts)) if parts.size() > 0 else ""]
+			kinds += 1
+	_harvest_label.text = "Harvested %.2f kg, %d of %d crops" % [s["harvested_kg"], kinds, _species.size()]
 
 	var has := selected.x >= 0
 	for b in [_plant_btn, _sow_btn, _water_btn, _feed_btn, _harvest_btn, _remove_btn, _crop_picker]:

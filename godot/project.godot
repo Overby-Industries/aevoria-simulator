@@ -24,6 +24,10 @@ AevoriaAuth="*res://scripts/aevoria_auth.gd"
 LevelContext="*res://scripts/level_context.gd"
 PlayerProfile="*res://scripts/player_profile.gd"
 
+[audio]
+
+general/text_to_speech=true
+
 [display]
 
 window/size/mode=3

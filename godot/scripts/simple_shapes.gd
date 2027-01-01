@@ -1,12 +1,12 @@
 extends RefCounted
 
 ## Shared primitive-mesh + point-light helpers for hand-built level
-## scenery (asteroid nodes, grow bays, furnaces, tanks, and any future
+## scenery (asteroid nodes, furnaces, tanks, and any future
 ## props like habitat furniture). Factored out after the same
 ## "MeshInstance3D + StandardMaterial3D + optional OmniLight3D"
 ## boilerplate showed up in four level scripts in a row. See
 ## docs/GRAPHICS_GUIDE.md for the full reference and a worked example
-## (the desk in GreenhouseBay).
+## (the chairs in the boardroom).
 ##
 ## Deliberately separate from PartDefinition/PartAssembler (src/part_*):
 ## that system is for player-assembled, socket-based ship/habitat parts

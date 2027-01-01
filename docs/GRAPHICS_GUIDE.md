@@ -174,14 +174,14 @@ light.position = my_prop.position + Vector3(0, 0.5, 0)
 add_child(light)
 ```
 
-### Worked example: the desk in Greenhouse Bay
+### Worked example: the chairs in the boardroom
 
-`godot/scripts/greenhouse_bay.gd`'s `_spawn_desk()` is a real,
-currently-in-the-game example of exactly this — a plain two-box desk
-(tabletop + support block), called once from `_ready()`. Open that function
-as your starting template for adding any other static room furniture (a
-chair, a console, a locker) to any level: copy the function, change the
-`size`/`albedo_color`/`position` values, add one call to it from `_ready()`.
+`godot/scripts/oligarch_boardroom_backdrop.gd`'s `_build_chair()` is a real,
+currently-in-the-game example of exactly this — a plain two-box chair (seat
++ backrest). Open that function as your starting template for adding any
+other static room furniture (a desk, a console, a locker) to any level: copy
+the function, change the `size`/`albedo_color`/`position` values, add one
+call to it from `_ready()`.
 That's the entire process — no other file needs to change.
 
 ## System 3: Procedural skin textures (`ProceduralArtGenerator`)
@@ -359,8 +359,11 @@ To make a new button match: `button.theme_type_variation = "GlassButton"`.
 
 - **"Change the SSTO's shape"** → replace `godot/models/helga.glb` (see
   `godot/models/README.md`). No rebuild.
-- **"Add a chair next to the desk in Greenhouse Bay"** → `greenhouse_bay.gd`,
-  copy `_spawn_desk()`, change the box sizes, call it from `_ready()`. No rebuild.
+- **"Add a chair to the Refinery"** → `refinery_bay.gd`, copy `_build_chair()`
+  from `oligarch_boardroom_backdrop.gd`, call it from `_ready()`. No rebuild.
+- **"Change the Greenhouse Bay's room"** → `godot/scripts/farm/greenhouse.gd`,
+  the `_build_...()` functions. The plants' shapes are in
+  `src/farm/plant_meshes.cpp`, which needs a rebuild.
 - **"Make the Refinery furnaces glow a different color"** →
   `refinery_bay.gd`'s `RECIPES` array, change the `"glow"` `Color(...)` value
   per recipe. No rebuild.

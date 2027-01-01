@@ -89,6 +89,12 @@ public:
     static Dictionary get_difficulty_rules(int difficulty);
     static Dictionary get_diet_rules();
 
+    // Added for Aevoria Simulator, which keeps the bay in the faction's save file. get_state() is everything a bay needs to go on
+    // (beds, plants, supplies, clock, totals, settings the player can change) as plain numbers, strings and arrays; set_state() puts it
+    // back and returns false, changing nothing, if it isn't a state this version can read. The colony is not part of it.
+    Dictionary get_state() const;
+    bool set_state(const Dictionary &state);
+
     void advance_hours(double hours);
     void set_time_scale(double hours_per_second);
     double get_time_scale() const;

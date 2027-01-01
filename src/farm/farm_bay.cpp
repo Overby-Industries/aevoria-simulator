@@ -4,6 +4,7 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <string_view>
 
 using namespace godot;
@@ -85,6 +86,8 @@ void FarmBay::_bind_methods() {
     ClassDB::bind_static_method("FarmBay", D_METHOD("get_expansion_rules"), &FarmBay::get_expansion_rules);
     ClassDB::bind_static_method("FarmBay", D_METHOD("get_difficulty_rules", "difficulty"), &FarmBay::get_difficulty_rules);
     ClassDB::bind_static_method("FarmBay", D_METHOD("get_diet_rules"), &FarmBay::get_diet_rules);
+    ClassDB::bind_method(D_METHOD("get_state"), &FarmBay::get_state);
+    ClassDB::bind_method(D_METHOD("set_state", "state"), &FarmBay::set_state);
     ClassDB::bind_method(D_METHOD("advance_hours", "hours"), &FarmBay::advance_hours);
     ClassDB::bind_method(D_METHOD("set_time_scale", "hours_per_second"), &FarmBay::set_time_scale);
     ClassDB::bind_method(D_METHOD("get_time_scale"), &FarmBay::get_time_scale);
@@ -515,6 +518,145 @@ Dictionary FarmBay::get_colony() const {
     d["score"] = static_cast<int64_t>(b.total);
     d["score_parts"] = parts;
     return d;
+}
+
+// ---- saving (Aevoria Simulator) -----------------------------------------------------------------------------------------------
+
+namespace {
+
+constexpr int kStateVersion = 1;
+
+// A number from a save file: JSON gives every number back as a float, and a damaged file may hold anything.
+double number_in(const Dictionary &d, const char *key, double fallback, double low, double high) {
+    const Variant v = d.get(key, fallback);
+    if (v.get_type() != Variant::FLOAT && v.get_type() != Variant::INT) return fallback;
+    const double n = static_cast<double>(v);
+    return std::isfinite(n) ? std::clamp(n, low, high) : fallback;
+}
+
+Array array_in(const Dictionary &d, const char *key) {
+    const Variant v = d.get(key, Array());
+    return v.get_type() == Variant::ARRAY ? static_cast<Array>(v) : Array();
+}
+
+}  // namespace
+
+Dictionary FarmBay::get_state() const {
+    Dictionary d;
+    d["version"] = kStateVersion;
+    d["seed"] = seed_;
+    d["day"] = bay_.day;
+    d["clock_h"] = bay_.clock_h;
+    d["tank_l"] = bay_.tank_l;
+    d["nutrient_stock"] = bay_.nutrient_stock;
+    d["energy_wh"] = bay_.energy_wh;
+    d["water_lost_l"] = bay_.water_lost_l;
+    d["harvested_kg"] = bay_.harvested_kg;
+    d["auto_irrigate"] = bay_.settings.auto_irrigate;
+    Dictionary by_species;      // by key, not by number, so the crop table can be reordered
+    for (size_t i = 0; i < aevoria::farm::kSpecies.size(); ++i) {
+        if (bay_.harvested_by_species[i] > 0.0) by_species[to_godot(aevoria::farm::kSpecies[i].key)] = bay_.harvested_by_species[i];
+    }
+    d["harvested_by_species"] = by_species;
+    Array beds;
+    for (int i = 0; i < bay_.bed_count(); ++i) {
+        const Bed &b = bay_.bed(i);
+        Dictionary bed;
+        bed["rows"] = b.rows;
+        bed["cols"] = b.cols;
+        bed["area_m2"] = b.area_m2;
+        bed["water_l"] = b.water_l;
+        bed["nutrient"] = b.nutrient;
+        bed["light_level"] = b.light_level;
+        Array plants;
+        for (int slot = 0; slot < b.slots(); ++slot) {
+            const Plant &p = b.plants[static_cast<size_t>(slot)];
+            const Species *sp = aevoria::farm::find_species(p.species);
+            if (sp == nullptr) continue;
+            Dictionary plant;
+            plant["slot"] = slot;
+            plant["species"] = to_godot(sp->key);
+            plant["progress"] = p.progress;
+            plant["health"] = p.health;
+            plant["vigor"] = p.vigor;
+            plant["age_hours"] = p.age_hours;
+            plant["hours_ready"] = p.hours_ready;
+            plant["quality_sum"] = p.quality_sum;
+            plant["quality_hours"] = p.quality_hours;
+            plant["visual_seed"] = static_cast<int64_t>(p.visual_seed);
+            plants.push_back(plant);
+        }
+        bed["plants"] = plants;
+        beds.push_back(bed);
+    }
+    d["beds"] = beds;
+    return d;
+}
+
+bool FarmBay::set_state(const Dictionary &state) {
+    const Array beds = array_in(state, "beds");
+    if (static_cast<int>(number_in(state, "version", 0, 0, 1e6)) != kStateVersion || beds.is_empty()) return false;
+    for (int i = 0; i < beds.size(); ++i) {
+        if (beds[i].get_type() != Variant::DICTIONARY) return false;
+    }
+
+    const double kLots = 1e12;
+    const int seed = static_cast<int>(number_in(state, "seed", 1, 0, 2147483647.0));
+    const int day = static_cast<int>(number_in(state, "day", 1, 1, 1e9));
+    // The random numbers only make each new plant a little different, so a fresh run of them a day is enough.
+    Bay bay(static_cast<std::uint64_t>(seed) + (static_cast<std::uint64_t>(day) << 32));
+    bay.settings = bay_.settings;
+    bay.settings.auto_irrigate = static_cast<bool>(state.get("auto_irrigate", false));
+    bay.day = day;
+    bay.clock_h = number_in(state, "clock_h", 6.0, 0.0, 23.999999);
+    bay.tank_capacity_l = bay_.tank_capacity_l;
+    bay.tank_l = number_in(state, "tank_l", 0.0, 0.0, bay.tank_capacity_l);
+    bay.nutrient_stock = number_in(state, "nutrient_stock", 0.0, 0.0, kLots);
+    bay.energy_wh = number_in(state, "energy_wh", 0.0, 0.0, kLots);
+    bay.water_lost_l = number_in(state, "water_lost_l", 0.0, 0.0, kLots);
+    bay.harvested_kg = number_in(state, "harvested_kg", 0.0, 0.0, kLots);
+    const Variant by_species = state.get("harvested_by_species", Dictionary());
+    if (by_species.get_type() == Variant::DICTIONARY) {
+        for (size_t i = 0; i < aevoria::farm::kSpecies.size(); ++i) {
+            const CharString key = to_godot(aevoria::farm::kSpecies[i].key).utf8();
+            bay.harvested_by_species[i] = number_in(by_species, key.get_data(), 0.0, 0.0, kLots);
+        }
+    }
+
+    for (int i = 0; i < beds.size(); ++i) {
+        const Dictionary bed = beds[i];
+        const int index = bay.add_bed(static_cast<int>(number_in(bed, "rows", 2, 1, 16)), static_cast<int>(number_in(bed, "cols", 4, 1, 16)),
+                                      number_in(bed, "area_m2", 0.72, 0.01, 100.0));
+        Bed &b = bay.bed(index);
+        b.water_l = number_in(bed, "water_l", 0.0, 0.0, b.water_capacity_l);
+        b.nutrient = number_in(bed, "nutrient", 0.0, 0.0, 1.0);
+        b.light_level = number_in(bed, "light_level", 0.6, 0.0, 1.0);
+        const Array plants = array_in(bed, "plants");
+        for (int k = 0; k < plants.size(); ++k) {
+            if (plants[k].get_type() != Variant::DICTIONARY) continue;
+            const Dictionary plant = plants[k];
+            const int slot = static_cast<int>(number_in(plant, "slot", -1, -1, 1e6));
+            const Species *sp = species_by_key(String(plant.get("species", "")));      // a crop this version doesn't know leaves its slot empty
+            if (sp == nullptr || !bay.valid(index, slot)) continue;
+            Plant p;
+            p.species = sp->id;
+            p.progress = number_in(plant, "progress", 0.0, 0.0, 1.0);
+            p.health = number_in(plant, "health", 1.0, 0.0, 1.0);
+            p.vigor = number_in(plant, "vigor", 1.0, 0.5, 1.5);
+            p.age_hours = number_in(plant, "age_hours", 0.0, 0.0, kLots);
+            p.hours_ready = number_in(plant, "hours_ready", 0.0, 0.0, kLots);
+            p.quality_sum = number_in(plant, "quality_sum", 0.0, 0.0, kLots);
+            p.quality_hours = number_in(plant, "quality_hours", 0.0, 0.0, kLots);
+            p.visual_seed = static_cast<std::uint32_t>(number_in(plant, "visual_seed", 0.0, 0.0, 4294967295.0));
+            p.stage = aevoria::farm::compute_stage(*sp, p);
+            b.plants[static_cast<size_t>(slot)] = p;
+        }
+    }
+
+    unlink_colony();
+    seed_ = seed;
+    bay_ = std::move(bay);
+    return true;
 }
 
 void FarmBay::advance_hours(double hours) {

@@ -5,7 +5,7 @@ extends Node
 ##  - NEXT STEPS, unasked, when it has been quiet for a while: a plant is ready (press Harvest), a plant has died (Clear), a
 ##    bed is dry (Water) or short of nutrients (Feed), the water tank or the nutrient stock is low, empty slots are waiting
 ##    for seeds, and, when all is well, a round of the plants: how far along they are and how the medium is doing. A scene may
-##    add its own notes with a `voice_notes()` method (the dome warns of dust storms, the station of the power budget).
+##    add its own notes with a `voice_notes()` method (the power budget, an empty tank).
 ##  - NEWS, as it happens: a crop sprouts, flowers or sets fruit, a plant dies, a harvest or a watering is done.
 ##  - DESCRIPTIONS of whatever the player selects: the crop, its stage, its health, the moisture and nutrients of the bed.
 ##  - ANSWERS: `ask()` (the "Ask crew" button) gives the most useful thing right now, whatever it said a moment ago.
@@ -18,14 +18,14 @@ extends Node
 ##
 ## The player can pick a male or a female voice (`set_gender()`, `available_genders()`): Godot lists a PC's voices by name only,
 ## so the gender comes from the name (`classify_voice()`: David and Mark are male, Zira and Hazel female, and so on). Only the
-## genders the PC has a voice for are offered, and the choice is remembered (scripts/prefs.gd).
+## genders the PC has a voice for are offered, and the choice is remembered (scripts/farm/prefs.gd).
 ##
-##   var voice = CrewVoice.new()                   # const CrewVoice = preload("res://scripts/crew_voice.gd")
+##   var voice = CrewVoice.new()                   # const CrewVoice = preload("res://scripts/farm/crew_voice.gd")
 ##   add_child(voice)
 ##   voice.setup(self, astronaut, hud_root, {"accent": Color("e8861f")})       # the scene: a bay, BED_CENTERS, selected ...
 
-const SlotButtons = preload("res://scripts/slot_buttons.gd")
-const Prefs = preload("res://scripts/prefs.gd")
+const SlotButtons = preload("res://scripts/farm/slot_buttons.gd")
+const Prefs = preload("res://scripts/farm/prefs.gd")
 
 signal said(text: String, key: String)
 signal asked                      # the player pressed Ask crew
@@ -39,7 +39,7 @@ const READ_CPS := 15.0     # characters per second a line is given to be spoken,
 var enabled := true        # off: it says and shows nothing
 var spontaneous := true    # off: it speaks only when spoken to (a selection, Ask crew) or told to (say()); the training scene uses this
 var describe_selection := true      # off: selecting a slot is not described (the training scene holds it back until its Select lesson)
-var follow_plants := true           # off: it does not follow the plants of the scene's bay (the settlement view has no beds to point at); set before setup()
+var follow_plants := true           # off: it does not follow the plants of the scene's bay; set before setup()
 var audio := true          # spoken aloud (text-to-speech); off leaves the captions
 var volume := 80           # 0 to 100
 var pitch := 0.95
@@ -94,6 +94,10 @@ func setup(p_scene: Node, p_astronaut: Node3D, hud_root: Control, palette := {})
 
 func _process(delta: float) -> void:
 	tick(delta)
+
+func _exit_tree() -> void:
+	if _tts:
+		DisplayServer.tts_stop()           # the speech is the system's, so it would go on over the next scene
 
 # ---------------------------------------------------------------------------------------------------------
 # male and female voice
@@ -391,7 +395,7 @@ func advice(ignore := false) -> Dictionary:
 			dry[b] = st
 		if has_plants and st["nutrient"] < SlotButtons.NEED:
 			hungry[b] = st
-	# 0. the scene has something that cannot wait (the colony is out of food)
+	# 0. the scene has something that cannot wait (the tank is empty)
 	if scene.has_method("urgent_notes"):
 		for note in scene.urgent_notes():
 			if _due(note["key"], REPEAT_S * 0.5, ignore):
@@ -426,7 +430,7 @@ func advice(ignore := false) -> Dictionary:
 		return {"key": "tank", "text": "The %s is down to %d percent. Water is the limit now, so go easy on the watering." % [reservoir, roundi(tank * 100.0)]}
 	if status["nutrient_stock"] < 4.0 and _due("stock", REPEAT_S, ignore):
 		return {"key": "stock", "text": "The nutrient stock is nearly gone: %.1f units left." % status["nutrient_stock"]}
-	# 6. the scene's own notes (a dust storm, the power budget)
+	# 6. the scene's own notes (the power budget)
 	if scene.has_method("voice_notes"):
 		for note in scene.voice_notes():
 			if _due(note["key"], float(note.get("every", REPEAT_S)), ignore):

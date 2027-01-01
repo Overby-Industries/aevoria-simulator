@@ -259,8 +259,7 @@ func _build_debris() -> void:
 ## The bridge's single console -- tucked in the left corner, angled
 ## instrument panel, a handful of mismatched indicator lights (salvaged
 ## parts, not a matched set). This is the room's "console" per
-## docs/GRAPHICS_GUIDE.md's suggested reading, the same role
-## greenhouse_bay.gd's desk plays for that level.
+## docs/GRAPHICS_GUIDE.md's suggested reading.
 func _build_console() -> void:
 	var base = SimpleShapes.make_mesh_instance({
 		"shape": "box", "size": Vector3(1.1, 1.0, 0.6),

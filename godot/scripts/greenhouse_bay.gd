@@ -1,314 +1,164 @@
-extends Node3D
+extends "res://scripts/farm/greenhouse.gd"
 
-## Second half of the resource loop the first asteroid-mining slice
-## started: banked H2O converts into Food here, in LED-lit grow bays
-## inside the station -- matches the user's own framing almost verbatim
-## ("growing food in another level inside the space station... rooms
-## with LEDS lights could work for now, it all can be very basic").
-## Same explicit-UI-command pattern as asteroid_field.gd (Plant &
-## Harvest resolves instantly, no real-time grow wait) so this stays
-## testable headless the same way -- no wall-clock timers to fake.
+## Greenhouse Bay: Aevoria Space Station Farming's bay (farm/greenhouse.gd)
+## as a room on the faction's station. The faction's banked H2O fills its
+## tank, every harvest is banked as Food and completes the level, and the
+## farm is kept in the faction's save. What came over from the farming game
+## and what stayed behind is in docs/GREENHOUSE.md.
+##
+## The farm's clock only runs while you're in the room. Leave, and it waits.
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
-const SimpleShapes = preload("res://scripts/simple_shapes.gd")
-const LevelChrome = preload("res://scripts/level_chrome.gd")
-const FactionVisuals = preload("res://scripts/faction_visuals.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
+const LevelChrome = preload("res://scripts/level_chrome.gd")
+const Supplies = preload("res://scripts/greenhouse_supplies.gd")
 
-const H2O_COST: float = 10.0
-const FOOD_YIELD: float = 6.0
-const BAY_COUNT: int = 3
+const WATER_STEP := 10.0         # H2O for one press of the smaller button
+const LOW_TANK := 0.05           # share of the tank below which the crew asks for water before anything else
+const SAVE_SECONDS := 5.0
 
-# Room shell (see docs/GRAPHICS_GUIDE.md System 2 / hangar_backdrop.gd's
-# worked example) -- scaled way down from that 100m hangar since this is a
-# single small hydroponics bay. GreenhouseBay.tscn's Camera3D sits at local
-# (0, 5, 14) pitched upward, the same transform hangar_backdrop.gd's camera
-# uses, so the ceiling reads more than the floor right under the camera.
-# Depth/width picked to keep the grow-bay racks (_spawn_bay_rack(), x in
-# [-4.4, 4.4], z = 0) and the desk (_spawn_desk(), z = 3.0) comfortably
-# inside the shell with some breathing room, not to fill a big volume.
-const ROOM_HALF_WIDTH := 7.0
-const ROOM_DEPTH_NEAR := 16.0   # a bit past the camera, so the floor doesn't visibly end right under it
-const ROOM_DEPTH_FAR := -9.0    # back wall, behind the racks/desk
-const CEILING_HEIGHT := 6.0
+## Off in the tests, which must not touch a player's save: the state then
+## stays in `state`.
+var use_save := true
+var state := {}
 
-# Racks (_spawn_bay_rack()) and the desk (_spawn_desk()) both have their
-# lowest point at y = -0.8 (rack: 1.6-tall box centered on y=0; desk
-# support: 0.5-tall box centered on y=-0.55) -- the floor's top surface
-# matches that exactly so those props plant on it instead of floating
-# above it or sinking through it.
-const FLOOR_TOP_Y := -0.8
+var _commons_label: Label
+var _draw_button: Button
+var _fill_button: Button
+var _welcome: Control
+var _since_save := 0.0
 
-# Base hydroponics-bay colors -- dark and green-black rather than the
-# gunmetal an industrial room would use, per the "cleaner/greener/
-# brighter-accented than Refinery" brief. FactionVisuals.backdrop_palette()
-# is blended in at FACTION_TINT_WEIGHT so the room still picks up a faint
-# per-faction identity without losing that greenhouse mood or blowing out
-# past what the dark glass UI (light_theme stays false) can stay readable
-# against.
-const BASE_WALL_COLOR := Color("101a14")
-const BASE_FLOOR_COLOR := Color("0b120d")
-const FACTION_TINT_WEIGHT := 0.18
+func _ready() -> void:
+	if use_save:
+		state = FactionHomeBase.load_state(_faction_id())
+	var first_visit = not Supplies.has_bay(state)
+	var chrome = LevelChrome.new()
+	chrome.show_vci = false
+	chrome.light_theme = true      # the glass panels can't be read against the window and the pale deck
+	add_child(chrome)
+	# The panel on the left is longer here than in the training, so the crew
+	# member stands a little further in, clear of it.
+	astronaut_pos = Vector3(-1.5, 0.0, 1.6)
+	super()
+	bay.day_changed.connect(func(_day): Supplies.recycle(bay))
+	_toast.position.y = 165      # under the cycle readout
+	if first_visit:
+		_show_welcome()
 
-@onready var camera: Camera3D = $Camera3D
+func _exit_tree() -> void:
+	_save()
+	super()
 
-var _resources_label: Label
-var _bay_buttons: Array = []
-var _harvested_this_session: float = 0.0
+func _process(delta: float) -> void:
+	super(delta)
+	_since_save += delta
+	if _since_save >= SAVE_SECONDS:
+		_save()
 
-func _ready():
-	add_child(LevelChrome.new())
-	_build_backdrop()
-	for i in range(BAY_COUNT):
-		_spawn_bay_rack(i)
-	_spawn_desk()
-	_build_ui()
-	_refresh()
-	camera.make_current()
+func _open_bay() -> FarmBay:
+	return Supplies.open_bay(state)
 
-## Faction resolution mirrors level_chrome.gd's own fallback: correct for
-## every level reached the normal way (LevelContext.start_level() sets
-## current_faction_id before the scene loads), falls back to the
-## Commonwealth if this scene is opened directly (editor "Run Current
-## Scene", or a headless smoke test) and it's still "".
-func _resolve_faction_id() -> String:
-	var faction_id = LevelContext.current_faction_id
-	if faction_id == "":
-		faction_id = LevelCatalog.AEVORIA_COMMONWEALTH
-	return faction_id
+## "" when the scene is opened directly, like level_chrome.gd's own fallback.
+func _faction_id() -> String:
+	return LevelContext.current_faction_id if LevelContext.current_faction_id != "" else LevelCatalog.AEVORIA_COMMONWEALTH
 
-## Floor/walls/ceiling/environment around the racks and desk that were
-## previously just floating in Godot's default grey void -- see the Room
-## shell consts above for sizing. Called first from _ready() so the shell
-## exists before the props that sit inside it.
-func _build_backdrop() -> void:
-	var palette = FactionVisuals.backdrop_palette(_resolve_faction_id())
-	_build_environment(palette)
-	_build_floor(palette)
-	_build_walls(palette)
-	_build_ceiling(palette)
-	_build_grow_lights()
+# ---- supplies ----
 
-func _build_environment(palette: Dictionary) -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = palette["fog"]
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = palette["light"]
-	env.ambient_light_energy = 0.35
-	env.glow_enabled = false
-	var world_env := WorldEnvironment.new()
-	world_env.environment = env
-	add_child(world_env)
+## Changes the faction's save, with `change` given the state to work on. The
+## farm goes into the same write, so the two can't come apart. Reading it
+## first keeps what other code saved meanwhile (a supply cycle, say).
+func _update_save(change: Callable) -> void:
+	if use_save:
+		state = FactionHomeBase.load_state(_faction_id())
+	change.call()
+	Supplies.keep_bay(state, bay)
+	if use_save:
+		FactionHomeBase.save_state(state)
+	_since_save = 0.0
 
-func _build_floor(palette: Dictionary) -> void:
-	var floor_mesh = SimpleShapes.make_mesh_instance({
-		"shape": "box",
-		"size": Vector3(ROOM_HALF_WIDTH * 2.0, 0.2, ROOM_DEPTH_NEAR - ROOM_DEPTH_FAR),
-		"albedo_color": BASE_FLOOR_COLOR.lerp(palette["floor"], FACTION_TINT_WEIGHT),
-	})
-	floor_mesh.position = Vector3(0, FLOOR_TOP_Y - 0.1, (ROOM_DEPTH_NEAR + ROOM_DEPTH_FAR) * 0.5)
-	add_child(floor_mesh)
+func _save() -> void:
+	_update_save(func(): pass)
 
-func _build_walls(palette: Dictionary) -> void:
-	var wall_color = BASE_WALL_COLOR.lerp(palette["wall"], FACTION_TINT_WEIGHT)
-	var wall_height = CEILING_HEIGHT - FLOOR_TOP_Y
-	var depth = ROOM_DEPTH_NEAR - ROOM_DEPTH_FAR
-	var mid_z = (ROOM_DEPTH_NEAR + ROOM_DEPTH_FAR) * 0.5
-	var mid_y = FLOOR_TOP_Y + wall_height * 0.5
+func action_draw_water(amount: float) -> float:
+	var moved = [0.0]
+	_update_save(func(): moved[0] = Supplies.draw_water(state, bay, amount))
+	if moved[0] > 0.0:
+		_say("Added %.0f H2O to the tank" % moved[0])
+	_refresh_hud()
+	return moved[0]
 
-	var back_wall = SimpleShapes.make_mesh_instance({
-		"shape": "box", "size": Vector3(ROOM_HALF_WIDTH * 2.0, wall_height, 0.3),
-		"albedo_color": wall_color,
-	})
-	back_wall.position = Vector3(0, mid_y, ROOM_DEPTH_FAR)
-	add_child(back_wall)
+func _harvest_text(harvest: Dictionary) -> String:
+	var food = [0.0]
+	_update_save(func():
+		food[0] = Supplies.bank_harvest(state, bay, harvest)
+		var level = LevelContext.current_level_id
+		if level != "" and not state["completed_levels"].has(level):
+			state["completed_levels"].append(level))
+	return "%s: %.1f Food for the Commons" % [super(harvest), food[0]]
 
-	for x_sign in [-1.0, 1.0]:
-		var side_wall = SimpleShapes.make_mesh_instance({
-			"shape": "box", "size": Vector3(0.3, wall_height, depth),
-			"albedo_color": wall_color,
-		})
-		side_wall.position = Vector3(x_sign * ROOM_HALF_WIDTH, mid_y, mid_z)
-		add_child(side_wall)
+# ---- the HUD ----
 
-func _build_ceiling(palette: Dictionary) -> void:
-	var ceiling = SimpleShapes.make_mesh_instance({
-		"shape": "box", "size": Vector3(ROOM_HALF_WIDTH * 2.0, 0.2, ROOM_DEPTH_NEAR - ROOM_DEPTH_FAR),
-		"albedo_color": BASE_WALL_COLOR.lerp(palette["wall"], FACTION_TINT_WEIGHT),
-	})
-	ceiling.position = Vector3(0, CEILING_HEIGHT, (ROOM_DEPTH_NEAR + ROOM_DEPTH_FAR) * 0.5)
-	add_child(ceiling)
+func _build_hud() -> void:
+	super()
+	_left_box.add_child(HSeparator.new())
+	_label(_left_box, "From the Commons", 12, COL_LABEL)
+	_commons_label = _label(_left_box, "")
+	var water = HBoxContainer.new()
+	_left_box.add_child(water)
+	_draw_button = _button(water, "Add %.0f H2O" % WATER_STEP, func(): action_draw_water(WATER_STEP))
+	_fill_button = _button(water, "Fill the tank", func(): action_draw_water(INF))
+	for button in [_draw_button, _fill_button]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_left_box.add_child(HSeparator.new())
+	# The bay is a room inside the Hangar Deck and has a card of its own on
+	# Level Select, so there are two ways back.
+	_button(_left_box, "Back to Hangar Deck", func(): get_tree().change_scene_to_file("res://scenes/MainHangarDeck.tscn"))
+	_button(_left_box, "Back to Level Select", func(): get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn"))
 
-## A couple of overhead grow-light fixtures beyond what each rack's own LED
-## strip (_spawn_bay_rack()) already provides -- just a hint that the
-## ceiling itself is doing hydroponic-lighting work, not a full grid like
-## Main Hangar Deck's (hangar_backdrop.gd). Kept off to the side (x = +-1.6,
-## z = -1.5) so neither fixture sits directly over a rack or blocks it.
-func _build_grow_lights() -> void:
-	for x_position in [-1.6, 1.6]:
-		var fixture = SimpleShapes.make_mesh_instance({
-			"shape": "box", "size": Vector3(2.6, 0.1, 0.8),
-			"albedo_color": Color("d8fff0"),
-			"emission_color": Color("8dffc2"), "emission_energy": 2.0,
-		})
-		fixture.position = Vector3(x_position, CEILING_HEIGHT - 0.3, -1.5)
-		add_child(fixture)
-
-		var light = SimpleShapes.make_point_light(Color("8dffc2"), 0.8, 5.0)
-		light.position = fixture.position + Vector3(0, -0.3, 0)
-		add_child(light)
-
-func _spawn_bay_rack(index: int) -> void:
-	var rack_position = Vector3((index - 1) * 3.2, 0, 0)
-
-	var rack = SimpleShapes.make_mesh_instance({
-		"shape": "box", "size": Vector3(2.4, 1.6, 1.2),
-		"albedo_color": Color("15221a"),
-		"emission_color": Color("59ff9c"), "emission_energy": 0.35,
-	})
-	rack.name = "GrowBay%d" % index
-	rack.position = rack_position
-	add_child(rack)
-
-	# Stand-in "LED strip" -- a bright thin emissive slab along the top
-	# of the rack, per the user's "rooms with LEDS lights" note. Cheap
-	# and readable at this scale; real fixtures can come later.
-	var led = SimpleShapes.make_mesh_instance({
-		"shape": "box", "size": Vector3(2.2, 0.08, 1.0),
-		"albedo_color": Color("d8fff0"),
-		"emission_color": Color("8dffc2"), "emission_energy": 2.5,
-	})
-	led.position = rack_position + Vector3(0, 0.85, 0)
-	add_child(led)
-
-	var light = SimpleShapes.make_point_light(Color("8dffc2"), 1.2, 4.0)
-	light.position = rack_position + Vector3(0, 1.3, 0)
-	add_child(light)
-
-## Worked example for docs/GRAPHICS_GUIDE.md's "add a prop to a room"
-## walkthrough: a plain two-box desk (tabletop + support block), same
-## SimpleShapes pattern as every other prop in this file. Copy this
-## function as the starting point for any other static room furniture --
-## no C++, no rebuild, just a new function and one call from _ready().
-func _spawn_desk() -> void:
-	var desk_top = SimpleShapes.make_mesh_instance({
-		"shape": "box", "size": Vector3(1.4, 0.08, 0.8),
-		"albedo_color": Color("2a3038"),
-	})
-	desk_top.name = "DeskTop"
-	desk_top.position = Vector3(0, -0.3, 3.0)
-	add_child(desk_top)
-
-	var desk_support = SimpleShapes.make_mesh_instance({
-		"shape": "box", "size": Vector3(1.2, 0.5, 0.6),
-		"albedo_color": Color("1c2128"),
-	})
-	desk_support.name = "DeskSupport"
-	desk_support.position = Vector3(0, -0.55, 3.0)
-	add_child(desk_support)
-
-func _build_ui():
-	var canvas = CanvasLayer.new()
-	add_child(canvas)
-
-	var root_panel = PanelContainer.new()
-	root_panel.theme = ThemeBootstrap.theme
-	root_panel.custom_minimum_size = Vector2(340, 0)
-	root_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	root_panel.position = Vector2(20, 20)
-	canvas.add_child(root_panel)
-
-	var bg = _make_glass_background(Color(0.05, 0.12, 0.09, 0.45))
-	root_panel.add_child(bg)
-
-	var scroll = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(340, 420)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
-	root_panel.add_child(scroll)
-
-	var outer = VBoxContainer.new()
-	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	outer.add_theme_constant_override("separation", 8)
-	scroll.add_child(outer)
-
-	var header = Label.new()
-	header.text = "GREENHOUSE BAY"
-	header.add_theme_color_override("font_color", Color(0.85, 1.0, 0.92))
-	outer.add_child(header)
-
-	_resources_label = Label.new()
-	_resources_label.add_theme_font_size_override("font_size", 12)
-	_resources_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	outer.add_child(_resources_label)
-
-	outer.add_child(HSeparator.new())
-
-	var bay_header = Label.new()
-	bay_header.text = "LED GROW BAYS (%.1f H2O -> %.1f Food each)" % [H2O_COST, FOOD_YIELD]
-	bay_header.add_theme_font_size_override("font_size", 12)
-	bay_header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	outer.add_child(bay_header)
-
-	for i in range(BAY_COUNT):
-		var button = Button.new()
-		button.text = "Plant & Harvest -- Bay %d" % (i + 1)
-		button.pressed.connect(_on_harvest_pressed)
-		outer.add_child(button)
-		_bay_buttons.append(button)
-
-	outer.add_child(HSeparator.new())
-
-	# Two destinations, not one -- Greenhouse Bay is a room inside the
-	# Hangar Deck, not a direct child of Level Select, so "back" is
-	# ambiguous without both options (see main_hangar_deck.gd).
-	var nav_row = HBoxContainer.new()
-	nav_row.add_theme_constant_override("separation", 6)
-	outer.add_child(nav_row)
-
-	var hangar_button = Button.new()
-	hangar_button.text = "Back to Hangar Deck"
-	hangar_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hangar_button.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/MainHangarDeck.tscn"))
-	nav_row.add_child(hangar_button)
-
-	var back_button = Button.new()
-	back_button.text = "Back to Level Select"
-	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back_button.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn"))
-	nav_row.add_child(back_button)
-
-func _make_glass_background(tint: Color) -> ColorRect:
-	var bg = ColorRect.new()
-	bg.color = Color(1, 1, 1, 1)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var shader: Shader = load("res://shaders/frosted_glass_panel.gdshader")
-	var mat = ShaderMaterial.new()
-	mat.shader = shader
-	mat.set_shader_parameter("blur_amount", 2.0)
-	mat.set_shader_parameter("tint_color", tint)
-	bg.material = mat
-	return bg
-
-func _refresh():
-	var state = FactionHomeBase.load_state(LevelContext.current_faction_id)
-	var h2o = float(state["resources"].get("H2O", 0.0))
-	var food = float(state["resources"].get("Food", 0.0))
-	_resources_label.text = "Commons -- H2O: %.1f   Food: %.1f\nHarvested this visit: %.1f Food" % [h2o, food, _harvested_this_session]
-	for button in _bay_buttons:
-		button.disabled = h2o < H2O_COST
-		button.tooltip_text = "" if h2o >= H2O_COST else "Need %.1f H2O banked (have %.1f)." % [H2O_COST, h2o]
-
-func _on_harvest_pressed():
-	var ok = FactionHomeBase.spend_resource(LevelContext.current_faction_id, "H2O", H2O_COST)
-	if not ok:
+func _refresh_hud() -> void:
+	super()
+	if _commons_label == null:
 		return
-	FactionHomeBase.add_resource(LevelContext.current_faction_id, "Food", FOOD_YIELD)
-	_harvested_this_session += FOOD_YIELD
+	var banked = float(state["resources"].get("H2O", 0.0))
+	var full: bool = bay.get_setting("tank_l") >= bay.get_setting("tank_capacity_l")
+	_commons_label.text = "H2O %.1f     Food %.1f" % [banked, float(state["resources"].get("Food", 0.0))]
+	for button in [_draw_button, _fill_button]:
+		button.disabled = banked <= 0.0 or full
+		button.tooltip_text = "The tank is full." if full else ("No H2O banked. Mine a comet for more." if banked <= 0.0 else "1 H2O is 1 litre in the tank.")
 
-	if LevelContext.current_level_id != "":
-		FactionHomeBase.mark_level_complete(LevelContext.current_faction_id, LevelContext.current_level_id)
+## The crew's first concern: nothing grows for long on a dry tank.
+func urgent_notes() -> Array:
+	if bay.get_setting("tank_l") >= LOW_TANK * float(bay.get_setting("tank_capacity_l")):
+		return []
+	if float(state["resources"].get("H2O", 0.0)) > 0.0:
+		return [{"key": "tank", "text": "The water tank is nearly empty. Press Add H2O on the left to bring some in from the Commons."}]
+	return [{"key": "tank", "text": "The water tank is nearly empty, and the Commons has no H2O left. We need to mine a comet."}]
 
-	_refresh()
+## The crew keeps quiet while the welcome is up.
+func voice_held() -> bool:
+	return _welcome != null
+
+## On a faction's first visit, offers the training. The clock waits for it.
+func _show_welcome() -> void:
+	bay.paused = true
+	_welcome = ColorRect.new()
+	_welcome.color = Color(0, 0, 0, 0.55)
+	_welcome.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hud_root.add_child(_welcome)
+	var centre = CenterContainer.new()
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_welcome.add_child(centre)
+	var box = _panel(centre)
+	_label(box, "FIRST TIME IN THE GREENHOUSE?", 16, COL_AMBER)
+	var text = _label(box, "The crew can show you how to sow, water and harvest. It takes about two minutes, in a practice bay that doesn't touch your supplies.")
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(440, 0)
+	var row = HBoxContainer.new()
+	box.add_child(row)
+	_button(row, "Start the training", func(): get_tree().change_scene_to_file(TRAINING_SCENE))
+	_button(row, "Skip it", close_welcome)
+
+func close_welcome() -> void:
+	_welcome.queue_free()
+	_welcome = null
+	bay.paused = false

@@ -1,25 +1,16 @@
 extends RefCounted
-## The journey through the farm that the crew UI test checks and the training scene teaches: sow a slot, let the crop grow, let
+## The journey through the farm that the tests check and the training scene teaches: sow a slot, let the crop grow, let
 ## a bed dry out and water it, harvest what is ripe, select a plant, ask the crew. These helpers do the parts that are about time and
-## the simulation, the same way for both: tests/crew_ui_test.gd calls them to get to each state quickly, and the training scene
-## (scripts/training.gd) calls them for "Skip 5 days" while it teaches the same steps with the real buttons.
+## the simulation, the same way for both: tests/test_greenhouse.gd calls them to get to each state quickly, and the training scene
+## (scripts/farm/training.gd) calls them for "Skip 5 days" while it teaches the same steps with the real buttons.
 ##
-## They work on the scene the project starts in (greenhouse.gd or dome.gd) and need nothing else of it than `bay`, `crop_key`,
-## `select_slot()`, `action_sow_bed()`, `BED_ROWS`, `BED_COLS`, `_refresh_all()` and, for the dome, `advance_world()`.
+## They work on scripts/farm/greenhouse.gd.
 
-const SlotButtons = preload("res://scripts/slot_buttons.gd")
-const Settlement = preload("res://scripts/settlement.gd")
+const SlotButtons = preload("res://scripts/farm/slot_buttons.gd")
 
-# Advance the whole world by game hours: the dome also has weather to move along. The room is refreshed once at the end
-# (`refresh` off, for the loops below that call this many times).
+# Advance the bay by game hours. The room is refreshed once at the end (`refresh` off, for the loops below that call this many times).
 static func advance(scene: Node3D, hours: float, refresh := true) -> void:
-	var st: Node = Settlement.peek()
-	if scene.has_method("advance_world"):
-		scene.advance_world(hours)                        # (the dome moves the weather, and every unit with it)
-	elif st != null and not scene.has_meta("training"):
-		st.advance_all(hours)
-	else:
-		scene.bay.advance_hours(hours)
+	scene.bay.advance_hours(hours)
 	if refresh:
 		scene._refresh_all()
 

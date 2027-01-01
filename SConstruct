@@ -7,6 +7,9 @@ env = SConscript("godot-cpp/SConstruct")
 env.Append(CPPPATH=[
     "src",
     "core",
+    # The greenhouse's farm, copied from aevoria-space-station-farming (docs/GREENHOUSE.md).
+    "src/farm",
+    "core/farm",
     "godot-cpp/include",
     "godot-cpp/include/godot_cpp",
     "cur/include",
@@ -18,7 +21,7 @@ env.Append(CPPPATH=[
 cur_sources = SConscript("cur/SConscript", exports="env")
 
 # Add your source files
-sources = Glob("src/*.cpp") + Glob("core/*.cpp") + cur_sources
+sources = Glob("src/*.cpp") + Glob("src/farm/*.cpp") + Glob("core/*.cpp") + cur_sources
 
 # Output directory inside the actual Godot project. Resolved relative to this
 # SConstruct file's own directory (Dir("#")) rather than the caller's cwd, so

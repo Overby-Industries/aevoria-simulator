@@ -75,9 +75,8 @@ const TABLE_CENTER_Z := -3.0
 const TABLE_MATERIAL_COLOR := Color("140f09")  # near-black lacquered wood, darker than the walls so the table still reads as the centerpiece against them
 
 # A handful of chairs -- two per side plus one head chair at the far end,
-# not a full boardroom's worth. Simple two-box seat+back per chair, same
-# "copy the desk in Greenhouse Bay" spirit docs/GRAPHICS_GUIDE.md
-# recommends for room furniture.
+# not a full boardroom's worth. Simple two-box seat+back per chair, the
+# worked example in docs/GRAPHICS_GUIDE.md.
 const CHAIR_Z_OFFSETS := [-2.5, 2.5]  # relative to TABLE_CENTER_Z
 const CHAIR_SIDE_GAP := 0.7           # gap between the table edge and a side chair's seat center
 const CHAIR_HEAD_GAP := 0.8           # gap between the table's far end and the head chair's seat center
@@ -262,8 +261,7 @@ func _table_material() -> StandardMaterial3D:
 	return mat
 
 ## The boardroom table -- the one clear centerpiece prop the brief calls
-## for. A plain tabletop + two support blocks (same two-box spirit as the
-## Greenhouse Bay desk in docs/GRAPHICS_GUIDE.md's worked example) plus a
+## for. A plain tabletop + two support blocks plus a
 ## thin gilded-amber trim strip along each long edge, since "gilded" is
 ## part of the Combine's look per docs/FACTIONS.md/the level brief.
 func _build_table() -> void:
