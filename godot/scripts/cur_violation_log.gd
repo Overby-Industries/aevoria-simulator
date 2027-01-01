@@ -14,6 +14,7 @@ class_name CURViolationLog
 @export var max_entries: int = 30
 
 const ThemeBuilder = preload("res://scripts/theme_builder.gd")
+const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 
 var monitor: CURComplianceMonitor
 var _list_vbox: VBoxContainer
@@ -27,6 +28,7 @@ func set_monitor(p_monitor: CURComplianceMonitor):
 
 func _build_ui():
 	theme = ThemeBootstrap.theme
+	add_to_group(HudPanelTheme.TOP_ROW_GROUP)
 	custom_minimum_size = Vector2(380, 220)
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	position = Vector2(360, 20)

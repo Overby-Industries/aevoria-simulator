@@ -26,6 +26,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_greenhouse.gd"),
 	preload("res://tests/test_hangar.gd"),
 	preload("res://tests/test_housekeeping.gd"),
+	preload("res://tests/test_hud_layout.gd"),
 	preload("res://tests/test_shortage.gd"),
 	preload("res://tests/test_siege.gd"),
 	preload("res://tests/test_misinformation.gd"),

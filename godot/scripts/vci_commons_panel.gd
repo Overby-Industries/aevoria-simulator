@@ -18,6 +18,9 @@ const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 ## Set before add_child() -- see level_chrome.gd's matching flag.
 var light_theme: bool = false
 
+## The VCI list's height when there is room.
+const VCI_HEIGHT := 340.0
+
 var _faction_id: String
 var _column: VBoxContainer
 var _vci_scroll: ScrollContainer
@@ -51,6 +54,17 @@ func _ready() -> void:
 	# from the anchor. Force it explicitly.
 	column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
+	column.minimum_size_changed.connect(_fit)
+	get_viewport().size_changed.connect(_fit)
+	HudPanelTheme.watch(self, HudPanelTheme.ACCOUNT_GROUP, _fit)
+	# Neither panel has its height until it is laid out.
+	_fit.call_deferred()
+
+## Keeps the column above the account panel. The VCI list scrolls already, so
+## it is what gives up height; every Commons row stays on screen.
+func _fit() -> void:
+	HudPanelTheme.fit_list(_column, _vci_scroll, HudPanelTheme.clear_top(self, HudPanelTheme.ACCOUNT_GROUP), VCI_HEIGHT)
+
 ## Shows the faction's save as it is now. FactionHomeBase.save_state() calls
 ## this after every save, so buying, refining or growing shows here at once.
 func refresh() -> void:
@@ -80,7 +94,7 @@ func _build_vci_panel(column: VBoxContainer, state: Dictionary) -> void:
 	# lesson as the level list and AssemblyBay before it: cap the panel
 	# height and scroll instead of letting it run off-screen.
 	var scroll = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(360, 340)
+	scroll.custom_minimum_size = Vector2(360, VCI_HEIGHT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	panel.add_child(scroll)

@@ -68,7 +68,7 @@ the other by hand.
 | `core/farm/` | Nothing. Its C++ tests are in the farming game. |
 | `src/farm/` | `FarmBay` gained `get_state()` and `set_state()`. |
 | `godot/models/farm/` | Nothing. |
-| `godot/scripts/farm/` | The parts listed above were taken out, the HUD shrinks to fit windows smaller than 1600x900, and the training ends at the faction's bay. |
+| `godot/scripts/farm/` | The parts listed above were taken out and the training ends at the faction's bay. The HUD shrinks to fit windows smaller than 1600x900, as every screen in the simulator does (`scripts/window_controls.gd`). |
 
 `godot/scripts/greenhouse_bay.gd` extends `farm/greenhouse.gd` with what ties
 the farm to the simulator.

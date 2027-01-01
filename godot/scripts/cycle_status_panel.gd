@@ -35,6 +35,7 @@ const GROUP_NAME = "cycle_status_panel"
 var light_theme: bool = false
 
 var _faction_id: String
+var _panel: PanelContainer
 var _header: Label
 var _pop_label: Label
 var _status_label: Label
@@ -47,22 +48,10 @@ func _ready() -> void:
 	add_to_group(GROUP_NAME)
 
 	var panel = PanelContainer.new()
+	_panel = panel
 	panel.theme = ThemeBootstrap.theme
 	panel.theme_type_variation = HudPanelTheme.panel_variation(light_theme)
 	panel.custom_minimum_size = Vector2(380, 0)
-	# set_anchors_and_offsets_preset()'s MINSIZE-mode margin computes
-	# offsets against the control's parent-area size at call time -- since
-	# this panel isn't in the tree yet here, that computation used a stale/
-	# default size instead of the real viewport width, landing the anchor
-	# at the box's left edge rather than centering it (confirmed via
-	# screenshot: box visibly offset right by ~half its own width). The
-	# lobby's "Solar System Table" button (level_select.gd) never had this
-	# bug because it uses the same manual preset+position technique this
-	# now matches: set_anchors_preset() alone (no offset computation) plus
-	# a hand-computed position = -half_width, so centering never depends on
-	# the parent size being known at call time.
-	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	panel.position = Vector2(-190, 20)
 	add_child(panel)
 
 	HudPanelTheme.add_background(panel, light_theme, Color(0.05, 0.08, 0.15, 0.35), 1.0)
@@ -100,6 +89,22 @@ func _ready() -> void:
 	outer.add_child(_steady_label)
 
 	refresh()
+
+	panel.minimum_size_changed.connect(_place)
+	get_viewport().size_changed.connect(_place)
+	# The level's own panels have no size until they are laid out.
+	_place.call_deferred()
+
+## Top center, or as far right of that as a level's own panel along the top
+## (the violation log) makes it go.
+func _place() -> void:
+	# Moving a panel keeps the size it has, so shrink it to its text first.
+	_panel.reset_size()
+	var x = (get_viewport().get_visible_rect().size.x - _panel.size.x) * 0.5
+	for other in get_tree().get_nodes_in_group(HudPanelTheme.TOP_ROW_GROUP):
+		if other.is_visible_in_tree():
+			x = maxf(x, other.get_global_rect().end.x + HudPanelTheme.GAP)
+	_panel.position = Vector2(x, 20)
 
 func refresh() -> void:
 	var cycle = SolarSystemState.get_current_cycle()

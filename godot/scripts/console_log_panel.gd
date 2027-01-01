@@ -30,6 +30,7 @@ func _build_ui() -> void:
 	panel.theme = ThemeBootstrap.theme
 	panel.theme_type_variation = HudPanelTheme.panel_variation(light_theme)
 	panel.custom_minimum_size = Vector2(440, 0)
+	panel.add_to_group(HudPanelTheme.SYSTEM_LOG_GROUP)
 	# Must be in the tree before set_anchors_and_offsets_preset() -- see
 	# vci_commons_panel.gd's matching fix/comment. BOTTOM_LEFT's anchor_top
 	# multiplier is 0 so the horizontal placement was never actually

@@ -73,6 +73,10 @@ func _on_fetch_completed(_result, response_code, _headers, body):
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_names_vbox.add_child(label)
 
+## For a screen that docks this and has to fit other panels around it.
+func panel() -> Control:
+	return _panel
+
 func _build_ui():
 	if not embedded_mode:
 		var scrim = ColorRect.new()
