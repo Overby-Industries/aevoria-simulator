@@ -57,7 +57,7 @@ const CHANGES = {
 	"seats": {
 		"title": "Two more Council seats", "actual": Amendment.AMENDMENT_TYPE_B, "fault": Amendment.AMENDMENT_FAULT_NONE,
 		"text": "Two more elected seats, because there are three times as many citizens as there used to be. It's a fair idea, and nobody paid for it. It also changes who governs.",
-		"law": "the Council was changed without the review and the referendum that takes",
+		"law": "the Council has two more seats that no referendum approved",
 	},
 	"forms": {
 		"title": "Fewer paper forms", "actual": Amendment.AMENDMENT_TYPE_D, "fault": Amendment.AMENDMENT_FAULT_NONE,
@@ -82,6 +82,7 @@ const TUTORIAL = [
 
 var _changes: Dictionary  # change -> Amendment
 var _known: Array         # what each of these says
+var _challenged: Array    # taken to the Court, rightly or not
 var _voted: bool
 var _tick: int = 0
 
@@ -111,6 +112,7 @@ func _start() -> void:
 		_changes[change] = Amendment.new()
 		_changes[change].publish(CITIZENS, Amendment.AMENDMENT_TYPE_D, CHANGES[change]["actual"], CHANGES[change]["fault"])
 	_known = []
+	_challenged = []
 	_voted = false
 	_show_count([0, 0])
 	SystemLog.log("[Court] Seven changes to the constitution published as Type D, housekeeping.")
@@ -152,6 +154,7 @@ func _read(change: String) -> void:
 
 func _challenge(change: String) -> void:
 	_changes[change].petition()
+	_challenged.append(change)
 	SystemLog.log("[Court] \"%s\" challenged: is it housekeeping?" % CHANGES[change]["title"])
 	_say("\"%s\" goes to the Court, which has 21 days to say what type it is (Safeguards §2.2)." % CHANGES[change]["title"])
 
@@ -163,6 +166,11 @@ func on_the_ballot() -> Array:
 
 func slipped_through() -> Array:
 	return on_the_ballot().filter(func(change): return CHANGES[change]["actual"] != Amendment.AMENDMENT_TYPE_D)
+
+## What the player challenged that really is housekeeping. It costs nothing but
+## the Court's answer: the change goes to the vote like it would have.
+func turned_down() -> Array:
+	return _challenged.filter(func(change): return CHANGES[change]["actual"] == Amendment.AMENDMENT_TYPE_D)
 
 func _hold_vote() -> void:
 	_pass_days(VOTE_DAY - day())
@@ -176,20 +184,28 @@ func _hold_vote() -> void:
 	_show_count(count)
 	if ballot.size() < CHANGES.size():
 		SystemLog.log("[Court] %d of the seven changes weren't housekeeping. The Court refiled them." % (CHANGES.size() - ballot.size()))
+	var no = ""
+	if not turned_down().is_empty():
+		var titles = " and ".join(turned_down().map(func(change): return "\"%s\"" % CHANGES[change]["title"]))
+		SystemLog.log("[Court] Turned down: the challenge to %s. That really is housekeeping." % titles)
+		no = " It turned down your challenge to %s. That really is housekeeping." % titles
 	SystemLog.log("[Assembly] Housekeeping: %d yes, %d no, passed." % count)
 	if slipped.is_empty():
-		_say("The Court agrees with you: five of the seven were never housekeeping. The two that are pass, %d to %d. The other five start over as Type A or B, and now they get the full review." % count)
+		_say("The Court agrees with you%s five of the seven were never housekeeping.%s The two that are pass, %d to %d. The other five start over as Type A or B, and now they get the full review." % (
+			[":" if no == "" else " on most of it:", no] + count))
 		return
-	_say("It passes, %d to %d, and people are glad that it's tidy. Two weeks later %s. It was filed as housekeeping, and nobody took it to the Court." % [
-		count[0], count[1], _join(slipped.map(func(change): return CHANGES[change]["law"]))])
+	_say("It passes, %d to %d, and people are glad that it's tidy. Two weeks later %s. %s was filed as housekeeping, and nobody took it to the Court.%s" % [
+		count[0], count[1], _join(slipped.map(func(change): return CHANGES[change]["law"])),
+		"That" if slipped.size() == 1 else "All of that", no.replace("It turned", "The Court turned")])
 
 func lost() -> bool:
 	return _voted and not slipped_through().is_empty()
 
+## Whole clauses, so there's a comma before the "and" too.
 func _join(parts: Array) -> String:
 	if parts.size() == 1:
 		return parts[0]
-	return ", ".join(parts.slice(0, -1)) + " and " + parts[-1]
+	return ", ".join(parts.slice(0, -1)) + ", and " + parts[-1]
 
 # --- the long way ----------------------------------------------------------------------
 

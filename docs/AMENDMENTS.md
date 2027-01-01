@@ -43,6 +43,9 @@ them give another one away, and three reads are enough. Of the 21 ways to pick
 five, 9 show the player everything. To win, every wrong filing has to be
 challenged, the good one included. It then passes as Type B.
 
+Challenging real housekeeping costs nothing, but the Court turns it down and
+says so, and the change goes to the vote like it would have.
+
 The seven changes, the reading time and the vote counts are this level's own
 puzzle, in the constants at the top of the script.
 
