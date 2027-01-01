@@ -173,13 +173,13 @@ The FSM monitors the following metrics continuously:
 - Temporary freeze on affected faction's asset transfers in regulated sectors
 
 **S2 → S3 (Concern → Crisis):**
-- Affected faction's voting rights temporarily suspended in affected domains
+- Affected faction keeps its voting rights (CUR-FOUNDATION-012)
 - Independent auditor appointed (simulated by FSM)
 - CUR Enforcement authorized to seize assets related to capture attempt
 
 **S3 → S4 (Crisis → Lockdown):**
 - Full constitutional protections engaged
-- Affected faction's governance participation suspended
+- Affected faction's governance participation suspended, except its voting rights
 - PDDC operates under emergency protocols
 - All proposals subject to constitutional review before voting
 
