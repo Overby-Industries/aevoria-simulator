@@ -4,10 +4,11 @@ extends Node3D
 ## to hero_backdrop.gd's exterior space dressing. Main Hangar Deck used to
 ## be "deliberately just a UI hub" (see main_hangar_deck.gd's old doc
 ## comment) with nothing behind its cards but Godot's default clear color.
-## Built the same way as every other prop in this codebase
+## The room is built the same way as every other prop in this codebase
 ## (docs/GRAPHICS_GUIDE.md System 2, SimpleShapes, pure GDScript
-## primitives, no imported models, never needs a rebuild). Purely scene
-## dressing, no gameplay meaning, same as hero_backdrop.gd.
+## primitives, never needs a rebuild). Purely scene dressing, no gameplay
+## meaning, same as hero_backdrop.gd. The one imported model is Helga,
+## parked on the Commonwealth's deck -- see _build_parked_helga().
 ##
 ## No glow/bloom -- a bloom halo around a light is a real-lens artifact
 ## that makes sense for a photographed light source, not an in-scene
@@ -56,6 +57,28 @@ extends Node3D
 const SimpleShapes = preload("res://scripts/simple_shapes.gd")
 const FactionVisuals = preload("res://scripts/faction_visuals.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
+const HelgaHull = preload("res://models/helga_hull.tscn")
+
+## Project Helga, parked. Her nose comes toward the camera, right of centre
+## and 30m down the deck: that keeps her clear of the HUD panels, which don't
+## shrink with the window, on 16:9 and 16:10 screens from 1280x720 up (on
+## squarer ones such as 1280x1024 her ends go under the side panels).
+## test_hangar.gd checks 1920x1200 and 1280x720.
+const HELGA_SPOT := Vector3(6.0, 0.0, -30.0)
+const HELGA_TURN_DEGREES := 215.0
+const HELGA_GEAR_HEIGHT := 2.2  # deck to belly
+## Where the legs stand, from the middle of the hull (its nose is at -18.29),
+## and the radius of each leg's wheels: one leg under the nose, two under the wing.
+const HELGA_GEAR := [
+	[Vector3(0.0, 0.0, -11.0), 0.65],
+	[Vector3(-3.5, 0.0, 8.0), 0.95],
+	[Vector3(3.5, 0.0, 8.0), 0.95],
+]
+## The white finish the Assembly Bay suggests for her disappears into this
+## white room (that bay darkens its own floor and walls for the same reason),
+## so here she wears silver with graphite wings and tail.
+const HELGA_BODY_COLOR := Color("87919e")
+const HELGA_WING_COLOR := Color("30363f")
 
 ## Per-faction interior mood -- these replace what used to be FLOOR_COLOR/
 ## WALL_COLOR/RIB_COLOR/WINDOW_TINT_COLOR constants (all a flat "eceef1"
@@ -210,6 +233,50 @@ func _ready() -> void:
 	_build_staircase()
 	_build_catwalk()
 	_build_door_frame()
+	# Helga is the Commonwealth's own hull (part_catalog.gd), so the Combine
+	# and the Flotilla don't have her on their decks.
+	if _faction_id == LevelCatalog.AEVORIA_COMMONWEALTH:
+		_build_parked_helga()
+
+## The same model the Assembly Bay uses for her hull, on three legs.
+func _build_parked_helga() -> void:
+	var parked := Node3D.new()
+	parked.name = "ParkedHelga"
+	parked.position = HELGA_SPOT
+	parked.rotation_degrees.y = HELGA_TURN_DEGREES
+	add_child(parked)
+
+	var hull: Node3D = HelgaHull.instantiate()
+	hull.position.y = HELGA_GEAR_HEIGHT
+	parked.add_child(hull)
+	for mesh in hull.find_children("*", "MeshInstance3D", true, false):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = HELGA_BODY_COLOR if mesh.name == "Body" else HELGA_WING_COLOR
+		material.metallic = 0.4
+		material.roughness = 0.35
+		mesh.material_override = material
+
+	for leg in HELGA_GEAR:
+		_build_gear_leg(parked, leg[0], leg[1])
+
+## A strut from the axle up into the belly, and a wheel either side of it.
+func _build_gear_leg(parked: Node3D, foot: Vector3, wheel_radius: float) -> void:
+	var top := HELGA_GEAR_HEIGHT + 0.35
+	var strut := SimpleShapes.make_mesh_instance({
+		"shape": "cylinder", "radius": 0.3, "height": top - wheel_radius,
+		"albedo_color": Color("596270"),
+	})
+	strut.position = foot + Vector3(0.0, (top + wheel_radius) * 0.5, 0.0)
+	parked.add_child(strut)
+
+	for side in [-0.45, 0.45]:
+		var wheel := SimpleShapes.make_mesh_instance({
+			"shape": "cylinder", "radius": wheel_radius, "height": 0.5,
+			"albedo_color": Color("1d2025"),
+		})
+		wheel.position = foot + Vector3(side, wheel_radius, 0.0)
+		wheel.rotation_degrees.z = 90.0  # the axle lies across the ship
+		parked.add_child(wheel)
 
 ## Reads this room's base colors from FactionVisuals.backdrop_palette()
 ## (see docs/FACTIONS.md for the reasoning behind each faction's look) and
