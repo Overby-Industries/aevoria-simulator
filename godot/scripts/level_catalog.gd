@@ -172,6 +172,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/DecommissionLevel.tscn",
 		},
 		{
+			"id": "governance_price_of_a_vote",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "The Price of a Vote",
+			"objective": "The Combine is paying Treasury Assembly seats to vote its way. Read the record, find the bought seats, and get through four decisions with none of them for sale.",
+			"scene_path": "res://scenes/TreasuryVoteLevel.tscn",
+		},
+		{
 			"id": "oligarch_boardroom_capture",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": OLIGARCH_COMBINE,
