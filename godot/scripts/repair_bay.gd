@@ -131,7 +131,7 @@ func _make_fix_button(text: String, cost: float, steel: float, action: Callable)
 	var button = Button.new()
 	button.name = "FixButton"
 	button.text = "%s (%.0f Steel)" % [text, cost]
-	button.disabled = steel < cost
+	button.disabled = not FactionHomeBase.holds({"Steel": steel}, "Steel", cost)
 	if button.disabled:
 		button.tooltip_text = "Need %.0f Steel banked (have %.1f). The Refinery Bay smelts it from PGM." % [cost, steel]
 	button.pressed.connect(action)

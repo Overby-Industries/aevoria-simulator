@@ -263,8 +263,8 @@ func _refresh():
 	var o2 = float(state["resources"].get("O2", 0.0))
 	_resources_label.text = "Commons -- H2O: %.1f   Potable Water: %.1f   O2: %.1f\nSplit this visit: %.1f Potable Water, %.1f O2" % [h2o, potable_water, o2, _potable_water_this_session, _o2_this_session]
 	for button in _tank_buttons:
-		button.disabled = h2o < H2O_COST
-		button.tooltip_text = "" if h2o >= H2O_COST else "Need %.1f H2O banked (have %.1f)." % [H2O_COST, h2o]
+		button.disabled = not FactionHomeBase.holds(state["resources"], "H2O", H2O_COST)
+		button.tooltip_text = "" if not button.disabled else "Need %.1f H2O banked (have %.1f)." % [H2O_COST, h2o]
 
 func _on_split_pressed():
 	var ok = FactionHomeBase.spend_resource(LevelContext.current_faction_id, "H2O", H2O_COST)

@@ -5,7 +5,9 @@ extends RefCounted
 
 const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
+const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 const SupplyTrade = preload("res://scripts/supply_trade.gd")
 const SupplyTradePanel = preload("res://scripts/supply_trade_panel.gd")
 
@@ -67,6 +69,62 @@ func test_nobody_goes_hungry_for_want_of_pgm() -> void:
 	runner.check(is_equal_approx(SupplyTrade.pay_debt(them, us), 0.4), "the rest, and no more than that")
 	runner.check(SupplyTrade.debt(them) == 0.0, "nothing owed: %s" % SupplyTrade.debt(them))
 	runner.check(SupplyTrade.buy(them, us, UPKEEP, "Food") > 0.0, "and they can buy again")
+
+## A state as it comes back from its save file.
+func _reloaded(state: Dictionary) -> Dictionary:
+	return JSON.parse_string(JSON.stringify(state))
+
+## The tests above give the upkeep as typed numbers. The game works it out, and
+## 6 people x 0.4 Food is 2.4000000000000004, which a save file gives back as
+## 2.4. That sliver is no shortage.
+func test_a_rounding_sliver_is_no_shortage() -> void:
+	var upkeep = SolarSystemState.upkeep_for(6, 14)
+	var us = _home(US, {"Food": 50.0, "Potable Water": 50.0})
+	var them = _home(FLOTILLA, {"PGM": 10.0, "Steel": upkeep["Steel"]})
+	SupplyTrade.cover_needs(them, us, upkeep, upkeep)
+	them = _reloaded(them)
+	runner.check(SupplyTrade.needs(them, us, upkeep, upkeep).is_empty(), "nothing more to ask for: %s" % [SupplyTrade.needs(them, us, upkeep, upkeep)])
+	runner.check(FactionHomeBase.covers(them["resources"], upkeep), "and the next supply cycle is covered: %s" % [them["resources"]])
+
+func test_paying_the_exact_bill_leaves_no_debt() -> void:
+	var upkeep = SolarSystemState.upkeep_for(6, 14)
+	var us = _home(US, {"Food": 50.0, "Potable Water": 50.0, "H2O": 50.0})
+	var them = _home(FLOTILLA, {"PGM": 4.8})
+	SupplyTrade.cover_needs(them, us, upkeep, upkeep)
+	runner.check(SupplyTrade.debt(them) == 0.0, "nothing owed: %s" % SupplyTrade.debt(them))
+	them["resources"]["PGM"] = 1.0
+	runner.check(SupplyTrade.buy(them, us, upkeep, "H2O") > 0.0, "and they can still buy")
+
+func test_we_can_sell_down_to_exactly_one_cycle() -> void:
+	var upkeep = SolarSystemState.upkeep_for(6, 14)
+	var us = _home(US, {"Food": 12.4, "Potable Water": 12.4, "Steel": 2.8})
+	var them = _home(COMBINE, {"PGM": 100.0})
+	SupplyTrade.buy(them, us, upkeep, "Food")
+	SupplyTrade.buy(them, us, upkeep, "Potable Water")
+	runner.check(FactionHomeBase.covers(_reloaded(us)["resources"], upkeep), "our own cycle is still covered: %s" % [us["resources"]])
+
+## A save written before the fix can already hold a debt of a sliver.
+func test_a_saved_sliver_of_debt_is_no_debt() -> void:
+	var them = _home(FLOTILLA, {"PGM": 1.0})
+	them["supply_debt"] = 8.881784197001252e-16
+	runner.check(SupplyTrade.debt(them) == 0.0, "nothing owed: %s" % SupplyTrade.debt(them))
+	runner.check(SupplyTrade.buy(them, _home(US, {"H2O": 5.0}), UPKEEP, "H2O") > 0.0, "and they can buy")
+
+## What a trade or a supply cycle leaves a hair short of a price still pays it.
+func test_a_sliver_short_still_pays() -> void:
+	var state = _home(FLOTILLA, {InfrastructureCondition.PARTS: 5.0 - 1e-12})
+	runner.check(FactionHomeBase.holds(state["resources"], InfrastructureCondition.PARTS, InfrastructureCondition.REPAIR_COST), "5 Steel")
+	runner.check_equal(FactionHomeBase.settle(state["resources"][InfrastructureCondition.PARTS] - 5.0), 0.0, "and none is left over or owing")
+
+func test_a_real_shortage_still_counts() -> void:
+	var upkeep = SolarSystemState.upkeep_for(6, 14)
+	var them = _home(FLOTILLA, {"Food": 2.39, "Potable Water": 2.4, "Steel": 2.8})
+	runner.check(not FactionHomeBase.covers(them["resources"], upkeep), "0.01 short is short")
+	var lacking = SupplyTrade.needs(them, _home(US, {"Food": 50.0}), upkeep, upkeep)
+	runner.check(is_equal_approx(lacking.get("Food", 0.0), 0.01), "and can be asked for: %s" % [lacking])
+	runner.check_equal(SupplyTradePanel._num(0.01), "0.01", "a small amount doesn't read as nothing")
+	runner.check_equal(SupplyTradePanel._num(4.0), "4.0", "the usual amounts read as before")
+	runner.check_equal(SupplyTradePanel._num(0.0), "0.0", "and nothing is nothing")
 
 ## A rich tier shouldn't be able to buy for less than nothing, and a trade
 ## makes nothing out of thin air.
