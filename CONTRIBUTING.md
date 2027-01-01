@@ -106,7 +106,9 @@ For anything visual, you have to actually launch it windowed and look.
 "<godot>/Godot_v4.6.3-stable_win64_console.exe" --headless --path godot res://tests/TestRunner.tscn
 ```
 
-It prints PASS or FAIL per test and never writes to your save. The tests cover
+It prints PASS or FAIL per test. The tests run in a `user://` folder of their
+own, so your save is neither read nor written. Godot's own log still goes to
+your game's folder; add `--log-file <path>` to send it elsewhere. The tests cover
 the CUR bindings, the part catalog, the greenhouse, the miner swarms,
 failures and repairs, the difficulty tiers, and the Commonwealth's twelve governance levels
 (`godot/tests/`). To add one, write a `test_...` function in an existing file

@@ -10,9 +10,13 @@ extends Node
 ## Any engine or script error raised while a test runs fails that test too
 ## (see ErrorTrap), because Godot itself carries on past a SCRIPT ERROR.
 ##
-## Nothing here writes to user://, so running it never touches a player's
-## save. Headless mode uses a dummy renderer: these tests cannot see how
-## anything looks on screen.
+## The tests get a user:// of their own (save_sandbox.gd), so a player's save
+## is neither read nor written, and the run fails if the player's folder changed.
+## Godot's own log still goes there unless you add --log-file <path>.
+## Headless mode uses a dummy renderer: these tests cannot see how anything
+## looks on screen.
+
+const SaveSandbox = preload("res://tests/save_sandbox.gd")
 
 const TEST_SCRIPTS = [
 	preload("res://tests/test_commons_panel.gd"),
@@ -32,6 +36,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_log_panels.gd"),
 	preload("res://tests/test_parts.gd"),
 	preload("res://tests/test_recovery.gd"),
+	preload("res://tests/test_save_sandbox.gd"),
 	preload("res://tests/test_steady_days.gd"),
 	preload("res://tests/test_supply_trade.gd"),
 	preload("res://tests/test_swarms.gd"),
@@ -58,11 +63,22 @@ class ErrorTrap extends Logger:
 		_mutex.unlock()
 		return taken
 
+var sandbox := SaveSandbox.new()
 var _trap := ErrorTrap.new()
 var _failures: Array[String] = []
 var _checks: int = 0
 
+## Here and not in _ready(): the autoloads are ready before this scene is, and
+## AevoriaAuth refreshes a saved login, and writes it back, as soon as it is.
+func _init() -> void:
+	sandbox.enter()
+
 func _ready() -> void:
+	if not sandbox.is_safe():
+		printerr("No tests run: user:// could not be moved off the player's folder in time.")
+		sandbox.discard()
+		get_tree().quit(1)
+		return
 	OS.add_logger(_trap)
 	_run.call_deferred()
 
@@ -90,6 +106,13 @@ func _run() -> void:
 				for failure in _failures:
 					print("        ", failure)
 	OS.remove_logger(_trap)
+	var changes := sandbox.changes()
+	if not changes.is_empty():
+		tests_failed += 1
+		print("FAIL  the player's folder changed during the run (or the game was open): ", sandbox.player_dir)
+		for change in changes:
+			print("        ", change)
+	sandbox.discard()
 	print("%d tests, %d checks, %d failed" % [tests_run, _checks, tests_failed])
 	get_tree().quit(1 if tests_failed > 0 or tests_run == 0 else 0)
 
