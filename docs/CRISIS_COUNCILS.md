@@ -44,6 +44,23 @@ The eight hours, the air and the number of miners a drone run brings out are
 this level's own puzzle. They're constants at the top of the script, and a
 test plays every possible order.
 
+**Seventy-Two Hours** (`godot/scripts/shortage_level.gd`, on the same Level
+Select) runs PAP-ECON-02. The water recycler is down for 72 hours and the
+water supply is 64% short. The player is the water expert on the council, with
+six actions of twelve hours each. Rationing the fuel depot first saves the
+most water and leaves the ice hauler docked without fuel, so the order
+matters. Seven orders keep life support running.
+
+The council can ration the depot, the foundry and the pools. Air, food and
+the cooling for silicon-based citizens are Vital Continuity Services, and the
+Code allows no rationing of those at any level of shortage (`CUR-X.4`
+§4.11(c)). The spec's "temporary rationing algorithm" doesn't say so, and the
+Code wins. Trying it is refused and logged.
+
+The tonnes, the twelve hours and the hauler are this level's own puzzle, in
+constants at the top of the script. A test plays every possible order there
+too.
+
 ## Where the documents disagree
 
 The Constitution (`cur/progressive-direct-democracy-constitution.md` §12.6)
@@ -56,6 +73,6 @@ match §12.6(e) is still open.
 
 ## Not built yet
 
-Levels for the shortage and misinformation protocols, drawing the council by
-lot, and factions trying to use a crisis (spec §6.2). Both other protocols
-already work in C++ and are tested.
+A level for the misinformation protocol, drawing the council by lot, and
+factions trying to use a crisis (spec §6.2). The misinformation protocol
+already works in C++ and is tested.
