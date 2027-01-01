@@ -17,6 +17,8 @@ const ConsoleLogPanel = preload("res://scripts/console_log_panel.gd")
 const VCICommonsPanel = preload("res://scripts/vci_commons_panel.gd")
 const CycleStatusPanel = preload("res://scripts/cycle_status_panel.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
+const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
+const TierPicker = preload("res://scripts/tier_picker.gd")
 
 const FACTION_IDS = [
 	LevelCatalog.AEVORIA_COMMONWEALTH,
@@ -81,13 +83,16 @@ func _build_ui() -> void:
 
 	outer.add_child(_build_faction_row())
 
+	var state = FactionHomeBase.load_state(_faction_id)
+	if _faction_id == LevelCatalog.AEVORIA_COMMONWEALTH:
+		outer.add_child(_build_tier_row(state["tier"], state["modifiers"]))
+
 	outer.add_child(HSeparator.new())
 
 	# Each faction only ever sees its own levels -- the Commonwealth
 	# shouldn't see Boardroom Capture any more than the Combine should
 	# see The Reef's Advocate. See docs/FACTIONS.md for why the three
 	# rosters are genuinely different playthroughs, not one shared list.
-	var state = FactionHomeBase.load_state(_faction_id)
 	for level in LevelCatalog.build_levels():
 		if level["faction_id"] != _faction_id:
 			continue
@@ -181,6 +186,38 @@ func _build_faction_row() -> HBoxContainer:
 		row.add_child(button)
 
 	return row
+
+## Which difficulty tier this game started at, and the way to start another.
+func _build_tier_row(tier: int, modifiers: Array) -> HBoxContainer:
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+
+	var label = Label.new()
+	label.text = DifficultyTier.title(tier).to_upper()
+	if not modifiers.is_empty():
+		label.text += "  +%d" % modifiers.size()
+		label.tooltip_text = "\n".join(modifiers.map(func(modifier): return DifficultyTier.MODIFIERS[modifier]["name"]))
+		label.mouse_filter = Control.MOUSE_FILTER_STOP
+	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
+	row.add_child(label)
+
+	var button = Button.new()
+	button.text = "New Game"
+	button.theme_type_variation = "GlassButton"
+	button.add_theme_font_size_override("font_size", 10)
+	button.pressed.connect(_open_tier_picker.bind(tier))
+	row.add_child(button)
+	return row
+
+func _open_tier_picker(tier: int) -> void:
+	var picker = TierPicker.new()
+	picker.tier = tier
+	picker.replaces_save = FactionHomeBase.has_save(_faction_id)
+	picker.picked.connect(func(new_tier, modifiers):
+		DifficultyTier.start_new_game(_faction_id, new_tier, modifiers)
+		get_tree().reload_current_scene())
+	add_child(picker)
 
 func _build_level_card(level: Dictionary, state: Dictionary) -> PanelContainer:
 	var card = PanelContainer.new()

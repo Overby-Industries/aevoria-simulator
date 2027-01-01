@@ -84,3 +84,23 @@ func test_skin_reaches_meshes_without_uvs() -> void:
 			runner.check_equal(material.uv1_triplanar, uvs == null or uvs.is_empty(), "%s projected" % mesh_instance.name)
 	ship.free()
 	assembler.free()
+
+## Every mount on the habitat ring has a part that fits it, and each part
+## touches the ring from its own side.
+func test_habitat_ring_takes_every_service() -> void:
+	var assembler := _assembler()
+	var bare := _build(assembler, "habitat_ring_mk1", [])
+	var ring := _bounds(bare)
+	bare.free()
+	var mounts = {"power_mount": "power_cell_mk1", "sanitation_mount": "waste_recycler_mk1", "medbay_mount": "medbay_mk1", "comms_mount": "comms_relay_mk1"}
+	var library = PartCatalog.build_demo_catalog()
+	for socket_id in mounts:
+		var part = library.filter(func(candidate): return candidate.part_id == mounts[socket_id])[0]
+		var socket = library.filter(func(candidate): return candidate.part_id == "habitat_ring_mk1")[0].sockets.filter(
+			func(candidate): return candidate["id"] == socket_id)[0]
+		runner.check(socket["accepts"] & (1 << part.category) != 0, "%s takes %s" % [socket_id, part.part_id])
+		var ship := _build(assembler, "habitat_ring_mk1", [
+			{"attach_id": "part", "parent_id": "root", "socket_id": socket_id, "part_id": part.part_id}])
+		runner.check(_bounds(ship.get_child(-1)).intersects(ring), "%s touches the ring" % part.part_id)
+		ship.free()
+	assembler.free()

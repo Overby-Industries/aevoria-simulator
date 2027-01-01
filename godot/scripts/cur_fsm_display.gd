@@ -17,6 +17,15 @@ class_name CURFSMDisplay
 const ThemeBuilder = preload("res://scripts/theme_builder.gd")
 
 var monitor: CURComplianceMonitor
+
+## Blind Governance (difficulty_tier.gd): the player has to spot a capture
+## attempt without being told.
+var hide_capture_risk: bool = false:
+	set(value):
+		hide_capture_risk = value
+		if hide_capture_risk:
+			_capture_risk_label.text = "Capture Risk: hidden (Blind Governance)"
+
 var _list_vbox: VBoxContainer
 var _capture_risk_label: Label
 var _entity_rows: Dictionary = {}  # entity_id -> {row, compliance, detail}
@@ -132,4 +141,6 @@ func _on_certification(entity_id, _granted):
 	_refresh_entity(entity_id)
 
 func _on_capture_risk(cri, band):
+	if hide_capture_risk:
+		return
 	_capture_risk_label.text = "Capture Risk: %.1f (%s)" % [cri, monitor.capture_risk_band_name(band)]

@@ -10,10 +10,9 @@ extends RefCounted
 ## VCI has four top-level category scores (0-100, higher is better), each
 ## conceptually an average of several sub-measures (FOUNDATION-003 §11's
 ## "VCI Variables"). Some sub-measures have no backing game system yet --
-## no comms network, no multi-citizen population/equity model -- so
-## they're scored at a flat 100 (neutral,
-## not a false "everything's fine") and marked `"tracked": false` so the
-## UI can show them honestly instead of pretending they're real. Every
+## no multi-citizen population/equity model -- so they're scored at a flat
+## 100 (neutral, not a false "everything's fine") and marked `"tracked":
+## false` so the UI can show them honestly instead of pretending they're real. Every
 ## `"tracked": true` entry below is computed from an actual resource
 ## banked through real gameplay (mining, refining, greenhouse,
 ## electrolysis, CUR walkthroughs).
@@ -48,6 +47,7 @@ const BUILT_TARGETS = {
 	"power": 3.0,
 	"sanitation": 3.0,
 	"healthcare": 3.0,
+	"communications": 3.0,
 }
 
 static func _availability(resources: Dictionary, key: String) -> float:
@@ -133,7 +133,7 @@ static func compute(state: Dictionary) -> Dictionary:
 		_swarm_measure("Data integrity preservation", state, [MinerSwarm.SWARM_HALTED, MinerSwarm.SWARM_HALLUCINATING]),
 		_swarm_measure("Memory continuity protection", state,
 			[MinerSwarm.SWARM_HALTED, MinerSwarm.SWARM_HALLUCINATING, MinerSwarm.SWARM_DRIFTING]),
-		{"label": "Communication network availability", "score": 100.0, "tracked": false},
+		{"label": "Communication network availability", "score": _built_availability(state, "communications"), "tracked": true},
 	])
 
 	# Reserve capacity: banked raw + refined industrial materials, as a
@@ -186,6 +186,24 @@ static func compute(state: Dictionary) -> Dictionary:
 			"Accessibility": accessibility,
 		},
 	}
+
+## compute(), scored and banded by the CUR library: {score, band, band_name,
+## categories}. The monitor is a throwaway that never enters the scene tree;
+## update_vital_continuity() doesn't need it to.
+static func assess(state: Dictionary) -> Dictionary:
+	var computed = compute(state)
+	var monitor = CURComplianceMonitor.new()
+	var handle = monitor.register_entity("commonwealth-vci", monitor.EC_CIVIC, monitor.SUBJ_INFRASTRUCTURE, "Aevoria Commonwealth")
+	var score = monitor.update_vital_continuity(handle, computed["inputs"], int(Time.get_unix_time_from_system()))
+	var band = monitor.get_vital_continuity_band()
+	var result = {
+		"score": score,
+		"band": band,
+		"band_name": monitor.vital_continuity_band_name(band),
+		"categories": computed["categories"],
+	}
+	monitor.free()
+	return result
 
 ## The two raw feedstocks everything else in the resource chain is made
 ## from: H2O feeds both Greenhouse Bay (-> Food) and Electrolysis Bay

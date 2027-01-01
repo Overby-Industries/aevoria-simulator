@@ -563,7 +563,7 @@ func _on_expand_pressed() -> void:
 	for resource_name in EXPANSION_COST.keys():
 		FactionHomeBase.spend_resource(faction_id, resource_name, EXPANSION_COST[resource_name])
 
-	var station_name = "%s Outpost (%s)" % [LevelCatalog.faction_label(faction_id), _selected_sector_id]
+	var station_name = SolarSystemState.outpost_name(faction_id, _selected_sector_id)
 	SolarSystemState.claim_sector(_selected_sector_id, faction_id, station_name)
 	SystemLog.log("[Situation View] %s claimed %s -- new station founded." % [LevelCatalog.faction_label(faction_id), _selected_sector_id])
 	_status_label.text = "Claimed %s. New station founded." % _selected_sector_id

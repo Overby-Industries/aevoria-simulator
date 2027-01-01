@@ -23,15 +23,30 @@ const DIR = "user://factions"
 static func _path(faction_id: String) -> String:
 	return "%s/%s.json" % [DIR, faction_id]
 
+static func new_state(faction_id: String) -> Dictionary:
+	return {"faction_id": faction_id, "tier": 0, "modifiers": [], "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}, "steady_days": 0, "steady_goal_met": false}
+
+static func has_save(faction_id: String) -> bool:
+	return FileAccess.file_exists(_path(faction_id))
+
+## Keeps a copy of the save beside it, replacing the last copy.
+static func back_up(faction_id: String) -> void:
+	if has_save(faction_id):
+		DirAccess.copy_absolute(_path(faction_id), _path(faction_id) + ".bak")
+
 static func load_state(faction_id: String) -> Dictionary:
 	var path = _path(faction_id)
 	if not FileAccess.file_exists(path):
-		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}}
+		return new_state(faction_id)
 	var file = FileAccess.open(path, FileAccess.READ)
 	var parsed = JSON.parse_string(file.get_as_text())
 	file.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
-		return {"faction_id": faction_id, "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}}
+		return new_state(faction_id)
+	# Which difficulty tier this game started at (difficulty_tier.gd). JSON
+	# gives it back as a float.
+	parsed["tier"] = int(parsed.get("tier", 0))
+	parsed["modifiers"] = parsed.get("modifiers", [])
 	parsed["resources"] = parsed.get("resources", {})
 	parsed["completed_levels"] = parsed.get("completed_levels", [])
 	parsed["built_infrastructure"] = parsed.get("built_infrastructure", {})
@@ -39,6 +54,8 @@ static func load_state(faction_id: String) -> Dictionary:
 	# a ship with no entry has never failed (infrastructure_condition.gd).
 	parsed["infrastructure_condition"] = parsed.get("infrastructure_condition", {})
 	parsed["swarms"] = parsed.get("swarms", {})
+	parsed["steady_days"] = int(parsed.get("steady_days", 0))
+	parsed["steady_goal_met"] = parsed.get("steady_goal_met", false)
 	return parsed
 
 static func save_state(state: Dictionary) -> void:

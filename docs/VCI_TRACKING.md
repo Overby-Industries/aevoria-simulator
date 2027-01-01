@@ -66,8 +66,8 @@ registers a single throwaway `"commonwealth-vci"` entity for this.
 
 This is the actual game-design work: turning real banked-resource state
 (`FactionHomeBase`) into the four category scores above. **Most of VCI's
-~20 sub-measures have no backing game system yet** — there's no comms
-network and no multi-citizen population/equity model. Rather than fake those,
+~20 sub-measures have no backing game system yet** — there's no
+multi-citizen population/equity model. Rather than fake those,
 every sub-measure is either:
 
 - **`"tracked": true`** — computed from a real banked resource, scaled
@@ -94,7 +94,7 @@ Current mapping:
 | | Computational continuity | tracked — share of the faction's AI miner swarms that aren't Halted ([AI_SWARMS.md](AI_SWARMS.md)); baseline until it has run one |
 | | Data integrity preservation | tracked — same, not Hallucinating or worse |
 | | Memory continuity protection | tracked — same, not Drifting or worse (overdue for consolidation) |
-| | Communication network availability | baseline — no comms system yet |
+| | Communication network availability | tracked — distinct saved ships including the `comms_relay_mk1` part, same mechanism as Shelter above |
 | Infrastructure Resilience | Reserve capacity | tracked — banked `PGM`/`Gold`/`Platinum`/`Steel` |
 | | Life-support surplus | tracked — `O2`/`Potable Water`/`Food` banked *beyond* their Biological Life Support target, a second reserve-capacity signal from the same resources |
 | | System redundancy | tracked — average across Shelter/Power/Sanitation/Healthcare of distinct built ships *beyond* `BUILT_TARGETS`' base "sufficient" count |
@@ -143,18 +143,25 @@ they'd need:
   access equity** (Accessibility) both need more than one faction/player
   actually playing at once to mean anything — natural to revisit once
   `docs/MULTIPLAYER_ROADMAP.md`'s async governance layer exists.
-- **Communication network availability** (Silicon-Based Life Support) needs
-  some comms system that can go down. The other three silicon measures have
-  been real since the miner swarms were built ([AI_SWARMS.md](AI_SWARMS.md)).
+
+## The long goal: steady days
+
+A day is steady when its upkeep was paid and the VCI ended it above Elevated
+Risk. Fourteen in a row is the goal (`godot/scripts/steady_days.gd`), and the
+count is on the cycle panel at the top of every level. One bad day starts the
+run again, but reaching the goal once is kept.
+
+- A day is a supply cycle, which is one real day. Days that pass while the
+  game is closed count too, if there was enough banked to pay for them.
+- Fourteen is game balance. It's longer than any difficulty tier's starting
+  supplies last, so no start can wait its way there.
+- It unlocks nothing and a low score locks nothing, for the reason given at
+  the top of this page.
 
 ## Where this is headed
 
-Per the current plan (discussed 2026-07-29): finish fleshing out VCI
-tracking as more real systems get built, then use VCI's score/band as the
-actual pass/fail and pacing signal for longer campaigns/missions that
-span multiple core levels — e.g., "keep the Commonwealth's VCI above
-Elevated Risk for N in-game days" as a real objective, instead of each
-level being an isolated, disconnected checklist item. That's also the
-point at which giving each level a real 3D scene (most are still plain
-gray backgrounds) becomes worth the investment — see the front-of-mind
-note in CONTRIBUTING.md.
+Steady days is the first objective that runs across levels instead of being a
+checklist item in one. Longer campaigns and missions can build on the same
+count. That's also the point at which giving each level a real 3D scene (most
+are still plain gray backgrounds) becomes worth the investment. See the
+front-of-mind note in CONTRIBUTING.md.

@@ -1,8 +1,8 @@
 extends RefCounted
 
 ## Which of a faction's built ships are working, failed or repaired. A ship
-## saved from the Assembly Bay with a habitat, power, sanitation or medical
-## part provides Vital Continuity Services; if a supply cycle runs short of
+## saved from the Assembly Bay with a habitat, power, sanitation, medical or
+## comms part provides Vital Continuity Services; if a supply cycle runs short of
 ## Steel (the spare parts in solar_system_state.gd's upkeep), one of those
 ## ships fails until it's repaired in the Repair Bay. The states and the
 ## order they go in are decided in C++ (core/vital_service.hpp, through
@@ -70,6 +70,12 @@ static func miss_upkeep(state: Dictionary) -> Dictionary:
 	hit.miss_upkeep()
 	_store(state, hit_id, hit)
 	return {"ship_id": hit_id, "failed": not hit.provides_service()}
+
+## For a ship that's already broken when the game starts (difficulty_tier.gd).
+static func fail(state: Dictionary, ship_id: String) -> void:
+	var service := unit(state, ship_id)
+	service.miss_upkeep()
+	_store(state, ship_id, service)
 
 static func repair(state: Dictionary, ship_id: String) -> bool:
 	return _pay_for(state, ship_id, REPAIR_COST, func(service): return service.repair())
