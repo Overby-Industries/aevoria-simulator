@@ -102,6 +102,7 @@ func _build_ui(faction_id: String) -> void:
 	# back button below it always stays on screen.
 	var scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	outer.add_child(scroll)
 	var cards = VBoxContainer.new()
 	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL

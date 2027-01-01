@@ -138,6 +138,7 @@ func _build_ui():
 	var scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 70 if embedded_mode else 180)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	outer.add_child(scroll)
 	_names_vbox = VBoxContainer.new()
 	_names_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL

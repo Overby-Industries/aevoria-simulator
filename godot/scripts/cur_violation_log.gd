@@ -50,6 +50,7 @@ func _build_ui():
 	# to respect the panel's width instead of overflowing past it, which is
 	# what makes autowrap on each row actually wrap instead of just clipping.
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	outer.add_child(scroll)
 
 	_list_vbox = VBoxContainer.new()
