@@ -180,6 +180,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/TreasuryVoteLevel.tscn",
 		},
 		{
+			"id": "governance_forty_eight_hours",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Forty-Eight Hours",
+			"objective": "Twelve miners are trapped and a crisis council has 48 hours to reach them. Get everyone out with the three actions it's allowed, then give the power back.",
+			"scene_path": "res://scenes/CrisisLevel.tscn",
+		},
+		{
 			"id": "oligarch_boardroom_capture",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": OLIGARCH_COMBINE,
