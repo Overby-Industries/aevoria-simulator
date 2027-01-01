@@ -94,7 +94,7 @@ func _harvest_text(harvest: Dictionary) -> String:
 		var level = LevelContext.current_level_id
 		if level != "" and not state["completed_levels"].has(level):
 			state["completed_levels"].append(level))
-	return "%s: %.1f Food for the Commons" % [super(harvest), food[0]]
+	return "%s: %s Food for the Commons" % [super(harvest), FactionHomeBase.amount_text(food[0])]
 
 # ---- the HUD ----
 
@@ -121,7 +121,7 @@ func _refresh_hud() -> void:
 		return
 	var banked = float(state["resources"].get("H2O", 0.0))
 	var full: bool = bay.get_setting("tank_l") >= bay.get_setting("tank_capacity_l")
-	_commons_label.text = "H2O %.1f     Food %.1f" % [banked, float(state["resources"].get("Food", 0.0))]
+	_commons_label.text = "H2O %s     Food %s" % [FactionHomeBase.amount_text(banked), FactionHomeBase.amount_text(float(state["resources"].get("Food", 0.0)))]
 	for button in [_draw_button, _fill_button]:
 		button.disabled = banked <= 0.0 or full
 		button.tooltip_text = "The tank is full." if full else ("No H2O banked. Mine a comet for more." if banked <= 0.0 else "1 H2O is 1 litre in the tank.")

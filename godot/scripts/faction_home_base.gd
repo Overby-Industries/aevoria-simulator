@@ -20,6 +20,14 @@ extends RefCounted
 
 const DIR = "user://factions"
 
+## A save rounds its numbers a little: six people's Food for a day comes out
+## as 2.4000000000000004 and loads again as 2.4. Anything smaller than this is
+## that rounding, not something a faction has, lacks or owes.
+const DUST := 0.0001
+
+## The HUD panel that shows what is banked (vci_commons_panel.gd).
+const COMMONS_PANEL_GROUP := "vci_commons_panel"
+
 static func _path(faction_id: String) -> String:
 	return "%s/%s.json" % [DIR, faction_id]
 
@@ -68,6 +76,21 @@ static func save_state(state: Dictionary) -> void:
 	var file = FileAccess.open(_path(state["faction_id"]), FileAccess.WRITE)
 	file.store_string(JSON.stringify(state))
 	file.close()
+	# At the end of the frame, and once however many saves it had.
+	var tree = Engine.get_main_loop() as SceneTree
+	if tree:
+		tree.call_group_flags(SceneTree.GROUP_CALL_DEFERRED | SceneTree.GROUP_CALL_UNIQUE, COMMONS_PANEL_GROUP, "refresh")
+
+## True if `resources` doesn't hold `amount` of a resource.
+static func is_short(resources: Dictionary, resource_name: String, amount: float) -> bool:
+	return float(resources.get(resource_name, 0.0)) < amount - DUST
+
+## An amount for the screen: one decimal, or two when it would otherwise read
+## as nothing.
+static func amount_text(amount: float) -> String:
+	if amount <= DUST or amount >= 0.1:
+		return "%.1f" % amount
+	return "%.2f" % amount if amount >= 0.01 else "less than 0.01"
 
 ## Condition of each AI miner swarm, {name: {"state": int, "rest_remaining":
 ## int}} in MinerSwarm's terms (swarm_rotation.gd writes it, vci_tracker.gd
@@ -96,10 +119,9 @@ static func add_resource(faction_id: String, resource_name: String, amount: floa
 ## commons go negative.
 static func spend_resource(faction_id: String, resource_name: String, amount: float) -> bool:
 	var state = load_state(faction_id)
-	var current = float(state["resources"].get(resource_name, 0.0))
-	if current < amount:
+	if is_short(state["resources"], resource_name, amount):
 		return false
-	state["resources"][resource_name] = current - amount
+	state["resources"][resource_name] = maxf(0.0, float(state["resources"].get(resource_name, 0.0)) - amount)
 	save_state(state)
 	return true
 

@@ -483,7 +483,7 @@ func _current_faction() -> String:
 ## spends before failing on a later line.
 static func _can_afford(resources: Dictionary, cost: Dictionary) -> bool:
 	for resource_name in cost.keys():
-		if float(resources.get(resource_name, 0.0)) < float(cost[resource_name]):
+		if FactionHomeBase.is_short(resources, resource_name, cost[resource_name]):
 			return false
 	return true
 
@@ -494,10 +494,8 @@ static func _can_afford(resources: Dictionary, cost: Dictionary) -> bool:
 static func _missing_resources_text(resources: Dictionary, cost: Dictionary) -> String:
 	var parts: Array = []
 	for resource_name in cost.keys():
-		var have = float(resources.get(resource_name, 0.0))
-		var need = float(cost[resource_name])
-		if have < need:
-			parts.append("%s %.1f/%.1f" % [resource_name, have, need])
+		if FactionHomeBase.is_short(resources, resource_name, cost[resource_name]):
+			parts.append("%s %.1f/%.1f" % [resource_name, float(resources.get(resource_name, 0.0)), cost[resource_name]])
 	return ", ".join(parts)
 
 func _refresh_detail_panel() -> void:

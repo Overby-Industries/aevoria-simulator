@@ -108,7 +108,7 @@ func refresh() -> void:
 	var state = FactionHomeBase.load_state(_faction_id)
 	var short = false
 	for resource_name in cost.keys():
-		if float(state["resources"].get(resource_name, 0.0)) < float(cost[resource_name]):
+		if FactionHomeBase.is_short(state["resources"], resource_name, cost[resource_name]):
 			short = true
 
 	_header.text = "CYCLE %d" % cycle

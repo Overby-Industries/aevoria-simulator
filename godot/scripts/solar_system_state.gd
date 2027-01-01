@@ -176,7 +176,7 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 		var home_state = FactionHomeBase.load_state(faction_id)
 		var affordable = true
 		for resource_name in cost.keys():
-			if float(home_state["resources"].get(resource_name, 0.0)) < float(cost[resource_name]):
+			if FactionHomeBase.is_short(home_state["resources"], resource_name, cost[resource_name]):
 				affordable = false
 				if resource_name == InfrastructureCondition.PARTS:
 					parts_ran_short = true

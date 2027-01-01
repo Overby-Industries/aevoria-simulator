@@ -19,20 +19,21 @@ const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 var light_theme: bool = false
 
 var _faction_id: String
+var _column: VBoxContainer
+var _vci_scroll: ScrollContainer
 
 func _init(faction_id: String) -> void:
 	_faction_id = faction_id
 
 func _ready() -> void:
-	var state = FactionHomeBase.load_state(_faction_id)
-
+	add_to_group(FactionHomeBase.COMMONS_PANEL_GROUP)
 	var column = VBoxContainer.new()
+	_column = column
 	column.custom_minimum_size = Vector2(360, 0)
 	column.add_theme_constant_override("separation", 12)
 	add_child(column)
 
-	_build_vci_panel(column, state)
-	_build_commons_panel(column, state)
+	refresh()
 
 	# PRESET_MODE_MINSIZE's offset math reads get_combined_minimum_size(),
 	# which for a Container reflects its CHILDREN's minimum sizes -- calling
@@ -49,6 +50,22 @@ func _ready() -> void:
 	# minimum-size rect off the edge of the screen instead of leftward
 	# from the anchor. Force it explicitly.
 	column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+
+## Shows the faction's save as it is now. FactionHomeBase.save_state() calls
+## this after every save, so buying, refining or growing shows here at once.
+func refresh() -> void:
+	show_state(FactionHomeBase.load_state(_faction_id))
+
+func show_state(state: Dictionary) -> void:
+	var scrolled = _vci_scroll.scroll_vertical if _vci_scroll else 0
+	for child in _column.get_children():
+		_column.remove_child(child)
+		child.queue_free()
+	_build_vci_panel(_column, state)
+	_build_commons_panel(_column, state)
+	if scrolled > 0:
+		# The new list has no height to scroll until it is laid out.
+		_vci_scroll.get_v_scroll_bar().changed.connect(func(): _vci_scroll.scroll_vertical = scrolled, CONNECT_ONE_SHOT)
 
 func _build_vci_panel(column: VBoxContainer, state: Dictionary) -> void:
 	var panel = PanelContainer.new()
@@ -67,6 +84,7 @@ func _build_vci_panel(column: VBoxContainer, state: Dictionary) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	panel.add_child(scroll)
+	_vci_scroll = scroll
 
 	var outer = VBoxContainer.new()
 	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -159,7 +177,7 @@ func _build_commons_panel(column: VBoxContainer, state: Dictionary) -> void:
 	for key in keys:
 		var row = Label.new()
 		var amount = float(resources[key])
-		row.text = "•  %s: %.1f" % [key, amount]
+		row.text = "•  %s: %s" % [key, FactionHomeBase.amount_text(amount)]
 		row.add_theme_font_size_override("font_size", 11)
 		row.custom_minimum_size = Vector2(330, 0)
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -328,6 +328,9 @@ func _bed_state(bed: int) -> Dictionary:
 	return {"water": water, "nutrient": info["nutrient"], "water_l": info["water_l"],
 			"text": "The %s is %s, %d percent moisture, and the nutrients are %s." % [medium, moisture_word(water), roundi(water * 100.0), nutrient_word(info["nutrient"])]}
 
+static func counted(n: int, what: String) -> String:
+	return "%d %s%s" % [n, what, "" if n == 1 else "s"]
+
 func _days_left(p: Dictionary) -> int:
 	var sp: Dictionary = _species_by_key.get(p["species"], {})
 	return maxi(1, roundi((1.0 - float(p["progress"])) * float(sp.get("days_to_mature", 30.0))))
@@ -339,7 +342,7 @@ func describe_slot(bed: int, slot: int) -> String:
 	if p["empty"]:
 		var crop: String = str(_species_by_key.get(scene.crop_key, {}).get("name", scene.crop_key)).to_lower()
 		return "Bed %d, slot %d is empty. %s Press the plus to sow %s here, or sow the whole bed from the panel." % [bed + 1, slot + 1, bed_state["text"], crop]
-	var next_step := "About %d days to go." % _days_left(p)
+	var next_step := "About %s to go." % counted(_days_left(p), "day")
 	match SlotButtons.state_of(scene.bay, bed, slot)["kind"]:
 		"harvest": next_step = "Press Harvest."
 		"clear": next_step = "Press Clear to remove it."
@@ -361,8 +364,8 @@ func status_line() -> Dictionary:
 				continue
 			_tour = b + 1
 			return {"key": "status_%d" % b, "target": slot_point(b, s),
-					"text": "In bed %d the %s is %s, %d percent grown, about %d days to harvest. %s" % [b + 1, _name_of(p), stage_phrase(p["stage"]),
-							roundi(float(p["progress"]) * 100.0), _days_left(p), _bed_state(b)["text"]]}
+					"text": "In bed %d the %s is %s, %d percent grown, about %s to harvest. %s" % [b + 1, _name_of(p), stage_phrase(p["stage"]),
+							roundi(float(p["progress"]) * 100.0), counted(_days_left(p), "day"), _bed_state(b)["text"]]}
 	return {}
 
 # The next thing worth saying, or {} when there is nothing. With `ignore` the repeat timers are ignored (for ask()).
@@ -446,7 +449,7 @@ func advice(ignore := false) -> Dictionary:
 			var crop: String = str(_species_by_key.get(scene.crop_key, {}).get("name", scene.crop_key)).to_lower()
 			return {"key": "sow", "text": "All %d slots are empty. Choose a crop in the panel, currently %s, then press the plus on a slot or sow a whole bed." % [empty, crop]}
 		var bed: int = empty_by_bed.keys()[0]
-		return {"key": "sow", "text": "Bed %d still has %d empty slots. Press the plus over a slot to sow it." % [bed + 1, empty_by_bed[bed]], "target": slot_point(bed, 0)}
+		return {"key": "sow", "text": "Bed %d still has %s. Press the plus over a slot to sow it." % [bed + 1, counted(empty_by_bed[bed], "empty slot")], "target": slot_point(bed, 0)}
 	# 9. all is well: a round of the plants
 	if occupied > 0 and _due("status", STATUS_S, ignore):
 		var line := status_line()
