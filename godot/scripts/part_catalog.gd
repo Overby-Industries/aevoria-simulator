@@ -78,6 +78,8 @@ static func build_demo_catalog() -> Array:
 		{"id": "power_mount", "position": Vector3(-7.0, 0, 0), "rotation_deg": Vector3(0, 0, 90), "accepts": 1 << PartDefinition.CAT_POWER_CELL},
 		{"id": "sanitation_mount", "position": Vector3(0, 0, 7.0), "rotation_deg": Vector3(0, 0, 90), "accepts": 1 << PartDefinition.CAT_WASTE_RECYCLER},
 		{"id": "medbay_mount", "position": Vector3(0, 0, -7.0), "rotation_deg": Vector3(0, 0, 90), "accepts": 1 << PartDefinition.CAT_MEDBAY},
+		# On top of the ring, where a mast has a clear line out.
+		{"id": "comms_mount", "position": Vector3(0, 3.3, 0), "rotation_deg": Vector3.ZERO, "accepts": 1 << PartDefinition.CAT_COMMS},
 	]
 	habitat_ring.stats = {"mass": 200.0}
 
@@ -112,6 +114,14 @@ static func build_demo_catalog() -> Array:
 	medbay.category = PartDefinition.CAT_MEDBAY
 	medbay.mesh_recipe = {"shape": "capsule", "radius": 1.1, "height": 3.0}
 	medbay.stats = {"mass": 18.0, "power_draw": 4.0}
+
+	# Backs the "Communication network availability" VCI sub-measure.
+	var comms_relay := PartDefinition.new()
+	comms_relay.part_id = "comms_relay_mk1"
+	comms_relay.display_name = "Comms Relay"
+	comms_relay.category = PartDefinition.CAT_COMMS
+	comms_relay.mesh_recipe = {"shape": "cylinder", "radius": 0.4, "height": 4.0}
+	comms_relay.stats = {"mass": 6.0, "power_draw": 1.5}
 
 	# Faction-exclusive hulls -- same fore/aft socket shape as hull_mk1 so
 	# thruster_mk1/drill_arm_mk1 still fit, but each is gated to one faction.
@@ -170,4 +180,4 @@ static func build_demo_catalog() -> Array:
 	]
 	drift_hull.stats = {"mass": 45.0, "cargo_capacity": 14.0}
 
-	return [hull, thruster, drill, habitat_ring, scrubber, power_cell, waste_recycler, medbay, ssto_hull, tube_rocket_hull, drift_hull]
+	return [hull, thruster, drill, habitat_ring, scrubber, power_cell, waste_recycler, medbay, comms_relay, ssto_hull, tube_rocket_hull, drift_hull]

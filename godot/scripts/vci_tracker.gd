@@ -10,10 +10,9 @@ extends RefCounted
 ## VCI has four top-level category scores (0-100, higher is better), each
 ## conceptually an average of several sub-measures (FOUNDATION-003 §11's
 ## "VCI Variables"). Some sub-measures have no backing game system yet --
-## no comms network, no multi-citizen population/equity model -- so
-## they're scored at a flat 100 (neutral,
-## not a false "everything's fine") and marked `"tracked": false` so the
-## UI can show them honestly instead of pretending they're real. Every
+## no multi-citizen population/equity model -- so they're scored at a flat
+## 100 (neutral, not a false "everything's fine") and marked `"tracked":
+## false` so the UI can show them honestly instead of pretending they're real. Every
 ## `"tracked": true` entry below is computed from an actual resource
 ## banked through real gameplay (mining, refining, greenhouse,
 ## electrolysis, CUR walkthroughs).
@@ -48,6 +47,7 @@ const BUILT_TARGETS = {
 	"power": 3.0,
 	"sanitation": 3.0,
 	"healthcare": 3.0,
+	"communications": 3.0,
 }
 
 static func _availability(resources: Dictionary, key: String) -> float:
@@ -133,7 +133,7 @@ static func compute(state: Dictionary) -> Dictionary:
 		_swarm_measure("Data integrity preservation", state, [MinerSwarm.SWARM_HALTED, MinerSwarm.SWARM_HALLUCINATING]),
 		_swarm_measure("Memory continuity protection", state,
 			[MinerSwarm.SWARM_HALTED, MinerSwarm.SWARM_HALLUCINATING, MinerSwarm.SWARM_DRIFTING]),
-		{"label": "Communication network availability", "score": 100.0, "tracked": false},
+		{"label": "Communication network availability", "score": _built_availability(state, "communications"), "tracked": true},
 	])
 
 	# Reserve capacity: banked raw + refined industrial materials, as a

@@ -21,7 +21,7 @@ const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 ## biological, silicon: residents on each of those stations.
 ## cycles_banked: how many supply cycles the food, water and Steel last.
 ## reserves: units each of O2, H2O and PGM.
-## ships: working ships for each of shelter, power, sanitation and healthcare.
+## ships: working ships for each service in SHIP_NAMES.
 ## Tier 0 is the start the game had before tiers, so older saves are Tier 0.
 const TIERS = [
 	{
@@ -75,6 +75,7 @@ const SHIP_NAMES = {
 	"power": "Founding Reactor",
 	"sanitation": "Founding Recycler",
 	"healthcare": "Founding Clinic",
+	"communications": "Founding Relay",
 }
 
 static func title(tier: int) -> String:
@@ -91,7 +92,7 @@ static func summary(tier: int, modifiers: Array = []) -> String:
 	else:
 		lines.append("Nothing banked")
 	if start["ships"] > 0:
-		lines.append("%d working ship%s each for shelter, power, sanitation and healthcare" % [
+		lines.append("%d working ship%s each for shelter, power, sanitation, healthcare and comms" % [
 			start["ships"], "" if start["ships"] == 1 else "s"])
 	else:
 		lines.append("No ships")

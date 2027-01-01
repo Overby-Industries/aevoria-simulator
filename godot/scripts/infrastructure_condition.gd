@@ -1,8 +1,8 @@
 extends RefCounted
 
 ## Which of a faction's built ships are working, failed or repaired. A ship
-## saved from the Assembly Bay with a habitat, power, sanitation or medical
-## part provides Vital Continuity Services; if a supply cycle runs short of
+## saved from the Assembly Bay with a habitat, power, sanitation, medical or
+## comms part provides Vital Continuity Services; if a supply cycle runs short of
 ## Steel (the spare parts in solar_system_state.gd's upkeep), one of those
 ## ships fails until it's repaired in the Repair Bay. The states and the
 ## order they go in are decided in C++ (core/vital_service.hpp, through

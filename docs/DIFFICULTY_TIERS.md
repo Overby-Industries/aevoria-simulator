@@ -16,7 +16,7 @@ What picking a tier does in the game today. The design is
 | 4: The Civilization | 8 | 112 | 224 | 10 days | 100 each | 6 |
 
 Supplies are food, water and Steel. The services are shelter, power,
-sanitation and healthcare.
+sanitation, healthcare and communications.
 
 The design gives no numbers, so these are game balance. To change them, edit
 `TIERS` at the top of `difficulty_tier.gd`. No rebuild is needed.

@@ -2,8 +2,8 @@ extends Node3D
 
 ## The Repair Bay: where a built ship that failed gets put right
 ## (infrastructure_condition.gd). Every ship providing shelter, power,
-## sanitation or healthcare stands on a pad, lit by how it's doing. A failed
-## one is repaired first and reinforced after, in the order FOUNDATION-013
+## sanitation, healthcare or comms stands on a pad, lit by how it's doing. A
+## failed one is repaired first and reinforced after, in the order FOUNDATION-013
 ## sets: continuity is restored before anyone looks for the cause.
 ##
 ## Shared by all three factions, like the other production bays.
@@ -101,7 +101,7 @@ func _refresh() -> void:
 
 	var ship_ids = InfrastructureCondition.ship_ids(_state)
 	if ship_ids.is_empty():
-		_list.add_child(_make_label("No ships to look after yet. Save one from the Assembly Bay with a habitat, power, sanitation or medical part, and it shows up here.", 12))
+		_list.add_child(_make_label("No ships to look after yet. Save one from the Assembly Bay with a habitat, power, sanitation, medical or comms part, and it shows up here.", 12))
 	var shown := 0
 	for service_state in STATE_ORDER:
 		for ship_id in ship_ids:

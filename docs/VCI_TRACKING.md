@@ -66,8 +66,8 @@ registers a single throwaway `"commonwealth-vci"` entity for this.
 
 This is the actual game-design work: turning real banked-resource state
 (`FactionHomeBase`) into the four category scores above. **Most of VCI's
-~20 sub-measures have no backing game system yet** — there's no comms
-network and no multi-citizen population/equity model. Rather than fake those,
+~20 sub-measures have no backing game system yet** — there's no
+multi-citizen population/equity model. Rather than fake those,
 every sub-measure is either:
 
 - **`"tracked": true`** — computed from a real banked resource, scaled
@@ -94,7 +94,7 @@ Current mapping:
 | | Computational continuity | tracked — share of the faction's AI miner swarms that aren't Halted ([AI_SWARMS.md](AI_SWARMS.md)); baseline until it has run one |
 | | Data integrity preservation | tracked — same, not Hallucinating or worse |
 | | Memory continuity protection | tracked — same, not Drifting or worse (overdue for consolidation) |
-| | Communication network availability | baseline — no comms system yet |
+| | Communication network availability | tracked — distinct saved ships including the `comms_relay_mk1` part, same mechanism as Shelter above |
 | Infrastructure Resilience | Reserve capacity | tracked — banked `PGM`/`Gold`/`Platinum`/`Steel` |
 | | Life-support surplus | tracked — `O2`/`Potable Water`/`Food` banked *beyond* their Biological Life Support target, a second reserve-capacity signal from the same resources |
 | | System redundancy | tracked — average across Shelter/Power/Sanitation/Healthcare of distinct built ships *beyond* `BUILT_TARGETS`' base "sufficient" count |
@@ -143,9 +143,6 @@ they'd need:
   access equity** (Accessibility) both need more than one faction/player
   actually playing at once to mean anything — natural to revisit once
   `docs/MULTIPLAYER_ROADMAP.md`'s async governance layer exists.
-- **Communication network availability** (Silicon-Based Life Support) needs
-  some comms system that can go down. The other three silicon measures have
-  been real since the miner swarms were built ([AI_SWARMS.md](AI_SWARMS.md)).
 
 ## Where this is headed
 

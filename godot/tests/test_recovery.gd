@@ -113,3 +113,12 @@ func test_repair_bay() -> void:
 	runner.check_equal(bay._list.get_child_count(), 3, "one row per ship")
 	bay.queue_free()
 	await runner.get_tree().process_frame
+
+func test_vci_reads_comms_relays() -> void:
+	var state := _save()
+	var label = "Communication network"
+	runner.check_equal(_measure(state, "Silicon-Based Life Support", label)["score"], 0.0, "no relays")
+	state["built_infrastructure"]["communications"] = ["relay-1", "relay-2", "relay-3"]
+	runner.check_equal(_measure(state, "Silicon-Based Life Support", label)["score"], 100.0, "three relays")
+	InfrastructureCondition.fail(state, "relay-1")
+	runner.check(_measure(state, "Silicon-Based Life Support", label)["score"] < 70.0, "one down")

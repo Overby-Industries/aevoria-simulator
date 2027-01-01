@@ -24,6 +24,7 @@ const SHELTER_PART_ID = "habitat_ring_mk1"
 const POWER_PART_ID = "power_cell_mk1"
 const SANITATION_PART_ID = "waste_recycler_mk1"
 const HEALTHCARE_PART_ID = "medbay_mk1"
+const COMMS_PART_ID = "comms_relay_mk1"
 
 ## Fabrication-bay shell -- floor, a backdrop wall on all four sides, and a
 ## couple of gantry-frame silhouettes, dressing the empty space around
@@ -948,6 +949,9 @@ func _record_infrastructure() -> void:
 	if part_ids.has(HEALTHCARE_PART_ID):
 		FactionHomeBase.mark_infrastructure_built(faction_id, "healthcare", _blueprint.ship_id)
 		SystemLog.log("Healthcare registered: %s now provides medical capacity." % _blueprint.ship_id)
+	if part_ids.has(COMMS_PART_ID):
+		FactionHomeBase.mark_infrastructure_built(faction_id, "communications", _blueprint.ship_id)
+		SystemLog.log("Comms registered: %s now relays for the %s network." % [_blueprint.ship_id, faction_label])
 
 func _on_finish_pressed():
 	LevelContext.finish_current_level({"Platinum": 25.0})
