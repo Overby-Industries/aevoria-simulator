@@ -235,14 +235,27 @@ func test_doing_nothing_loses() -> void:
 	_press(level, ["vote"])
 	runner.check_equal(level.slipped_through().size(), 5, "all five")
 	runner.check(level._result_label.text.contains("60 silicon-based citizens have lost their vote"), "and the level says what that means")
+	runner.check(level._result_label.text.contains(", and the Combine holds"), "one clause at a time")
+	runner.check(not level._result_label.text.contains("turned down"), "nothing was challenged")
 	runner.check(level.monitor.get_capture_risk() > 0.0, "it shows on the index")
 	await _close(level)
 
-func test_challenging_housekeeping_changes_nothing() -> void:
+## It costs nothing, and the Court says that it was wrong.
+func test_challenging_housekeeping_is_turned_down() -> void:
 	var level = await _open()
 	_press(level, ["reports", "forms", "roll", "quick", "seats", "reports", "forms"] + TO_CHALLENGE + ["vote"])
 	runner.check_equal(level.on_the_ballot(), ["reports", "forms"], "the Court sends them back in time, even from day 10")
 	runner.check(not level.lost(), "and the vote goes ahead")
+	runner.check(level._result_label.text.contains("turned down your challenge to \"Shorter reports\" and \"Fewer paper forms\""), "both are named")
+	runner.check(not level._result_label.text.contains("agrees with you:"), "the Court doesn't agree with all of it")
+	await _close(level)
+
+	# The same answer when something else slips through.
+	level = await _open()
+	_press(level, ["reports", "reports", "vote"])
+	runner.check(level.lost() and level._result_label.text.contains("turned down your challenge to \"Shorter reports\"."), "told when it's lost too")
+	_press(level, ["again", "roll", "quick", "seats"] + TO_CHALLENGE + ["vote"])
+	runner.check(level._result_label.text.contains("The Court agrees with you: five"), "and a fresh start forgets it")
 	await _close(level)
 
 func test_shortcuts_go_on_record() -> void:
