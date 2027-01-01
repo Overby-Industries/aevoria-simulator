@@ -78,8 +78,13 @@ jobs:
       - name: Keep the game off the live site
         run: echo "127.0.0.1 www.aevoria.space" | sudo tee -a /etc/hosts
 
+      # Godot 4.6.3 crashes on exit if it first finds an extension during
+      # the import itself. Listing it beforehand loads it at startup instead.
       - name: Import the project
-        run: timeout 300 "$GODOT" --headless --path godot --import
+        run: |
+          mkdir -p godot/.godot
+          echo "res://bin/libaevoria.gdextension" > godot/.godot/extension_list.cfg
+          timeout 300 "$GODOT" --headless --path godot --import
 
       - name: Run the tests
         run: timeout 300 "$GODOT" --headless --path godot res://tests/TestRunner.tscn
