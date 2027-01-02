@@ -12,6 +12,7 @@ extends Node
 ## crisis_level.gd. How many citizens believe what is this level's own puzzle
 ## and lives here.
 
+const CouncilDraw = preload("res://scripts/council_draw.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const NoticeHallBackdrop = preload("res://scripts/notice_hall_backdrop.gd")
@@ -82,6 +83,7 @@ func _start() -> void:
 	_council.trigger(_incident, FALSE_REPORTS)
 	_report(monitor.EV_AUDIT_STARTED)
 	SystemLog.log("[Crisis] PAP-INFO-03 triggered: %d false reports verified. Council formed for 24 hours." % FALSE_REPORTS)
+	CouncilDraw.for_crisis()
 	_say("One false report says the hauler's ice is poisoned. Another says the recycler was sabotaged. A third is true: its service was two months late. An answer on the poison wins back %d citizens, %d more if the lab's tests are open, and %d more if you've admitted the late service. An alert repeats that answer to everyone." % [
 		WON_BACK, WON_BACK, WON_BACK])
 

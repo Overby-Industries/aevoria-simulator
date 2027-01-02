@@ -212,6 +212,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/MisinformationLevel.tscn",
 		},
 		{
+			"id": "governance_drawn_by_lot",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Drawn by Lot",
+			"objective": "The oxygen plant has stopped, and the council for it has to be drawn by lot within 12 hours. Somebody wants to pick its members. Run a draw that nobody can steer and everybody can check.",
+			"scene_path": "res://scenes/DrawLevel.tscn",
+		},
+		{
 			"id": "governance_fourteen_days",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": AEVORIA_COMMONWEALTH,

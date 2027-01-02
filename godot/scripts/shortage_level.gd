@@ -12,6 +12,7 @@ extends Node
 ## The rules are core/crisis_protocol.hpp's, through CrisisCouncil, same as
 ## crisis_level.gd. The water is this level's own puzzle and lives here.
 
+const CouncilDraw = preload("res://scripts/council_draw.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const WaterPlantBackdrop = preload("res://scripts/water_plant_backdrop.gd")
@@ -86,6 +87,7 @@ func _start() -> void:
 	_council.trigger(_incident, percent_short())
 	_report(monitor.EV_VITAL_CONTINUITY_FAILURE)
 	SystemLog.log("[Crisis] PAP-ECON-02 triggered: water is %d%% short. Council formed for 72 hours." % percent_short())
+	CouncilDraw.for_crisis()
 	_say("The water recycler has failed. That's the violation on record, and the crew needs 72 hours to fix it. You're the council's water expert. Below %d tonnes, life support loses pressure, unless it gets first call. The ice hauler still needs %d hours of fuel from a depot in full use. Then it's %d hours to fetch %d tonnes." % [
 		PRESSURE_MARK, HAULER_FUELLING * HOURS_PER_ACTION, HAULER_FLIGHT * HOURS_PER_ACTION, HAULER_ICE])
 
