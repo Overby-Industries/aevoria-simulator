@@ -18,6 +18,8 @@ const VCICommonsPanel = preload("res://scripts/vci_commons_panel.gd")
 const CycleStatusPanel = preload("res://scripts/cycle_status_panel.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
+const FirstContact = preload("res://scripts/first_contact.gd")
+const FirstContactWindow = preload("res://scripts/first_contact_window.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 const Modifiers = preload("res://scripts/modifiers.gd")
 const TierPicker = preload("res://scripts/tier_picker.gd")
@@ -62,6 +64,12 @@ func _ready() -> void:
 	HudPanelTheme.watch(self, HudPanelTheme.SYSTEM_LOG_GROUP, _fit_left_column)
 	# Nothing in the column has its height until it is laid out.
 	_fit_left_column.call_deferred()
+	if FirstContact.due(FactionHomeBase.load_state(_faction_id)) != -1:
+		var contact = FirstContactWindow.new()
+		contact.faction_id = _faction_id
+		# The screen behind it shows what the last answer changed.
+		contact.closed.connect(func(): get_tree().reload_current_scene())
+		add_child(contact)
 
 ## The left column is the roster, then the monument, then the system log. The
 ## log is docked to the bottom, so on a short screen the monument moves up and

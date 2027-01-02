@@ -15,6 +15,7 @@ extends RefCounted
 ## nobody else's.
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const FirstContact = preload("res://scripts/first_contact.gd")
 const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const Modifiers = preload("res://scripts/modifiers.gd")
@@ -124,6 +125,7 @@ static func starting_home(faction_id: String, tier: int, modifiers: Array = []) 
 	var state = FactionHomeBase.new_state(faction_id)
 	state["tier"] = tier
 	state["modifiers"] = modifiers.duplicate()
+	state[FirstContact.ID] = FirstContact.at_start(modifiers)
 	if start["cycles_banked"] > 0:
 		var upkeep = SolarSystemState.upkeep_for(start["stations"] * start["biological"], start["stations"] * start["silicon"])
 		for resource_name in upkeep:

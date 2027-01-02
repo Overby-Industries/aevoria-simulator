@@ -24,6 +24,7 @@ one real day.
 | | ... with no rest cycles for the swarms | -0.5 Steel |
 | The Fine Print | You built the refinery | +0.5 Steel |
 | Crossed Signals | The radar got a relay of its own | +0.5 PGM |
+| First Contact (a modifier, not a level) | A relay sends the voice its signal | -0.5 PGM |
 
 For scale, the smallest station uses 2.4 Food, 2.4 Potable Water and 2.8 Steel
 in a cycle.
@@ -38,6 +39,8 @@ it runs from 0 to 100 and starts at 50.
 | Finished a level without asking for a shortcut | +4 |
 | Finished a level after asking for one or more | -2 |
 | Took back a promise to change the Code, in Day One | -4 |
+| Answered all of First Contact as the Code has it, if the game has it on | +6 |
+| ... after the Court turned an answer down | -4 |
 
 It goes for the twelve levels where the Code refuses shortcuts. Asking for one
 still costs nothing in its own level, but it's on the public record. In

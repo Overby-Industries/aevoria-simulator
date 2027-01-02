@@ -7,6 +7,7 @@ extends Node
 ## in _ready() and calls finish_current_level() when its objective is met.
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const FirstContact = preload("res://scripts/first_contact.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 
 signal level_finished(level_id: String)
@@ -49,6 +50,7 @@ func finish_current_level(reward: Dictionary = {}, results: Array = []) -> void:
 	FactionHomeBase.mark_level_complete(current_faction_id, current_level_id)
 	var state = FactionHomeBase.load_state(current_faction_id)
 	LastingResults.record(state, current_level_id, results)
+	FirstContact.advance(state)
 	FactionHomeBase.save_state(state)
 	for resource_name in reward.keys():
 		FactionHomeBase.add_resource(current_faction_id, resource_name, float(reward[resource_name]))

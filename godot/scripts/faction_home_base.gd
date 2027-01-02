@@ -56,7 +56,7 @@ static func _path(faction_id: String) -> String:
 	return "%s/%s.json" % [DIR, faction_id]
 
 static func new_state(faction_id: String) -> Dictionary:
-	return {"faction_id": faction_id, "tier": 0, "modifiers": [], "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}, "greenhouse": {}, "supply_debt": 0.0, "steady_days": 0, "steady_goal_met": false, "results": {}}
+	return {"faction_id": faction_id, "tier": 0, "modifiers": [], "resources": {}, "completed_levels": [], "built_infrastructure": {}, "infrastructure_condition": {}, "swarms": {}, "greenhouse": {}, "supply_debt": 0.0, "steady_days": 0, "steady_goal_met": false, "results": {}, "first_contact": {}}
 
 static func has_save(faction_id: String) -> bool:
 	return FileAccess.file_exists(_path(faction_id))
@@ -96,6 +96,8 @@ static func load_state(faction_id: String) -> Dictionary:
 	# {level_id: [result, ...]} in RESULTS' terms (lasting_results.gd). A save
 	# from before that has none, so its finished levels left nothing behind.
 	parsed["results"] = parsed.get("results", {})
+	# Empty unless the game was started with First Contact (first_contact.gd).
+	parsed["first_contact"] = parsed.get("first_contact", {})
 	return parsed
 
 static func save_state(state: Dictionary) -> void:
