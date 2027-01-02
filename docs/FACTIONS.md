@@ -13,6 +13,18 @@ no army. Every consequence in this game is one of: a score moving
 standing -- becoming, functionally, a pariah. That constraint is the whole
 design problem these three factions solve differently.
 
+## Where they come from
+
+A world war, like the end of days, left every government in disarray. The Code
+was written before it. Afterwards the world was asked to adopt it, and that is
+why there are competing factions: whoever adopted it is the Commonwealth, and
+whoever didn't went their own way.
+
+**Day One** plays that ([FOUNDING.md](FOUNDING.md)). In it the Combine is the
+owners of a company town who wouldn't give up votes by ownership, and the
+Flotilla is the caravans who had had enough of governments. Nobody stops either
+of them. Those two origins are the level's own.
+
 ## Aevoria Commonwealth
 
 The CUR-chartered polity. Citizenship means every operational licence,
@@ -21,7 +33,7 @@ by default -- not because a soldier makes them, but because standing
 inside the Commonwealth *is* being inside CUR's jurisdiction. The existing
 levels (First Violation, The Reef's Advocate, The Standing Review, Graceful
 Decommissioning, The Price of a Vote, Forty-Eight Hours, Seventy-Two Hours,
-Twenty-Four Hours, Fourteen Days, The Fine Print, Only Housekeeping, Until It's Over, The Quiet Years) are all
+Twenty-Four Hours, Fourteen Days, The Fine Print, Only Housekeeping, Until It's Over, The Quiet Years, Day One) are all
 this: what it looks like to operate somewhere CUR's full machinery applies from the start.
 
 ## Oligarch Combine

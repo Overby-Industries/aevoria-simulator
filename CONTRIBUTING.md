@@ -110,7 +110,7 @@ It prints PASS or FAIL per test. The tests run in a `user://` folder of their
 own, so your save is neither read nor written. Godot's own log still goes to
 your game's folder; add `--log-file <path>` to send it elsewhere. The tests cover
 the CUR bindings, the part catalog, the greenhouse, the miner swarms,
-failures and repairs, the difficulty tiers, and the Commonwealth's thirteen governance levels
+failures and repairs, the difficulty tiers, and the Commonwealth's fourteen governance levels
 (`godot/tests/`). To add one, write a `test_...` function in an existing file
 there, or a new file listed in `test_runner.gd`'s `TEST_SCRIPTS`. CI runs them
 on every pull request and also starts every scene once.

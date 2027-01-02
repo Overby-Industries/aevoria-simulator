@@ -1,7 +1,8 @@
 # Difficulty tiers
 
 What picking a tier does in the game today. The design is
-`docs/difficulty-architecture.md`.
+`docs/difficulty-architecture.md`, except that Tier 0 begins after the collapse
+([FOUNDING.md](FOUNDING.md)).
 
 **New Game** on the Commonwealth's Level Select opens the picker
 (`godot/scripts/tier_picker.gd`). The tier sets what the game starts with
@@ -26,10 +27,11 @@ water and Steel every day. Tier 4 uses 16 times the Steel that Tier 0 does.
 
 ## Goals
 
-Four tiers have a level of their own for their threats and victory condition:
+Every tier has a level of its own for its threats and victory condition:
 
 | Tier | Level | What it plays |
 |---|---|---|
+| 0 | Day One | A world after the war, six places to keep going, a vote on the Code, and a council that has to end ([FOUNDING.md](FOUNDING.md)) |
 | 1 | The Fine Print | Debt, a captured supplier and a probe ([BORROWING.md](BORROWING.md)) |
 | 2 | Only Housekeeping | A hidden attack on the constitution and on the silicon-based citizens' vote ([AMENDMENTS.md](AMENDMENTS.md)) |
 | 3 | Until It's Over | Attacks on three stations, a planted rumor, somebody in office helping the Combine, and a motion for emergency powers ([CAPTURE_TRIBUNAL.md](CAPTURE_TRIBUNAL.md)) |
@@ -41,7 +43,7 @@ can play them, and finishing them unlocks nothing.
 Every tier also shares the fourteen steady days in
 [VCI_TRACKING.md](VCI_TRACKING.md).
 
-To give another tier a goal, add its level to `level_catalog.gd` and put the
+To change a tier's goal, add its level to `level_catalog.gd` and put the
 level's id in that tier's `goal` in `TIERS`.
 
 ## Modifiers
@@ -67,8 +69,7 @@ The first two do nothing at Tier 0, so the picker greys them out there.
 
 ## Not built yet
 
-The threats and victory condition of Tier 0, Tier 2's independence
-from Earth's supply chains, the limits on which parts of the Code are
-available, and the other four modifiers: Hostile Start, Internal Dissent,
+Tier 2's independence from Earth's supply chains, the limits on which parts of
+the Code are available, and the other four modifiers: Hostile Start, Internal Dissent,
 Accelerated Threats and First Contact. The design only describes the
 Commonwealth's rise, so the Combine and the Flotilla have no tiers.

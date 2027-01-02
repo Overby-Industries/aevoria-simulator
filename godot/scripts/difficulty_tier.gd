@@ -2,13 +2,14 @@ extends RefCounted
 
 ## What a new Commonwealth game starts with at each tier of
 ## docs/difficulty-architecture.md. The names and situations are that
-## document's. It gives no numbers, so every number here is game balance:
-## change TIERS and nothing else needs to know.
+## document's, except that Tier 0 begins after the collapse, as docs/FACTIONS.md
+## tells it. The document gives no numbers, so every number here is game
+## balance: change TIERS and nothing else needs to know.
 ##
 ## Nothing here makes a tier harder by itself. A higher tier starts with more
 ## people on more stations, and they all need feeding every supply cycle
-## (solar_system_state.gd's upkeep). Tiers 1, 2 and 3 have a level each
-## for their own threats and victory condition. The other tiers' aren't built yet.
+## (solar_system_state.gd's upkeep). Each tier's own threats and
+## victory condition are a level, its goal.
 ##
 ## Only the Commonwealth has tiers, because the document describes its rise and
 ## nobody else's.
@@ -29,11 +30,12 @@ const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 const TIERS = [
 	{
 		"name": "The Awakening",
-		"situation": "A handful of people who have seen the pattern of corruption on Earth, with a shared workspace and very little else.",
+		"situation": "A world war has left every government in disarray. A handful of people have a Code that was written before it, a shared workspace and very little else.",
 		"stations": 1,
 		"biological": SolarSystemState.STARTING_POPULATION_BIOLOGICAL,
 		"silicon": SolarSystemState.STARTING_POPULATION_SILICON,
 		"cycles_banked": 0, "reserves": 0.0, "ships": 0,
+		"goal": "governance_day_one",
 	},
 	{
 		"name": "The Bootstrapper",
