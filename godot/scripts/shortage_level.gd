@@ -14,6 +14,7 @@ extends Node
 
 const CouncilDraw = preload("res://scripts/council_draw.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const WaterPlantBackdrop = preload("res://scripts/water_plant_backdrop.gd")
 
@@ -311,7 +312,7 @@ func _say(text: String) -> void:
 
 ## What lasts after this level (lasting_results.gd).
 func results() -> Array:
-	return ["recycler"] if _recycler_proposed else []
+	return (["recycler"] if _recycler_proposed else []) + LastingResults.conduct(_council.get_refused_requests())
 
 func _on_finish_pressed() -> void:
 	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())

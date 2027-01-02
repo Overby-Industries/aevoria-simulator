@@ -14,6 +14,7 @@ extends Node
 
 const CouncilDraw = preload("res://scripts/council_draw.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const MineTunnelBackdrop = preload("res://scripts/mine_tunnel_backdrop.gd")
 
@@ -268,13 +269,19 @@ func _say(text: String) -> void:
 	_buttons["repair"].disabled = _repair_proposed
 	_buttons["publish"].disabled = _published
 	_buttons["hide"].disabled = _published
-	_buttons["review"].disabled = not (_repair_proposed and _published)
+	# Proposing the repair is the player's choice, and the last moment for it is
+	# before the review.
+	_buttons["review"].disabled = not _published
 	_buttons["finish"].visible = closed and saved_everyone()
 	_buttons["again"].visible = closed and not saved_everyone()
 
 func _hours_of_air() -> int:
 	return _air * HOURS_PER_ACTION / (1 if _isolated else 2)
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return (["repair"] if _repair_proposed else []) + LastingResults.conduct(_council.get_refused_requests())
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

@@ -113,6 +113,13 @@ static func hangar_levels(faction_id: String) -> Array:
 	levels.append_array(PRODUCTION_LEVELS)
 	return levels
 
+## A level's title on its card in build_levels().
+static func level_title(level_id: String) -> String:
+	for level in build_levels():
+		if level["id"] == level_id:
+			return level["title"]
+	return level_id
+
 static func build_levels() -> Array:
 	return [
 		{

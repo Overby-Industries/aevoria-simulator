@@ -17,6 +17,7 @@ extends Node
 
 const GeneralAssemblyBackdrop = preload("res://scripts/general_assembly_backdrop.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
 
@@ -559,6 +560,10 @@ func _show_capture_risk() -> void:
 	var risk = 100.0 * (1.0 - resistance / float(GovernanceHealth.max_score(C)))
 	monitor.update_capture_risk({"ici": risk, "iii": 100.0 - risk}, _tick)
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return LastingResults.conduct(_asked_for)
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

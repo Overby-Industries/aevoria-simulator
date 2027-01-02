@@ -13,6 +13,7 @@ extends Node
 
 const FoundingBackdrop = preload("res://scripts/founding_backdrop.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
 
@@ -475,8 +476,8 @@ func _show_capture_risk() -> void:
 
 ## What lasts after this level (lasting_results.gd).
 func results() -> Array:
-	var joined = {"town": _said_yes[TOWN], "capital": _said_yes[CAPITAL]}
-	return joined.keys().filter(func(result): return joined[result])
+	var left = {"town": _said_yes[TOWN], "capital": _said_yes[CAPITAL], "promise": _promises_made > 0}
+	return left.keys().filter(func(result): return left[result]) + LastingResults.conduct(_adoption.get_refused_requests())
 
 func _on_finish_pressed() -> void:
 	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())

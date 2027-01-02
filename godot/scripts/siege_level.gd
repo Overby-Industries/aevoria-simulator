@@ -17,8 +17,11 @@ extends Node
 
 const GeneralAssemblyBackdrop = preload("res://scripts/general_assembly_backdrop.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
+
+const LEVEL_ID = "governance_until_its_over"
 
 ## Tier 3's residents (difficulty_tier.gd): 60 biological, 120 silicon-based.
 const CITIZENS = 180
@@ -30,6 +33,12 @@ const CUT_EVERY = 6
 const BATTERY_DAYS = 5
 const FOOD_DAY = 10
 const WATER_DAY = 15
+## How many days the second supplier's filters add to that.
+const SPARE_FILTERS = 3
+## Trust from which the truth about the rumor takes a day less, and trust under
+## which it takes a day more.
+const TRUSTED = 70
+const DOUBTED = 40
 
 ## Votes cast [yes, no] on the Security Director.
 const VOTE_CALM = [52, 121]
@@ -93,6 +102,8 @@ var _voted: bool
 var _lost: bool
 var _tick: int = 0
 
+var _past: Dictionary  # the save, for what earlier levels left behind
+
 var _backdrop
 var _tutorial
 var _panel: PanelContainer
@@ -111,6 +122,7 @@ func _ready() -> void:
 	_backdrop.group_sizes = range(CITIZENS).map(func(_i): return 1)
 	add_child(_backdrop)
 	hud.set_monitor(monitor)
+	_past = LevelContext.load_state()
 	_build_ui()
 	_start()
 
@@ -126,7 +138,7 @@ func _start() -> void:
 	_lost = false
 	_show_count([0, 0])
 	SystemLog.log("[Siege] The relay at Station 3 is cut. Drones at Station 5. No water filters.")
-	_say("Station 3 runs on batteries. People say that the relay technician cut the power, because the technician is silicon-based. And a Treasury delegate has read out a motion that nobody signed: one Security Director, with emergency powers, until it's over. The Assembly votes on it on day %d." % VOTE_DAY)
+	_say("Station 3 runs on batteries. People say that the relay technician cut the power, because the technician is silicon-based. And a Treasury delegate has read out a motion that nobody signed: one Security Director, with emergency powers, until it's over. The Assembly votes on it on day %d.%s" % [VOTE_DAY, LastingResults.opening(_past, LEVEL_ID)])
 
 # --- the days ------------------------------------------------------------------------
 
@@ -140,8 +152,18 @@ func _can_work(work: String) -> bool:
 		return _dark()
 	return (WORK[work].get("vital", false) or not _dark()) and WORK[work].get("after", work) in _done + [work]
 
+func _water_day() -> int:
+	return WATER_DAY + (SPARE_FILTERS if LastingResults.reaches(_past, LEVEL_ID, "supplier") else 0)
+
+func _work_days(work: String) -> int:
+	var days: int = WORK[work]["days"]
+	if work == "rumor":
+		var trust := LastingResults.trust(_past)
+		days += int(trust < DOUBTED) - int(trust >= TRUSTED)
+	return days
+
 func _do_work(work: String) -> void:
-	var news = _pass_days(WORK[work]["days"], work)
+	var news = _pass_days(_work_days(work), work)
 	if work in _done or (work == "power" and not _lost):
 		SystemLog.log("[Siege] Done by day %d: %s." % [_day, WORK[work]["title"]])
 		news.push_front(WORK[work]["text"])
@@ -180,7 +202,7 @@ func _siege_day() -> Array:
 		return _lose("The batteries at Station 3 run out on day %d. You get everybody out in time, and the Combine has its first empty station." % _day)
 	if not "drones" in _done and _day >= FOOD_DAY:
 		return _lose("Station 5 runs out of food on day %d, with the drones still at the dock. You have to move everybody out." % _day)
-	if not "filters" in _done and _day >= WATER_DAY:
+	if not "filters" in _done and _day >= _water_day():
 		return _lose("The last water filter gives out on day %d, and the stations have nothing clean to drink. You have to ask the Combine for filters, and it names its price." % _day)
 	var news: Array = []
 	if _day == _next_cut:
@@ -214,7 +236,7 @@ func _next_event_day() -> int:
 	if not "drones" in _done:
 		days.append(FOOD_DAY)
 	if not "filters" in _done:
-		days.append(WATER_DAY)
+		days.append(_water_day())
 	if _tribunal.is_open() and not _heard:
 		days.append(_day + _tribunal.get_days_left())
 	elif not _heard:
@@ -397,7 +419,7 @@ func _say(text: String) -> void:
 
 func _work_text(work: String) -> String:
 	var title: String = WORK[work]["title"]
-	var days: int = WORK[work]["days"]
+	var days := _work_days(work)
 	if work in _done:
 		return "%s\nDone" % title
 	match work:
@@ -408,7 +430,7 @@ func _work_text(work: String) -> String:
 		"drones":
 			return "%s\nTalk to them: %d days. Food to day %d" % [title, days, FOOD_DAY]
 		"filters":
-			return "%s\nFind them: %d days. Water to day %d" % [title, days, WATER_DAY]
+			return "%s\nFind them: %d days. Water to day %d" % [title, days, _water_day()]
 		"rumor":
 			if not "key" in _done:
 				return "%s\nNothing to answer it with yet" % title
@@ -474,6 +496,10 @@ func _show_count(count: Array) -> void:
 	_backdrop.show_views(range(CITIZENS).map(func(i):
 		return 1 if i < count[0] else (-1 if i >= CITIZENS - count[1] else 0)))
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return LastingResults.conduct(_tribunal.get_refused_requests())
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

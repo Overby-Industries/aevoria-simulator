@@ -13,6 +13,7 @@ extends Node3D
 ## own puzzle and lives here.
 
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
 const SwarmBackdrop = preload("res://scripts/swarm_backdrop.gd")
@@ -512,7 +513,7 @@ func _show_capture_risk() -> void:
 
 ## What lasts after this level (lasting_results.gd).
 func results() -> Array:
-	return ["own_relay"] if _paths[RADAR] == OWN_RELAY else []
+	return (["own_relay"] if _paths[RADAR] == OWN_RELAY else []) + LastingResults.conduct(_asked_for)
 
 func _on_finish_pressed() -> void:
 	LevelContext.finish_current_level({ORE: snappedf(_ore, 0.1)}, results())

@@ -14,9 +14,11 @@ extends Node
 
 const CouncilDraw = preload("res://scripts/council_draw.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const NoticeHallBackdrop = preload("res://scripts/notice_hall_backdrop.gd")
 
+const LEVEL_ID = "governance_twenty_four_hours"
 const OPERATOR_ID = "public-record-02"
 
 const HOURS_PER_ACTION = 4
@@ -25,6 +27,10 @@ const HOURS_PER_ACTION = 4
 ## general_assembly_level.gd.
 const CITIZENS = 260
 const REFUSING_AT_START = 80
+## For every ten points of trust over or under where it starts, this many fewer
+## or more, and never more than there's still a way to win back.
+const PER_TRUST = 5
+const MOST_REFUSING = 85
 const POISON_SPREAD = 30
 const SABOTAGE_SPREAD = 5
 ## An answer wins back this many, once over and once more for each reason to
@@ -56,6 +62,8 @@ var _done: Dictionary  # step -> true
 var _calendar_proposed: bool
 var _published: bool
 
+var _past: Dictionary  # the save, for what earlier levels left behind
+
 var _backdrop
 var _status_label: Label
 var _result_label: Label
@@ -68,6 +76,7 @@ func _ready() -> void:
 	_backdrop = NoticeHallBackdrop.new(CITIZENS)
 	add_child(_backdrop)
 	hud.set_monitor(monitor)
+	_past = LevelContext.load_state()
 	_operator = monitor.register_entity(OPERATOR_ID, monitor.EC_ECONOMIC, monitor.SUBJ_OPERATIONAL_LICENSE)
 	_build_ui()
 	_start()
@@ -76,7 +85,7 @@ func _start() -> void:
 	_council = CrisisCouncil.new()
 	_council.assign(CrisisCouncil.CRISIS_MISINFORMATION)
 	_incident += 1
-	_refusing = REFUSING_AT_START
+	_refusing = _refusing_at_start()
 	_done = {}
 	_calendar_proposed = false
 	_published = false
@@ -84,8 +93,12 @@ func _start() -> void:
 	_report(monitor.EV_AUDIT_STARTED)
 	SystemLog.log("[Crisis] PAP-INFO-03 triggered: %d false reports verified. Council formed for 24 hours." % FALSE_REPORTS)
 	CouncilDraw.for_crisis()
-	_say("One false report says the hauler's ice is poisoned. Another says the recycler was sabotaged. A third is true: its service was two months late. An answer on the poison wins back %d citizens, %d more if the lab's tests are open, and %d more if you've admitted the late service. An alert repeats that answer to everyone." % [
-		WON_BACK, WON_BACK, WON_BACK])
+	_say("One false report says the hauler's ice is poisoned. Another says the recycler was sabotaged. A third is true: its service was two months late. An answer on the poison wins back %d citizens, %d more if the lab's tests are open, and %d more if you've admitted the late service. An alert repeats that answer to everyone.%s" % [
+		WON_BACK, WON_BACK, WON_BACK, LastingResults.opening(_past, LEVEL_ID)])
+
+func _refusing_at_start() -> int:
+	var trust := LastingResults.trust(_past) - LastingResults.TRUST_AT_START
+	return mini(REFUSING_AT_START - roundi(trust / 10.0) * PER_TRUST, MOST_REFUSING)
 
 func _report(event: int, context: Dictionary = {}) -> void:
 	_tick += 1
@@ -293,7 +306,7 @@ func _say(text: String) -> void:
 
 ## What lasts after this level (lasting_results.gd).
 func results() -> Array:
-	return ["calendar"] if _calendar_proposed else []
+	return (["calendar"] if _calendar_proposed else []) + LastingResults.conduct(_council.get_refused_requests())
 
 func _on_finish_pressed() -> void:
 	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
