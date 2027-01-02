@@ -473,6 +473,11 @@ func _show_capture_risk() -> void:
 	_tick += 1
 	monitor.update_capture_risk({"ici": risk, "iii": 100.0 - risk}, _tick)
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	var joined = {"town": _said_yes[TOWN], "capital": _said_yes[CAPITAL]}
+	return joined.keys().filter(func(result): return joined[result])
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

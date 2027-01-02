@@ -19,6 +19,7 @@ extends Node3D
 ## raycast/Area3D click pattern anywhere else in this codebase to break
 ## from.
 
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
@@ -527,7 +528,8 @@ func _refresh_civil_panel() -> void:
 	var totals = SolarSystemState.total_population(faction_id)
 	var cost = SolarSystemState.upkeep_cost(faction_id)
 	var state = FactionHomeBase.load_state(faction_id)
-	var short = not _can_afford(state["resources"], cost)
+	var short = not _can_afford(LastingResults.next_cycle(state), cost)
+	var lasting = LastingResults.amounts_text(LastingResults.daily(state))
 
 	var lines = [
 		"Population: %d biological, %d silicon-based (%d total)" % [totals["biological"], totals["silicon"], totals["total"]],
@@ -539,6 +541,8 @@ func _refresh_civil_panel() -> void:
 		],
 		"Supply cycles run automatically, once per real 24h day.",
 	]
+	if lasting != "":
+		lines.insert(2, "Your decisions, per cycle: %s" % lasting)
 	if short:
 		lines.append("WARNING: population is at risk of starving -- not enough banked to cover the next automatic supply cycle. Grow greenhouse/electrolysis/refinery production before adding more population%s." % ("" if faction_id == LevelCatalog.AEVORIA_COMMONWEALTH else ", or buy from the Commonwealth below"))
 	_civil_label.text = "\n".join(lines)

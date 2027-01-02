@@ -18,6 +18,7 @@ const VCICommonsPanel = preload("res://scripts/vci_commons_panel.gd")
 const CycleStatusPanel = preload("res://scripts/cycle_status_panel.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const TierPicker = preload("res://scripts/tier_picker.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 
@@ -267,6 +268,16 @@ func _build_level_card(level: Dictionary, state: Dictionary) -> PanelContainer:
 	objective.custom_minimum_size = Vector2(380, 0)
 	inner.add_child(objective)
 
+	var lasting = _lasting_text(state, level["id"])
+	if lasting != "":
+		var lasts = Label.new()
+		lasts.text = lasting
+		lasts.add_theme_font_size_override("font_size", 11)
+		lasts.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
+		lasts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lasts.custom_minimum_size = Vector2(380, 0)
+		inner.add_child(lasts)
+
 	var launch_button = Button.new()
 	launch_button.text = "Launch"
 	launch_button.theme_type_variation = "GlassButton"
@@ -284,3 +295,15 @@ func _build_level_card(level: Dictionary, state: Dictionary) -> PanelContainer:
 	inner.add_child(launch_button)
 
 	return card
+
+## What the level left behind the last time it was finished. Says that it can
+## where it hasn't yet, which goes for levels finished in an older save too.
+func _lasting_text(state: Dictionary, level_id: String) -> String:
+	if not LastingResults.can_last(level_id):
+		return ""
+	if not LastingResults.is_recorded(state, level_id):
+		return "What you decide here lasts."
+	var results = LastingResults.of_level(state, level_id)
+	if results.is_empty():
+		return "You decided nothing here that lasts. Finish it again to change that."
+	return "\n".join(results.map(func(result): return "%s (%s each cycle)" % [result["text"], LastingResults.amounts_text(result["daily"])]))

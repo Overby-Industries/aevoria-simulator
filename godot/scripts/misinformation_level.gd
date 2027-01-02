@@ -283,12 +283,18 @@ func _say(text: String) -> void:
 	_buttons["calendar"].disabled = _calendar_proposed
 	_buttons["publish"].disabled = _published
 	_buttons["hide"].disabled = _published
-	_buttons["review"].disabled = not (_calendar_proposed and _published)
+	# Proposing the calendar is the player's choice, and the last moment for it
+	# is before the review.
+	_buttons["review"].disabled = not _published
 	_buttons["finish"].visible = closed and everyone_drinks()
 	_buttons["again"].visible = closed and not everyone_drinks()
 
 	_backdrop.show_state(["poison", "sabotage", "service"].map(func(step): return _done.has(step)), _refusing)
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return ["calendar"] if _calendar_proposed else []
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

@@ -69,7 +69,9 @@ them wants, and who exactly becomes the Combine and the Flotilla are this
 level's. So is the deadline of 15 days. The level doesn't say what the war was
 about or who fought it.
 
+Which places said yes lasts after the level
+([LASTING_RESULTS.md](LASTING_RESULTS.md)).
+
 ## Not built yet
 
 - Tier 0's infiltration, and its first crowd-funded prototype.
-- Which places said yes changes nothing in the rest of the game.

@@ -49,6 +49,9 @@ The six groups, their sizes and reasons, the four days a hearing takes and the
 42-day session are this level's own puzzle. They're constants at the top of the
 script. A test plays every set of hearings there's time for.
 
+The law lasts once the level is finished, and so does what its text leaves out
+([LASTING_RESULTS.md](LASTING_RESULTS.md)).
+
 ## Where the documents disagree
 
 The game follows the Code in each case:
@@ -60,9 +63,8 @@ The game follows the Code in each case:
 
 ## Not built yet
 
-Petitions, and a unanimous Assembly shortening a debate. Laws that change the
-rest of the game once they're in force. Changes to the constitution have their
-own rules, in [AMENDMENTS.md](AMENDMENTS.md).
+Petitions, and a unanimous Assembly shortening a debate. Changes to the
+constitution have their own rules, in [AMENDMENTS.md](AMENDMENTS.md).
 
 `DirectDemocracyOS`, the older tally, is still registered, and no level uses
 it.

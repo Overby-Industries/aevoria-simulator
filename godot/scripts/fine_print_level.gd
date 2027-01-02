@@ -426,6 +426,10 @@ func _start_again() -> void:
 		_report(monitor.EV_AUDIT_COMPLETED, {"evidence_preserved": true})
 	_start()
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return ["refinery"] if _refinery else []
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

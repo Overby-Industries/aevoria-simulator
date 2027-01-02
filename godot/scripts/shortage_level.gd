@@ -300,13 +300,19 @@ func _say(text: String) -> void:
 	_buttons["recycler"].disabled = _recycler_proposed
 	_buttons["publish"].disabled = _published
 	_buttons["hide"].disabled = _published
-	_buttons["review"].disabled = not (_recycler_proposed and _published)
+	# Proposing the recycler is the player's choice, and the last moment for it
+	# is before the review.
+	_buttons["review"].disabled = not _published
 	_buttons["finish"].visible = closed and not _failed
 	_buttons["again"].visible = closed and _failed
 
 	_backdrop.show_state(float(_tank) / TANK_AT_START, 0.0 if _routed else float(PRESSURE_MARK) / TANK_AT_START, _failed,
 		USES.keys().map(func(use): return sitting and _rationed.has(use)), not _hauler_left() or _flight_left <= 0)
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return ["recycler"] if _recycler_proposed else []
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

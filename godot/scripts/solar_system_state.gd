@@ -16,6 +16,7 @@ const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const SteadyDays = preload("res://scripts/steady_days.gd")
 const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 
 const PATH = "user://solar_system.json"
 
@@ -174,6 +175,9 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 	for i in range(elapsed):
 		var cost = upkeep_cost(faction_id)
 		var home_state = FactionHomeBase.load_state(faction_id)
+		# What the faction's decisions bring in comes first, so it can pay.
+		home_state["resources"] = LastingResults.next_cycle(home_state)
+		FactionHomeBase.save_state(home_state)
 		var affordable = true
 		for resource_name in cost.keys():
 			if not FactionHomeBase.holds(home_state["resources"], resource_name, float(cost[resource_name])):
