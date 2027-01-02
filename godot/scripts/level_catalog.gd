@@ -275,6 +275,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/OligarchBoardroom.tscn",
 		},
 		{
+			"id": "oligarch_good_standing",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": OLIGARCH_COMBINE,
+			"title": "In Good Standing",
+			"objective": "The owners want a full vault in two years, and the license to sell in the Commons is the one thing they don't own. See how far the Combine can go before it loses it, or find out what pays better.",
+			"scene_path": "res://scenes/StandingLevel.tscn",
+		},
+		{
 			"id": "nomad_long_drift",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": NOMAD_FLOTILLA,

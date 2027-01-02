@@ -24,6 +24,7 @@
     {"id": "governance_until_its_over", "title": "Until It's Over", "faction": "commonwealth", "build": 23, "summary": "The Combine attacks from every side, with help from somebody in office.", "tier": 3},
     {"id": "governance_quiet_years", "title": "The Quiet Years", "faction": "commonwealth", "build": 24, "summary": "Nothing is wrong for 48 years, which is when people stop looking.", "tier": 4},
     {"id": "oligarch_boardroom_capture", "title": "Boardroom Capture", "faction": "syndicate", "build": 23, "summary": "Run the Combine's quarter: three decisions, clean or corrupt."},
+    {"id": "oligarch_good_standing", "title": "In Good Standing", "faction": "syndicate", "build": 24, "summary": "How far can the Combine go before it loses its license and ends up in exile?"},
     {"id": "nomad_long_drift", "title": "The Long Drift", "faction": "nomads", "build": 23, "summary": "Three legs of a supply route with no charter and no home base."},
     {"id": "prospecting_run", "title": "Prospecting Run", "faction": "commonwealth", "build": 23, "summary": "Find asteroids and comets, and send your ship to mine them."},
     {"id": "swarm_rotation", "title": "Swarm Rotation", "faction": "commonwealth", "build": 23, "summary": "Three miner swarms, twelve shifts, and minds that need their rest."},

@@ -47,6 +47,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_save_sandbox.gd"),
 	preload("res://tests/test_steady_days.gd"),
 	preload("res://tests/test_supply_trade.gd"),
+	preload("res://tests/test_standing.gd"),
 	preload("res://tests/test_swarms.gd"),
 	preload("res://tests/test_treasury_vote.gd"),
 	preload("res://tests/test_walkthrough_levels.gd"),

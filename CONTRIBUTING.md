@@ -146,7 +146,7 @@ Flotilla are genuinely separate playthroughs rather than one shared list.
 Most levels are still Commonwealth-only (`level_catalog.gd`), so switching
 away from the Commonwealth mostly narrows the roster down to that
 faction's one or two dedicated levels (`oligarch_boardroom.gd`,
-`the_long_drift.gd`) plus whatever exclusive hulls exist in
+`standing_level.gd`, `the_long_drift.gd`) plus whatever exclusive hulls exist in
 `part_catalog.gd` — adding more of either faction's own levels is the
 open work, not adding the switcher itself.
 
