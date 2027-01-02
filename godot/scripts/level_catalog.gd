@@ -236,6 +236,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/SiegeLevel.tscn",
 		},
 		{
+			"id": "governance_quiet_years",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "The Quiet Years",
+			"objective": "The siege is long over and nothing is wrong, which is when people stop looking. Run the Anti-Capture Compliance Office for 48 years, and see that the Commonwealth still works at the end of them.",
+			"scene_path": "res://scenes/QuietYearsLevel.tscn",
+		},
+		{
 			"id": "oligarch_boardroom_capture",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": OLIGARCH_COMBINE,

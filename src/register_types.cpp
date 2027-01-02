@@ -10,6 +10,7 @@
 #include "farm/farm_shape_builder.h"
 #include "farm/farm_skin_generator.h"
 #include "general_assembly.h"
+#include "governance_health.h"
 #include "loan_book.h"
 #include "treasury_assembly.h"
 #include "crisis_council.h"
@@ -44,6 +45,7 @@ void initialize_aevoria_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<FarmShapeBuilder>();
     ClassDB::register_class<FarmBay>();
     ClassDB::register_class<GeneralAssembly>();
+    ClassDB::register_class<GovernanceHealth>();
     ClassDB::register_class<LoanBook>();
     ClassDB::register_class<TreasuryAssembly>();
     ClassDB::register_class<CrisisCouncil>();
