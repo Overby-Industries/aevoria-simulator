@@ -19,10 +19,7 @@ const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
-const ResourceNodeCatalog = preload("res://scripts/resource_node_catalog.gd")
-const SimpleShapes = preload("res://scripts/simple_shapes.gd")
-const SpaceEnvironment = preload("res://scripts/space_environment.gd")
-const Starfield = preload("res://scripts/starfield.gd")
+const SwarmBackdrop = preload("res://scripts/swarm_backdrop.gd")
 
 const SWARM_NAMES = ["Swarm 1", "Swarm 2", "Swarm 3"]
 const TOUR_SHIFTS = 12
@@ -49,19 +46,6 @@ const STATE_NOTES = {
 	MinerSwarm.SWARM_CONSOLIDATING: "Resting. It can't be woken early.",
 }
 
-const STATE_GLOW = {
-	MinerSwarm.SWARM_RESTED: Color("7dffb0"),
-	MinerSwarm.SWARM_WORKING: Color("7dffb0"),
-	MinerSwarm.SWARM_STRAINED: Color("ffe07a"),
-	MinerSwarm.SWARM_DRIFTING: Color("ffa04a"),
-	MinerSwarm.SWARM_HALLUCINATING: Color("ff5a5a"),
-	MinerSwarm.SWARM_HALTED: Color("6a2020"),
-	MinerSwarm.SWARM_CONSOLIDATING: Color("5a8cff"),
-}
-
-const ASTEROID_POSITION = Vector3(0, 0, 0)
-const PODS_PER_SWARM = 6
-
 @onready var monitor: CURComplianceMonitor = $CURComplianceMonitor
 @onready var hud = $CurHud
 
@@ -78,10 +62,7 @@ var _ore_this_tour: float = 0.0
 var _failures_this_tour: int = 0
 var _last_shift_text: String = ""
 
-var _asteroid: MeshInstance3D
-var _orbits: Array = []  # one Node3D per swarm, holding its pods
-var _pod_materials: Array = []
-
+var _backdrop
 var _tour_label: Label
 var _result_label: Label
 var _state_labels: Array = []
@@ -101,7 +82,8 @@ func _ready() -> void:
 	_licence = monitor.register_entity(LICENCE_ID, monitor.EC_ECONOMIC, monitor.SUBJ_OPERATIONAL_LICENSE)
 
 	_load_swarms()
-	_build_scene()
+	_backdrop = SwarmBackdrop.new()
+	add_child(_backdrop)
 	_build_ui()
 	_refresh()
 
@@ -217,7 +199,8 @@ func _build_ui() -> void:
 		row.add_theme_constant_override("separation", 10)
 		outer.add_child(row)
 
-		var toggle = _make_rest_toggle()
+		var toggle = make_toggle()
+		toggle.custom_minimum_size = Vector2(150, 0)
 		toggle.toggled.connect(func(_pressed): _refresh_toggle_text(i))
 		row.add_child(toggle)
 		_rest_toggles.append(toggle)
@@ -247,13 +230,13 @@ func _make_label(text: String, font_size: int, color: Color) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
 
-## Pressed means the swarm rests this shift. AevoriaButton only styles a
-## plain button, so the pressed and disabled looks are filled in here.
-func _make_rest_toggle() -> Button:
+## A button that stays pressed, with a blue edge while it is. AevoriaButton only
+## styles a plain button, so the pressed and disabled looks are filled in here.
+## For a swarm, pressed means that it rests this shift.
+static func make_toggle() -> Button:
 	var toggle = Button.new()
 	toggle.toggle_mode = true
 	toggle.theme_type_variation = "AevoriaButton"
-	toggle.custom_minimum_size = Vector2(150, 0)
 	var resting: StyleBoxFlat = ThemeBootstrap.theme.get_stylebox("normal", "AevoriaButton").duplicate()
 	resting.border_color = HudPanelTheme.info_color(true)
 	resting.border_width_left = 5
@@ -294,10 +277,10 @@ func _refresh() -> void:
 		var left = swarm.get_rest_remaining()
 		var countdown = "" if left == 0 else " %d shift%s to go." % [left, "" if left == 1 else "s"]
 		_state_labels[i].text = "%s -- %s%s" % [MinerSwarm.state_name(state), STATE_NOTES[state], countdown]
-		_state_labels[i].add_theme_color_override("font_color", _state_color(state))
-		_pod_materials[i].emission = STATE_GLOW[state]
+		_state_labels[i].add_theme_color_override("font_color", state_color(state))
+	_backdrop.show_swarms(_swarms)
 
-func _state_color(state: int) -> Color:
+static func state_color(state: int) -> Color:
 	match state:
 		MinerSwarm.SWARM_RESTED, MinerSwarm.SWARM_WORKING:
 			return HudPanelTheme.good_color(true)
@@ -309,47 +292,3 @@ func _state_color(state: int) -> Color:
 			return HudPanelTheme.high_risk_color(true)
 		_:
 			return HudPanelTheme.bad_color(true)
-
-# --- 3D scene: one asteroid, each swarm a ring of pods around it ------------------
-
-func _build_scene() -> void:
-	add_child(SpaceEnvironment.build())
-	Starfield.spawn(self)
-
-	var recipe = ResourceNodeCatalog.ASTEROID_RECIPE.duplicate()
-	recipe["seed"] = 7
-	_asteroid = SimpleShapes.make_mesh_instance({
-		"shape": "sphere", "radius": 1.6, "radial_segments": 20, "rings": 12,
-		"albedo_texture": ProceduralArtGenerator.new().generate_procedural_texture(recipe, 256, 256),
-	})
-	_asteroid.scale = Vector3(1.2, 0.85, 1.0)
-	_asteroid.position = ASTEROID_POSITION
-	add_child(_asteroid)
-
-	for i in _swarms.size():
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color("20262e")
-		material.emission_enabled = true
-		material.emission_energy_multiplier = 1.4
-		_pod_materials.append(material)
-
-		var orbit := Node3D.new()
-		orbit.position = ASTEROID_POSITION
-		orbit.rotation_degrees = Vector3(18.0 * (i - 1), 0, 14.0 * (i - 1))
-		add_child(orbit)
-		_orbits.append(orbit)
-		for p in PODS_PER_SWARM:
-			var pod = SimpleShapes.make_mesh_instance({"shape": "box", "size": Vector3(0.16, 0.12, 0.22)})
-			pod.material_override = material
-			# Bunched together rather than spread round the whole ring, so
-			# three swarms read as three groups.
-			var angle = TAU * i / _swarms.size() + 0.22 * p
-			pod.position = Vector3(cos(angle), 0.12 * sin(p * 2.4), sin(angle)) * (2.5 + 0.3 * i)
-			orbit.add_child(pod)
-
-func _process(delta: float) -> void:
-	_asteroid.rotate_y(delta * 0.05)
-	for i in _orbits.size():
-		# Only a swarm that could be mining moves.
-		if _swarms[i].can_work():
-			_orbits[i].rotate_object_local(Vector3.UP, delta * (0.35 - 0.06 * i))

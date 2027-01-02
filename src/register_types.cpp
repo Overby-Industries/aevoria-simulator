@@ -12,6 +12,7 @@
 #include "general_assembly.h"
 #include "governance_health.h"
 #include "loan_book.h"
+#include "signal_vote.h"
 #include "treasury_assembly.h"
 #include "crisis_council.h"
 #include "miner_swarm.h"
@@ -47,6 +48,7 @@ void initialize_aevoria_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<GeneralAssembly>();
     ClassDB::register_class<GovernanceHealth>();
     ClassDB::register_class<LoanBook>();
+    ClassDB::register_class<SignalVote>();
     ClassDB::register_class<TreasuryAssembly>();
     ClassDB::register_class<CrisisCouncil>();
     ClassDB::register_class<MinerSwarm>();
