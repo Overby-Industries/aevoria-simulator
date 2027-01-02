@@ -15,7 +15,10 @@ extends Node
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 const TreasuryOfficeBackdrop = preload("res://scripts/treasury_office_backdrop.gd")
+
+const LEVEL_ID = "governance_fine_print"
 
 const PLATFORM_ID = "aevoria-platform-treasury"
 
@@ -34,6 +37,7 @@ const PROBE_PRICE = 30
 
 ## The quarter when the Combine buys the supplier and sends its investigator.
 const SQUEEZE_QUARTER = 3
+const SQUEEZE_QUARTER_FAST = 2
 
 ## The Combine lends all of LOAN or nothing. What it dangles is over the limit.
 const COMBINE_OFFER = 120
@@ -61,6 +65,8 @@ var _second_supplier: bool
 var _probe_answered: bool
 var _over: bool
 
+var _past: Dictionary  # the save, for the modifiers the game was started with
+
 var _backdrop
 var _status_label: Label
 var _result_label: Label
@@ -73,6 +79,7 @@ func _ready() -> void:
 	_backdrop = TreasuryOfficeBackdrop.new()
 	add_child(_backdrop)
 	hud.set_monitor(monitor)
+	_past = LevelContext.load_state()
 	_platform = monitor.register_entity(PLATFORM_ID, monitor.EC_ECONOMIC, monitor.SUBJ_OPERATIONAL_LICENSE)
 	_build_ui()
 	_start()
@@ -91,8 +98,11 @@ func _start() -> void:
 	_probe_answered = false
 	_over = false
 	SystemLog.log("[Treasury] The Venture Combine offers a loan of %d credits." % COMBINE_OFFER)
-	_say("The platform loses %d credits a quarter. A refinery would bring in %d more, starting the quarter after you build it. The Combine offers %d credits today, free of interest for half a year. The terms have an annex. Your own members could lend %d. You have a year to owe nobody, earn more than you spend, and have a second supplier." % [
-		COSTS - INCOME, REFINERY_INCOME, COMBINE_OFFER, MEMBERS_LOAN])
+	_say("The platform loses %d credits a quarter. A refinery would bring in %d more, starting the quarter after you build it. The Combine offers %d credits today, free of interest for half a year. The terms have an annex. Your own members could lend %d. You have a year to owe nobody, earn more than you spend, and have a second supplier.%s" % [
+		COSTS - INCOME, REFINERY_INCOME, COMBINE_OFFER, MEMBERS_LOAN, LastingResults.opening(_past, LEVEL_ID)])
+
+func _squeeze_quarter() -> int:
+	return SQUEEZE_QUARTER_FAST if Modifiers.on(_past, Modifiers.ACCELERATED_THREATS) else SQUEEZE_QUARTER
 
 func _report(event: int, context: Dictionary = {}) -> void:
 	_tick += 1
@@ -147,7 +157,7 @@ func _hold_vote(loan: int) -> void:
 func votes_for(loan: int) -> int:
 	if loan == _members:
 		return 26
-	return 21 if _quarter < SQUEEZE_QUARTER else 11
+	return 21 if _quarter < _squeeze_quarter() else 11
 
 func _take(loan: int) -> void:
 	var amount = _amount(loan)
@@ -182,7 +192,7 @@ func _sign_supplier() -> void:
 	_second_supplier = true
 	SystemLog.log("[Treasury] Second parts supplier signed.")
 	_say("An independent workshop will make your parts too. Now no one company can cut you off%s." % (
-		", and the old price is back" if _quarter >= SQUEEZE_QUARTER else ""))
+		", and the old price is back" if _quarter >= _squeeze_quarter() else ""))
 
 func _answer_probe() -> void:
 	_treasury -= PROBE_PRICE
@@ -209,7 +219,7 @@ func _close_quarter() -> void:
 		_say(text + " " + _verdict())
 		return
 	_quarter += 1
-	if _quarter == SQUEEZE_QUARTER:
+	if _quarter == _squeeze_quarter():
 		_report(monitor.EV_AUDIT_STARTED)
 		SystemLog.log("[Treasury] The Combine has bought the platform's parts supplier.")
 		SystemLog.log("[Treasury] An investigator paid by the Combine opens a probe.")
@@ -224,7 +234,7 @@ func quarter_income() -> int:
 	return INCOME + (REFINERY_INCOME if _refinery_running else 0)
 
 func quarter_costs() -> int:
-	return COSTS + (DEAR_PARTS if _quarter >= SQUEEZE_QUARTER and not _second_supplier else 0)
+	return COSTS + (DEAR_PARTS if _quarter >= _squeeze_quarter() and not _second_supplier else 0)
 
 func _owing() -> int:
 	return _book.get_payoff(_combine) + _book.get_payoff(_members)
@@ -373,7 +383,7 @@ func _can_advance(loan: int) -> bool:
 
 func _say(text: String) -> void:
 	_result_label.text = text
-	var squeezed = _quarter >= SQUEEZE_QUARTER
+	var squeezed = _quarter >= _squeeze_quarter()
 
 	if _over:
 		_status_label.text = "%s -- %s" % [
@@ -415,7 +425,7 @@ func _show_capture_risk() -> void:
 	_tick += 1
 	var dependency = 0.0
 	if not _second_supplier:
-		dependency = 100.0 if _quarter >= SQUEEZE_QUARTER else 50.0
+		dependency = 100.0 if _quarter >= _squeeze_quarter() else 50.0
 	monitor.update_capture_risk({
 		"eci": clampf(100.0 * _book.get_owed(_combine) / _book.get_limit(), 0.0, 100.0), "ici": 0.0,
 		"iii": 100.0, "dpi": 100.0, "thi": 100.0, "rdi": dependency,
@@ -423,7 +433,7 @@ func _show_capture_risk() -> void:
 
 ## The last year's probe has to be closed before the next one can open.
 func _start_again() -> void:
-	if _quarter >= SQUEEZE_QUARTER and not _probe_answered:
+	if _quarter >= _squeeze_quarter() and not _probe_answered:
 		_report(monitor.EV_AUDIT_COMPLETED, {"evidence_preserved": true})
 	_start()
 

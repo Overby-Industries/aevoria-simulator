@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 
 ## Combines the compliance dashboard and the violation log into one overlay.
@@ -12,7 +12,7 @@ const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 
 func _ready():
 	var save = FactionHomeBase.load_state(LevelContext.current_faction_id)
-	fsm_display.hide_capture_risk = save["modifiers"].has(DifficultyTier.BLIND_GOVERNANCE)
+	fsm_display.hide_capture_risk = Modifiers.on(save, Modifiers.BLIND_GOVERNANCE)
 
 func set_monitor(monitor: CURComplianceMonitor):
 	fsm_display.set_monitor(monitor)

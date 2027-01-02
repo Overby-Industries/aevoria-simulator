@@ -19,6 +19,7 @@ const CycleStatusPanel = preload("res://scripts/cycle_status_panel.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 const TierPicker = preload("res://scripts/tier_picker.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 
@@ -223,7 +224,7 @@ func _build_tier_row(tier: int, modifiers: Array) -> HBoxContainer:
 	label.text = DifficultyTier.title(tier).to_upper()
 	if not modifiers.is_empty():
 		label.text += "  +%d" % modifiers.size()
-		label.tooltip_text = "\n".join(modifiers.map(func(modifier): return DifficultyTier.MODIFIERS[modifier]["name"]))
+		label.tooltip_text = "\n".join(modifiers.map(func(modifier): return Modifiers.ALL[modifier]["name"]))
 		label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.add_theme_font_size_override("font_size", 10)
 	label.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))

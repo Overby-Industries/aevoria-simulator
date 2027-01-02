@@ -14,6 +14,7 @@ extends RefCounted
 ## (steady_days.gd).
 
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 
 ## level -> result -> its text, what it changes each supply cycle ("daily"),
 ## and what it does to trust. Both can be left out. A level with no results of
@@ -62,6 +63,13 @@ const CONDUCT = {
 }
 
 const TRUST_AT_START := 50
+## With Internal Dissent, because some citizens talk the institutions down.
+const TRUST_WITH_DISSENT := 40
+
+## With Hostile Start, the other factions keep the Commonwealth's ships out of
+## their ports and mines until trust gets this far.
+const TRUST_TO_BE_ACCEPTED := 65
+const HOSTILE_DAILY = {"PGM": -1.0, "Steel": -0.5}
 
 ## level -> result of another level -> where it's from, and what it does here.
 ## The numbers are in the level's own script.
@@ -74,6 +82,30 @@ const LINKS = {
 	},
 	"governance_until_its_over": {
 		"supplier": {"from": "governance_fine_print", "text": "your second supplier sent spare water filters, and they last some days longer."},
+	},
+}
+
+## level -> modifier -> what it changes there, if the game was started with it
+## (modifiers.gd). The numbers are in the level's own script too.
+const MODIFIER_LINKS = {
+	"governance_day_one": {
+		Modifiers.HOSTILE_START: "it takes a crew day more to win over each place.",
+	},
+	"governance_fourteen_days": {
+		Modifiers.INTERNAL_DISSENT: "more citizens vote with the Freight guild.",
+	},
+	"governance_fine_print": {
+		Modifiers.ACCELERATED_THREATS: "the Combine makes its move sooner.",
+	},
+	"governance_until_its_over": {
+		Modifiers.HOSTILE_START: "nobody else sells you filters, so the water runs out sooner.",
+		Modifiers.ACCELERATED_THREATS: "the relay is cut twice as often.",
+	},
+	"governance_quiet_years": {
+		Modifiers.ACCELERATED_THREATS: "somebody buys up licenses twice as fast.",
+	},
+	"crossed_signals": {
+		Modifiers.ACCELERATED_THREATS: "the voices start to lie sooner.",
 	},
 }
 
@@ -111,13 +143,23 @@ static func conduct(refused: int) -> Array:
 	return ["clean"] if refused == 0 else ["asked"]
 
 ## What all results together change each supply cycle: {resource: amount}.
-static func daily(state: Dictionary) -> Dictionary:
+static func from_decisions(state: Dictionary) -> Dictionary:
 	var total := {}
 	for level_id in state["results"]:
 		for result in of_level(state, level_id):
-			for resource_name in result.get("daily", {}):
-				total[resource_name] = total.get(resource_name, 0.0) + result["daily"][resource_name]
+			_add(total, result.get("daily", {}))
 	return total
+
+## The same, and what hostile factions cost.
+static func daily(state: Dictionary) -> Dictionary:
+	var total := from_decisions(state)
+	if hostile(state):
+		_add(total, HOSTILE_DAILY)
+	return total
+
+static func _add(total: Dictionary, change: Dictionary) -> void:
+	for resource_name in change:
+		total[resource_name] = total.get(resource_name, 0.0) + change[resource_name]
 
 ## What the faction will have banked when the next supply cycle asks for its
 ## upkeep. A loss takes what's there, and never leaves a debt.
@@ -135,6 +177,16 @@ static func amounts_text(change: Dictionary) -> String:
 	names.sort()
 	return ", ".join(names.map(func(resource_name): return "%+.1f %s" % [change[resource_name], resource_name]))
 
+## What changes each supply cycle and why, a line each.
+static func daily_text(state: Dictionary) -> Array:
+	var lines: Array = []
+	var decisions = amounts_text(from_decisions(state))
+	if decisions != "":
+		lines.append("Your decisions each cycle: %s" % decisions)
+	if hostile(state):
+		lines.append("Hostile factions each cycle: %s, until trust is %d" % [amounts_text(HOSTILE_DAILY), TRUST_TO_BE_ACCEPTED])
+	return lines
+
 ## What one result does, for the screen.
 static func effect_text(result: Dictionary) -> String:
 	if result.has("daily"):
@@ -146,11 +198,18 @@ static func effect_text(result: Dictionary) -> String:
 ## How far people trust the institutions, from 0 to 100. It changes what they
 ## believe, and never what their vote is worth.
 static func trust(state: Dictionary) -> int:
-	var points := TRUST_AT_START
+	var points := trust_at_start(state)
 	for level_id in state["results"]:
 		for result in of_level(state, level_id):
 			points += result.get("trust", 0)
 	return clampi(points, 0, 100)
+
+static func trust_at_start(state: Dictionary) -> int:
+	return TRUST_WITH_DISSENT if Modifiers.on(state, Modifiers.INTERNAL_DISSENT) else TRUST_AT_START
+
+## Whether the other factions still work against the Commonwealth.
+static func hostile(state: Dictionary) -> bool:
+	return Modifiers.on(state, Modifiers.HOSTILE_START) and trust(state) < TRUST_TO_BE_ACCEPTED
 
 # --- from one level to another ------------------------------------------------------------
 
@@ -162,11 +221,16 @@ static func reaches(state: Dictionary, level_id: String, result: String) -> bool
 static func opening(state: Dictionary, level_id: String) -> String:
 	return "".join(links_text(state, level_id).map(func(text): return " " + text))
 
-## Says what reaches this level, a sentence each: "From Day One: ..."
+## Says what reaches this level, a sentence each: "From Day One: ...", then the
+## modifiers and trust.
 static func links_text(state: Dictionary, level_id: String) -> Array:
 	var links: Dictionary = LINKS.get(level_id, {})
 	var texts: Array = links.keys().filter(func(result): return reaches(state, level_id, result)).map(func(result):
 		return "From %s: %s" % [LevelCatalog.level_title(links[result]["from"]), links[result]["text"]])
+	var changes: Dictionary = MODIFIER_LINKS.get(level_id, {})
+	for modifier in changes:
+		if Modifiers.on(state, modifier) and (modifier != Modifiers.HOSTILE_START or hostile(state)):
+			texts.append("%s: %s" % [Modifiers.ALL[modifier]["name"], changes[modifier]])
 	if TRUST_LINKS.has(level_id) and trust(state) != TRUST_AT_START:
 		texts.append("Trust is %d of 100, and %s" % [trust(state), TRUST_LINKS[level_id]])
 	return texts

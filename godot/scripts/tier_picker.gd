@@ -5,6 +5,7 @@ extends CanvasLayer
 ## replacing it. It only reports the choice; level_select.gd writes the save.
 
 const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 
 signal picked(tier: int, modifiers: Array)
 
@@ -36,7 +37,7 @@ func _ready() -> void:
 	panel.theme_type_variation = "AevoriaPanel"
 	center.add_child(panel)
 	var outer = VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 10)
+	outer.add_theme_constant_override("separation", 6)
 	panel.add_child(outer)
 
 	outer.add_child(_make_label("NEW GAME", 16))
@@ -48,20 +49,22 @@ func _ready() -> void:
 		outer.add_child(button)
 	outer.add_child(HSeparator.new())
 	_detail = _make_label("", 13)
-	# Room for the longest tier, so the window doesn't jump between them.
-	_detail.custom_minimum_size = Vector2(520, 205)
+	# Room for the longest tier, so the window doesn't jump between them. Wide,
+	# because every modifier that's on adds a line and the game is 720 high.
+	_detail.custom_minimum_size = Vector2(640, 190)
 	outer.add_child(_detail)
 
 	outer.add_child(_make_label("Make it harder:", 13))
-	var modifier_row = HBoxContainer.new()
-	outer.add_child(modifier_row)
-	for modifier in DifficultyTier.MODIFIERS:
-		var button = _make_button(DifficultyTier.MODIFIERS[modifier]["name"], func(): _select(tier))
+	var modifier_grid = GridContainer.new()
+	modifier_grid.columns = 4
+	outer.add_child(modifier_grid)
+	for modifier in Modifiers.ALL:
+		var button = _make_button(Modifiers.ALL[modifier]["name"], func(): _select(tier))
 		button.toggle_mode = true
-		button.tooltip_text = DifficultyTier.MODIFIERS[modifier]["effect"]
+		button.tooltip_text = Modifiers.ALL[modifier]["effect"]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_modifier_buttons[modifier] = button
-		modifier_row.add_child(button)
+		modifier_grid.add_child(button)
 
 	var row = HBoxContainer.new()
 	outer.add_child(row)

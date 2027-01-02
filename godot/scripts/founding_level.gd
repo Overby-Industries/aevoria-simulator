@@ -17,12 +17,16 @@ const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
 
+const LEVEL_ID = "governance_day_one"
+
 const DAYS = 15
 const FOUNDERS = 20        # six people and fourteen silicon minds, as in Tier 0
 const FIRST_CREWS = 2
 const CREWS_PER_PLACE = 2
 ## Extra crew days of reading for a place whose promise was taken back.
 const BROKEN_PROMISE = 2
+## And for every place while the others are hostile (lasting_results.gd).
+const HOSTILE_READING = 1
 
 enum {FARMS, DAM, HOSPITAL, CAPITAL, TOWN, CARAVANS}
 
@@ -70,6 +74,8 @@ var _promises_made: int
 var _lost: bool
 var _tick: int = 0         # the monitor's clock
 
+var _past: Dictionary  # the save, for the modifiers the game was started with
+
 var _backdrop
 var _tutorial
 var _panel: PanelContainer
@@ -87,6 +93,7 @@ func _ready() -> void:
 	chrome.light_theme = true
 	add_child(chrome)
 	hud.set_monitor(monitor)
+	_past = LevelContext.load_state()
 	_backdrop = FoundingBackdrop.new()
 	add_child(_backdrop)
 	_build_ui()
@@ -96,13 +103,14 @@ func _start() -> void:
 	_adoption = CodeAdoption.new()
 	_day = 1
 	_repair = PLACES.map(func(place): return place["repair"])
-	_reading = PLACES.map(func(place): return place.get("reading", 0))
+	var more: int = HOSTILE_READING if LastingResults.hostile(_past) else 0
+	_reading = PLACES.map(func(place): return place["reading"] + more if place.has("reading") else 0)
 	_said_yes = PLACES.map(func(_place): return false)
 	_crews = PLACES.map(func(_place): return 0)
 	_promises_made = 0
 	_lost = false
 	SystemLog.log("[Founding] %d days until the vote on the Code." % DAYS)
-	_say("The Code was written before the collapse, when hardly anybody thought they'd need it. Now everybody needs something, and water comes first.")
+	_say("The Code was written before the collapse, when hardly anybody thought they'd need it. Now everybody needs something, and water comes first.%s" % LastingResults.opening(_past, LEVEL_ID))
 
 # --- who would say yes ----------------------------------------------------------------
 

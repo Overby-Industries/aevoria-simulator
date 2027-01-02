@@ -529,7 +529,6 @@ func _refresh_civil_panel() -> void:
 	var cost = SolarSystemState.upkeep_cost(faction_id)
 	var state = FactionHomeBase.load_state(faction_id)
 	var short = not _can_afford(LastingResults.next_cycle(state), cost)
-	var lasting = LastingResults.amounts_text(LastingResults.daily(state))
 
 	var lines = [
 		"Population: %d biological, %d silicon-based (%d total)" % [totals["biological"], totals["silicon"], totals["total"]],
@@ -541,8 +540,7 @@ func _refresh_civil_panel() -> void:
 		],
 		"Supply cycles run automatically, once per real 24h day.",
 	]
-	if lasting != "":
-		lines.insert(2, "Your decisions, per cycle: %s" % lasting)
+	lines.append_array(LastingResults.daily_text(state))
 	if short:
 		lines.append("WARNING: population is at risk of starving -- not enough banked to cover the next automatic supply cycle. Grow greenhouse/electrolysis/refinery production before adding more population%s." % ("" if faction_id == LevelCatalog.AEVORIA_COMMONWEALTH else ", or buy from the Commonwealth below"))
 	_civil_label.text = "\n".join(lines)

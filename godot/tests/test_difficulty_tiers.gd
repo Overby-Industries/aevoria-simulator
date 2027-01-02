@@ -8,6 +8,7 @@ const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 const TierPicker = preload("res://scripts/tier_picker.gd")
 const VCITracker = preload("res://scripts/vci_tracker.gd")
@@ -121,12 +122,12 @@ func test_picker_starts_a_first_game_at_once() -> void:
 
 func test_modifiers_change_the_start() -> void:
 	var plain = DifficultyTier.starting_home(US, 2)
-	var scarce = DifficultyTier.starting_home(US, 2, [DifficultyTier.RESOURCE_SCARCITY])
+	var scarce = DifficultyTier.starting_home(US, 2, [Modifiers.RESOURCE_SCARCITY])
 	for resource_name in plain["resources"]:
 		runner.check_equal(scarce["resources"][resource_name], plain["resources"][resource_name] / 2.0, "half the " + resource_name)
 
 	for tier in range(1, DifficultyTier.TIERS.size()):
-		var legacy = DifficultyTier.starting_home(US, tier, [DifficultyTier.LEGACY_SYSTEMS])
+		var legacy = DifficultyTier.starting_home(US, tier, [Modifiers.LEGACY_SYSTEMS])
 		for category in DifficultyTier.SHIP_NAMES:
 			runner.check_equal(InfrastructureCondition.count_working(legacy, category), DifficultyTier.TIERS[tier]["ships"] / 2, "tier %d working %s" % [tier, category])
 
@@ -140,9 +141,9 @@ func test_picker_drops_modifiers_that_do_nothing() -> void:
 		button.button_pressed = true
 	picker._start_button.pressed.emit()
 	picker._tier_buttons[0].pressed.emit()
-	runner.check(picker._modifier_buttons[DifficultyTier.LEGACY_SYSTEMS].disabled, "no ships to break at Tier 0")
+	runner.check(picker._modifier_buttons[Modifiers.LEGACY_SYSTEMS].disabled, "no ships to break at Tier 0")
 	picker._start_button.pressed.emit()
-	runner.check_equal(picks, [[1, DifficultyTier.MODIFIERS.keys()], [0, [DifficultyTier.BLIND_GOVERNANCE]]], "what was picked")
+	runner.check_equal(picks, [[1, Modifiers.ALL.keys()], [0, Modifiers.ALL.keys().slice(2)]], "what was picked")
 	picker.queue_free()
 	await runner.get_tree().process_frame
 

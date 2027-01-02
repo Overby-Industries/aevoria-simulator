@@ -129,9 +129,8 @@ func refresh() -> void:
 	_pop_label.text = "Population: %d biological, %d silicon-based" % [totals["biological"], totals["silicon"]]
 
 	_steady_label.text = SteadyDays.status(state)
-	var lasting = LastingResults.amounts_text(LastingResults.daily(state))
-	var lines: Array = [] if lasting == "" else ["Your decisions each cycle: %s" % lasting]
-	if not state["results"].is_empty():
+	var lines = LastingResults.daily_text(state)
+	if not state["results"].is_empty() or LastingResults.trust(state) != LastingResults.TRUST_AT_START or LastingResults.hostile(state):
 		lines.append("Trust in the institutions: %d of 100" % LastingResults.trust(state))
 	_lasting_label.visible = not lines.is_empty()
 	_lasting_label.text = "\n".join(lines)

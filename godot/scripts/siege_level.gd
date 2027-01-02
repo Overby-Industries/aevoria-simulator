@@ -20,6 +20,7 @@ const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 
 const LEVEL_ID = "governance_until_its_over"
 
@@ -30,11 +31,14 @@ const VOTE_DAY = 28
 ## A case filed later than this is heard after the vote.
 const LAST_FILING_DAY = VOTE_DAY - CaptureTribunal.FINDING_DAYS - CaptureTribunal.HEARING_DAYS
 const CUT_EVERY = 6
+const CUT_EVERY_FAST = 3
 const BATTERY_DAYS = 5
 const FOOD_DAY = 10
 const WATER_DAY = 15
 ## How many days the second supplier's filters add to that.
 const SPARE_FILTERS = 3
+## And how many days hostile factions take off.
+const NO_TRADE = 2
 ## Trust from which the truth about the rumor takes a day less, and trust under
 ## which it takes a day more.
 const TRUSTED = 70
@@ -131,7 +135,7 @@ func _start() -> void:
 	_day = 0
 	_done = []
 	_dark_since = 0
-	_next_cut = CUT_EVERY
+	_next_cut = _cut_every()
 	_accused = ""
 	_heard = false
 	_voted = false
@@ -152,8 +156,11 @@ func _can_work(work: String) -> bool:
 		return _dark()
 	return (WORK[work].get("vital", false) or not _dark()) and WORK[work].get("after", work) in _done + [work]
 
+func _cut_every() -> int:
+	return CUT_EVERY_FAST if Modifiers.on(_past, Modifiers.ACCELERATED_THREATS) else CUT_EVERY
+
 func _water_day() -> int:
-	return WATER_DAY + (SPARE_FILTERS if LastingResults.reaches(_past, LEVEL_ID, "supplier") else 0)
+	return WATER_DAY + (SPARE_FILTERS if LastingResults.reaches(_past, LEVEL_ID, "supplier") else 0) - (NO_TRADE if LastingResults.hostile(_past) else 0)
 
 func _work_days(work: String) -> int:
 	var days: int = WORK[work]["days"]
@@ -210,7 +217,7 @@ func _siege_day() -> Array:
 			_next_cut = -1
 			news.append("Nobody cuts the relay this time.")
 		else:
-			_next_cut += CUT_EVERY
+			_next_cut += _cut_every()
 			if not _dark():
 				_dark_since = _day
 				SystemLog.log("[Siege] Day %d: the relay at Station 3 is cut again." % _day)
@@ -335,7 +342,7 @@ func _build_ui() -> void:
 	canvas.add_child(_panel)
 
 	_tutorial = LevelTutorial.new()
-	_tutorial.steps = TUTORIAL
+	_tutorial.steps = TUTORIAL.map(func(step): return step.replace("every %d days" % CUT_EVERY, "every %d days" % _cut_every()))
 	_tutorial.finished.connect(_panel.show)
 	canvas.add_child(_tutorial)
 	_panel.hide()

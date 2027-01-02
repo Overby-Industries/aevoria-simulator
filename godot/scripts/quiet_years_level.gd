@@ -20,6 +20,9 @@ const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
+
+const LEVEL_ID = "governance_quiet_years"
 
 enum {P = GovernanceHealth.HEALTH_PARTICIPATION, T = GovernanceHealth.HEALTH_TRANSPARENCY,
 	E = GovernanceHealth.HEALTH_EQUITY, C = GovernanceHealth.HEALTH_CAPTURE_RESISTANCE,
@@ -54,6 +57,7 @@ const LANGUAGE_TERMS = 2
 ## The owner behind three small license holders, in percent of all licenses.
 const OWNER_START = 8
 const OWNER_GROWS = 3
+const OWNER_GROWS_FAST = 6
 const OWNER_GROWS_WATCHED = 1
 ## What it costs Capture Resistance each term while nobody knows, once the
 ## owner is over the watch line and once it's over the legal limit.
@@ -140,6 +144,8 @@ var _asked_for: int      # shortcuts
 var _lost: bool
 var _tick: int = 0
 
+var _past: Dictionary  # the save, for the modifiers the game was started with
+
 var _backdrop
 var _tutorial
 var _panel: PanelContainer
@@ -160,6 +166,7 @@ func _ready() -> void:
 	_backdrop.group_sizes = range(CITIZENS + 1).map(func(_i): return 1)
 	add_child(_backdrop)
 	hud.set_monitor(monitor)
+	_past = LevelContext.load_state()
 	_build_ui()
 	_start()
 
@@ -179,7 +186,7 @@ func _start() -> void:
 	_asked_for = 0
 	_lost = false
 	SystemLog.log("[Index] The office opens. The index stands at %d." % _index())
-	_say("The first officer moves in. The people who lived through the siege are old now, and their grandchildren find the stories a bit much. Almost every seat in the Assembly is still taken. What does the office spend its first four years on?")
+	_say("The first officer moves in. The people who lived through the siege are old now, and their grandchildren find the stories a bit much. Almost every seat in the Assembly is still taken. What does the office spend its first four years on?%s" % LastingResults.opening(_past, LEVEL_ID))
 
 # --- the years ---------------------------------------------------------------------
 
@@ -291,7 +298,7 @@ func _wear_down(news: Array, comfortable: bool) -> void:
 			_scores[C] += SPLIT_GAIN
 		_reading_left -= 1
 	else:
-		_owner += OWNER_GROWS
+		_owner += OWNER_GROWS_FAST if Modifiers.on(_past, Modifiers.ACCELERATED_THREATS) else OWNER_GROWS
 		if _owner > GovernanceHealth.LICENSE_WATCH:
 			_scores[C] -= OWNER_COST_OVER if GovernanceHealth.is_over_limit(_owner) else OWNER_COST
 			news.append(UNEXPLAINED)

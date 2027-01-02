@@ -16,8 +16,11 @@ const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 const SwarmBackdrop = preload("res://scripts/swarm_backdrop.gd")
 const SwarmRotation = preload("res://scripts/swarm_rotation.gd")
+
+const LEVEL_ID = "crossed_signals"
 
 enum {MAP, RADAR, SAMPLE}
 enum {NORTH_RELAY, SOUTH_RELAY, OWN_RELAY}
@@ -37,6 +40,8 @@ const LIE = 45
 ## The radar only lies while it comes over the north relay.
 const LIES_FROM = {RADAR: 2, MAP: 5, SAMPLE: 9}
 const REPORT_SHIFT = 6
+const LIES_FROM_FAST = {RADAR: 1, MAP: 3, SAMPLE: 5}
+const REPORT_SHIFT_FAST = 3
 const SEARCH_SHIFTS = 3
 ## A swarm with two orders at once loses half the shift over them, and tires
 ## as if it had worked two.
@@ -90,6 +95,8 @@ var _asked_for: int       # shortcuts
 var _lost: bool
 var _tick: int = 0        # the monitor's clock
 
+var _past: Dictionary  # the save, for the modifiers the game was started with
+
 var _backdrop
 var _tutorial
 var _panel: PanelContainer
@@ -109,6 +116,7 @@ func _ready() -> void:
 	chrome.light_theme = true
 	add_child(chrome)
 	hud.set_monitor(monitor)
+	_past = LevelContext.load_state()
 	_licence = monitor.register_entity(LICENCE_ID, monitor.EC_ECONOMIC, monitor.SUBJ_OPERATIONAL_LICENSE)
 	_backdrop = SwarmBackdrop.new()
 	_backdrop.swarm_count = SWARM_COUNT
@@ -130,15 +138,18 @@ func _start() -> void:
 	_asked_for = 0
 	_lost = false
 	SystemLog.log("[Swarm] The tour starts: %d shifts, %.0f %s." % [SHIFTS, QUOTA, ORE])
-	_next_shift("The swarms are rested, and all three voices agree. Nobody has ever needed a rule for what happens when they don't.")
+	_next_shift("The swarms are rested, and all three voices agree. Nobody has ever needed a rule for what happens when they don't.%s" % LastingResults.opening(_past, LEVEL_ID))
 
 # --- what the swarms hear ---------------------------------------------------------
 
 func _safe_depth(swarm: int) -> int:
 	return SAFE_DEPTHS[swarm] + _shift - 1
 
+func _fast() -> bool:
+	return Modifiers.on(_past, Modifiers.ACCELERATED_THREATS)
+
 func _lies(voice: int) -> bool:
-	if _found or _shift < LIES_FROM[voice]:
+	if _found or _shift < (LIES_FROM_FAST if _fast() else LIES_FROM)[voice]:
 		return false
 	return voice != RADAR or _paths[RADAR] == NORTH_RELAY
 
@@ -280,7 +291,7 @@ func _next_shift(news: String) -> void:
 	if _shift > SHIFTS:
 		_finish(news)
 		return
-	if _shift == REPORT_SHIFT:
+	if _shift == (REPORT_SHIFT_FAST if _fast() else REPORT_SHIFT):
 		_asking = true
 		news += "\nA technician from the north relay wants to talk to you. Somebody put a box in there last month, and a contract forbids them to tell you. Their company wants them sent home."
 	for i in SWARM_COUNT:
