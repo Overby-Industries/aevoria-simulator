@@ -26,13 +26,14 @@ water and Steel every day. Tier 4 uses 16 times the Steel that Tier 0 does.
 
 ## Goals
 
-Three tiers have a level of their own for their threats and victory condition:
+Four tiers have a level of their own for their threats and victory condition:
 
 | Tier | Level | What it plays |
 |---|---|---|
 | 1 | The Fine Print | Debt, a captured supplier and a probe ([BORROWING.md](BORROWING.md)) |
 | 2 | Only Housekeeping | A hidden attack on the constitution and on the silicon-based citizens' vote ([AMENDMENTS.md](AMENDMENTS.md)) |
 | 3 | Until It's Over | Attacks on three stations, a planted rumor, somebody in office helping the Combine, and a motion for emergency powers ([CAPTURE_TRIBUNAL.md](CAPTURE_TRIBUNAL.md)) |
+| 4 | The Quiet Years | 48 years of wear, a hidden owner behind three license holders, and a newcomer like nobody before ([GOVERNANCE_HEALTH.md](GOVERNANCE_HEALTH.md)) |
 
 The picker names it, and Level Select marks its card. Any Commonwealth game
 can play them, and finishing them unlocks nothing.
@@ -66,7 +67,7 @@ The first two do nothing at Tier 0, so the picker greys them out there.
 
 ## Not built yet
 
-The threats and victory conditions of Tiers 0 and 4, Tier 2's independence
+The threats and victory condition of Tier 0, Tier 2's independence
 from Earth's supply chains, the limits on which parts of the Code are
 available, and the other four modifiers: Hostile Start, Internal Dissent,
 Accelerated Threats and First Contact. The design only describes the

@@ -61,6 +61,7 @@ const TIERS = [
 		"situation": "Full sovereignty across the solar system. What's left is making it last.",
 		"stations": 8, "biological": 14, "silicon": 28,
 		"cycles_banked": 10, "reserves": 100.0, "ships": 6,
+		"goal": "governance_quiet_years",
 	},
 ]
 
