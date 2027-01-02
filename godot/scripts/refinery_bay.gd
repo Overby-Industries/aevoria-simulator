@@ -47,7 +47,11 @@ var _recipe_buttons: Array = []
 var _produced_this_session: Dictionary = {}
 
 func _ready():
-	add_child(LevelChrome.new())
+	var chrome = LevelChrome.new()
+	# The Commonwealth's smelting floor is white, and the glass panels' light
+	# text can't be read against it. The other factions' floors are dark.
+	chrome.light_theme = _palette()["wall"].get_luminance() > 0.5
+	add_child(chrome)
 	_build_backdrop()
 	for i in range(RECIPES.size()):
 		_spawn_furnace(i)
@@ -61,11 +65,14 @@ func _ready():
 ## faction-tinted look -- same "" -> AEVORIA_COMMONWEALTH fallback
 ## level_chrome.gd uses, since a scene opened directly (editor "Run Current
 ## Scene", headless smoke test) never goes through LevelContext.start_level().
-func _build_backdrop() -> void:
+func _palette() -> Dictionary:
 	var faction_id = LevelContext.current_faction_id
 	if faction_id == "":
 		faction_id = LevelCatalog.AEVORIA_COMMONWEALTH
-	var palette = FactionVisuals.backdrop_palette(faction_id)
+	return FactionVisuals.backdrop_palette(faction_id)
+
+func _build_backdrop() -> void:
+	var palette = _palette()
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
