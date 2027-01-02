@@ -12,6 +12,7 @@ extends Node
 ## What the three actions do to the rescue (air, drones, the leak) is this
 ## level's own puzzle and lives here, not in C++.
 
+const CouncilDraw = preload("res://scripts/council_draw.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const MineTunnelBackdrop = preload("res://scripts/mine_tunnel_backdrop.gd")
@@ -72,6 +73,7 @@ func _start() -> void:
 	_backdrop.show_powered(false)
 	_backdrop.show_isolated(false)
 	SystemLog.log("[Crisis] PAP-ISRU-01 triggered: %d miners trapped. Council formed for 48 hours." % CREW)
+	CouncilDraw.for_crisis()
 	_say("A tunnel has come down with %d miners behind it, and the air is leaking. That's the violation on record, and it triggers a protocol the citizens approved long ago. You're the mining expert on its council, beside citizens drawn by lot and constitutional auditors." % CREW)
 
 func _report(event: int, context: Dictionary = {}) -> void:

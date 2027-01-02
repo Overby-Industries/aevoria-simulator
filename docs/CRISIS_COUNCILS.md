@@ -32,6 +32,46 @@ The hours and actions are the spec's. It says "above threshold" for the
 triggers without giving numbers, so those three numbers are game balance. To
 change them, edit `CRISIS_PROTOCOLS` and rebuild.
 
+## Who sits on it
+
+The spec puts citizens drawn by lot, sector experts and constitutional auditors
+on every council, and gives no numbers. Here it's five citizens, two experts
+and two auditors, so the citizens drawn by lot are the majority. Every member
+has one vote. The numbers are at the top of `core/sortition.hpp`.
+
+That file is the draw. Five witnesses who don't trust each other each bring a
+number from 0 to 9999, and the numbers together decide who is drawn. Anybody
+with the list and the numbers can run `Sortition::pick()` again and get the
+same names. The next three drawn are the reserves.
+
+| State | What can happen |
+|---|---|
+| Listing | The list of citizens can be corrected, and then published |
+| Collecting | Numbers come in, sealed in envelopes or said out loud |
+| Opening | Envelopes are opened. It's too late for another number |
+| Drawn | A member can step aside, and the first reserve takes the seat |
+| Seated | It's final |
+
+Leaving a citizen out, drawing again and choosing a member have no row in the
+table. Asking is refused and counted.
+
+Two things can go wrong, and `faults()` finds both afterwards:
+
+- **Numbers said out loud:** whoever goes last can try all 10,000 of them and
+  say the one that draws the right people.
+- **An envelope that stays shut:** its owner has seen the other numbers, and
+  picks between the council with their number and the one without it. Spare keys
+  with the other witnesses take that choice away.
+
+What's written outside an envelope comes from a plain bit mixer, which is
+enough for a game. A real office would use SHA-256. The Code asks for a
+"verified random lottery" too, for the delegates of a Constitutional Convention
+(`cur/pddc-amendment-and-safeguards.md` §5.2(b)).
+
+GDScript uses the draw through `CitizenDraw` (`src/citizen_draw.h`). The three
+levels below draw their council when they start, and the public log says who was
+drawn (`godot/scripts/council_draw.gd`).
+
 ## Where it shows up
 
 **Forty-Eight Hours** (`godot/scripts/crisis_level.gd`, on the Commonwealth's
@@ -73,6 +113,23 @@ The council answers claims. It can't take one down: the Code allows limits on
 expression only with a democratic vote and the Constitutional Court's strict
 scrutiny (Constitution §10.2(b)). The false posts are still up at the end.
 
+**Drawn by Lot** (`godot/scripts/draw_level.gd`) is the draw itself. The oxygen
+plant has stopped, and the player, an auditor, has twelve hours to seat five
+citizens. The Combine sells oxygen and tries something at every step: 36 names
+on the list that belong to nobody, numbers out loud, a key it can't find, and a
+second draw. One of the five also sells oxygen, and has to step aside. A fair
+draw takes ten hours.
+
+The Combine's cheating isn't scripted. When it goes last, `steer()` tries every
+number in the same `pick()` that everybody uses, and every game has other
+numbers. Its
+people have a tenth of the names, and going last gets them at least three of
+the five seats in every game that the test plays. In a fair draw they may be
+drawn by chance, and then they sit. A level in which the player could leave
+them out would be about something else.
+
+The story, the hours and the false names are this level's own.
+
 ## Where the documents disagree
 
 The Constitution (`cur/progressive-direct-democracy-constitution.md` §12.6)
@@ -85,4 +142,7 @@ match §12.6(e) is still open.
 
 ## Not built yet
 
-Drawing the council by lot, and factions trying to use a crisis (spec §6.2).
+- Factions pushing for protocols of their own after a crisis, and citizens whose
+  trust depends on how one went (spec §6.2 and §6.3).
+- What the drawn members think. In the three crisis levels they're named in the
+  log, and the council still does what the player picks.

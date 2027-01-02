@@ -14,6 +14,7 @@
 #include "loan_book.h"
 #include "signal_vote.h"
 #include "treasury_assembly.h"
+#include "citizen_draw.h"
 #include "code_adoption.h"
 #include "crisis_council.h"
 #include "miner_swarm.h"
@@ -43,6 +44,7 @@ void initialize_aevoria_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<AlarmSystem>();
     ClassDB::register_class<Amendment>();
     ClassDB::register_class<CaptureTribunal>();
+    ClassDB::register_class<CitizenDraw>();
     ClassDB::register_class<CodeAdoption>();
     ClassDB::register_class<FarmSkinGenerator>();
     ClassDB::register_class<FarmShapeBuilder>();
