@@ -371,6 +371,11 @@ func _refresh() -> void:
 	_buttons["again"].visible = over or state == GeneralAssembly.PROPOSAL_REJECTED
 	_buttons["finish"].visible = state == GeneralAssembly.PROPOSAL_IN_FORCE
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	var left_out = {"cost": "no_cap", "power": "no_power", "rest": "no_rest"}
+	return ["tunnel"] + left_out.keys().filter(func(clause): return not clause in _text).map(func(clause): return left_out[clause])
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

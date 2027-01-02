@@ -25,6 +25,7 @@ extends CanvasLayer
 ## GlassPanel.make() background, ThemeBootstrap.theme.
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 const SteadyDays = preload("res://scripts/steady_days.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
@@ -40,6 +41,7 @@ var _header: Label
 var _pop_label: Label
 var _status_label: Label
 var _steady_label: Label
+var _lasting_label: Label
 
 func _init(faction_id: String) -> void:
 	_faction_id = faction_id
@@ -88,6 +90,16 @@ func _ready() -> void:
 	_steady_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	outer.add_child(_steady_label)
 
+	_lasting_label = Label.new()
+	_lasting_label.add_theme_font_size_override("font_size", 10)
+	_lasting_label.add_theme_color_override("font_color", HudPanelTheme.body_color(light_theme))
+	_lasting_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lasting_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lasting_label.custom_minimum_size = Vector2(330, 0)
+	_lasting_label.tooltip_text = "What you decided in the levels you finished. Level Select lists it on each level."
+	_lasting_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	outer.add_child(_lasting_label)
+
 	refresh()
 
 	panel.minimum_size_changed.connect(_place)
@@ -111,12 +123,15 @@ func refresh() -> void:
 	var totals = SolarSystemState.total_population(_faction_id)
 	var cost = SolarSystemState.upkeep_cost(_faction_id)
 	var state = FactionHomeBase.load_state(_faction_id)
-	var short = not FactionHomeBase.covers(state["resources"], cost)
+	var short = not FactionHomeBase.covers(LastingResults.next_cycle(state), cost)
 
 	_header.text = "CYCLE %d" % cycle
 	_pop_label.text = "Population: %d biological, %d silicon-based" % [totals["biological"], totals["silicon"]]
 
 	_steady_label.text = SteadyDays.status(state)
+	var lasting = LastingResults.amounts_text(LastingResults.daily(state))
+	_lasting_label.visible = lasting != ""
+	_lasting_label.text = "Your decisions each cycle: %s" % lasting
 	_status_label.visible = totals["total"] > 0
 	if short:
 		_status_label.text = "WARNING: population at risk of starving -- supply cycle short on resources."

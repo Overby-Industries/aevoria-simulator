@@ -7,6 +7,7 @@ extends Node
 ## in _ready() and calls finish_current_level() when its objective is met.
 
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 
 signal level_finished(level_id: String)
 
@@ -35,10 +36,15 @@ func start_level(level_id: String, faction_id: String) -> void:
 	current_level_id = level_id
 	current_faction_id = faction_id
 
-func finish_current_level(reward: Dictionary = {}) -> void:
+## `results` is what the player's decisions leave behind, in
+## lasting_results.gd's terms.
+func finish_current_level(reward: Dictionary = {}, results: Array = []) -> void:
 	if current_level_id == "":
 		return
 	FactionHomeBase.mark_level_complete(current_faction_id, current_level_id)
+	var state = FactionHomeBase.load_state(current_faction_id)
+	LastingResults.record(state, current_level_id, results)
+	FactionHomeBase.save_state(state)
 	for resource_name in reward.keys():
 		FactionHomeBase.add_resource(current_faction_id, resource_name, float(reward[resource_name]))
 	if reward.is_empty():
@@ -48,5 +54,7 @@ func finish_current_level(reward: Dictionary = {}) -> void:
 		for resource_name in reward.keys():
 			parts.append("+%.1f %s" % [float(reward[resource_name]), resource_name])
 		SystemLog.log("Level complete: %s (%s)." % [current_level_id, ", ".join(parts)])
+	for result in LastingResults.of_level(state, current_level_id):
+		SystemLog.log("What lasts: %s" % result["text"])
 	level_finished.emit(current_level_id)
 	current_level_id = ""

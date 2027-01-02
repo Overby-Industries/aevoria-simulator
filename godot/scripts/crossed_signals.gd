@@ -510,6 +510,10 @@ func _show_capture_risk() -> void:
 	_tick += 1
 	monitor.update_capture_risk({"ici": risk, "iii": 100.0 - risk}, _tick)
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return ["own_relay"] if _paths[RADAR] == OWN_RELAY else []
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({ORE: snappedf(_ore, 0.1)})
+	LevelContext.finish_current_level({ORE: snappedf(_ore, 0.1)}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")
