@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/crossed_signals.gd" id="1_signals"]
+[ext_resource type="PackedScene" path="res://scenes/CurHud.tscn" id="2_curhud"]
+
+[node name="CrossedSignals" type="Node3D"]
+script = ExtResource("1_signals")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.258819, 0, -0.258819, 0.9659258, -1.6, 2.4, 9)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7071068, -0.4082483, 0.5773503, 0, 0.8164966, 0.5773503, -0.7071068, -0.4082483, 0.5773503, 0, 10, 0)
+
+[node name="CURComplianceMonitor" type="CURComplianceMonitor" parent="."]
+
+[node name="CurHud" parent="." instance=ExtResource("2_curhud")]

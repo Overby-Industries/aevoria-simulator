@@ -276,6 +276,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/SwarmRotation.tscn",
 		},
 		{
+			"id": "crossed_signals",
+			"kind": Kind.EXTRACTION,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Crossed Signals",
+			"objective": "Somebody is lying to your miner swarms. Give them a rule for what to do when their voices disagree, bring in the quota without an accident, and find what makes the voices lie.",
+			"scene_path": "res://scenes/CrossedSignals.tscn",
+		},
+		{
 			"id": "oligarch_prospecting_run",
 			"kind": Kind.EXTRACTION,
 			"faction_id": OLIGARCH_COMBINE,

@@ -33,6 +33,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_hud_layout.gd"),
 	preload("res://tests/test_shortage.gd"),
 	preload("res://tests/test_siege.gd"),
+	preload("res://tests/test_signals.gd"),
 	preload("res://tests/test_misinformation.gd"),
 	preload("res://tests/test_log_panels.gd"),
 	preload("res://tests/test_parts.gd"),
