@@ -69,6 +69,17 @@ outside CUR, unprotected, a pariah. That's the arc "Boardroom Capture"
 sets up for later levels: keep choosing the corrupt option and the place
 you end up isn't punishment, it's exile.
 
+"In Good Standing" (`standing_level.gd`) plays that arc over two years. Each
+practice that pays leaves a trace, somebody complains, and a hearing that
+goes unanswered moves the Combine one measure along §4.9(b): findings
+published, audit, license suspended, license withdrawn. The Commonwealth
+never touches the people who work there (§4.9(c)). The owners' target can't be
+reached honestly, and it can't be reached by squeezing either. What reaches it
+is a vote for the crews, one each (§4.7), and the owners decide that by their
+shares. The Combine votes that way inside its own company and nowhere else:
+every vote in the Commonwealth is equal. The numbers are game balance, and
+`test_standing.gd` plays every two years there are.
+
 ## Nomad Flotilla
 
 Rejects both governments. Not Commonwealth, not Combine-aligned -- the
