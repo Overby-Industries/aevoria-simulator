@@ -100,6 +100,18 @@ is built around that directly -- the only score that exists for a Nomad
 run is the Flotilla's own Vital Continuity Index, because nobody else is
 keeping a ledger on their behalf.
 
+"Who Would Come" (`favors_level.gd`) asks what that costs over eight legs to a
+winter port. Each leg somebody calls: a miners' camp, a Commonwealth convoy, a
+tug of the Combine, a mind sold as equipment in a sealed crate. Helping for a
+price buys air and parts. Helping for nothing means they come when one of the
+five ships breaks down, for two legs, until the Flotilla is out of their reach.
+Flying past twice means nobody comes any more. Money alone never gets the
+Flotilla there, and neither does giving everything away. The Commonwealth comes
+whenever it's called, and that ends the Flotilla, because being found is being
+in somebody's jurisdiction. The level never registers anybody with CUR before
+that, so the compliance panels stay empty. The callers, the ships' names and
+the numbers are this level's, and `test_favors.gd` plays every route there is.
+
 ## Using the Commonwealth's supplies
 
 Each faction lives on its own supplies, and nothing draws on another's. A

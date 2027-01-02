@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/favors_level.gd" id="1_favors"]
+[ext_resource type="PackedScene" path="res://scenes/CurHud.tscn" id="2_curhud"]
+
+[node name="FavorsLevel" type="Node"]
+script = ExtResource("1_favors")
+
+[node name="CURComplianceMonitor" type="CURComplianceMonitor" parent="."]
+
+[node name="CurHud" parent="." instance=ExtResource("2_curhud")]
