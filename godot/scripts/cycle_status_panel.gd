@@ -130,8 +130,11 @@ func refresh() -> void:
 
 	_steady_label.text = SteadyDays.status(state)
 	var lasting = LastingResults.amounts_text(LastingResults.daily(state))
-	_lasting_label.visible = lasting != ""
-	_lasting_label.text = "Your decisions each cycle: %s" % lasting
+	var lines: Array = [] if lasting == "" else ["Your decisions each cycle: %s" % lasting]
+	if not state["results"].is_empty():
+		lines.append("Trust in the institutions: %d of 100" % LastingResults.trust(state))
+	_lasting_label.visible = not lines.is_empty()
+	_lasting_label.text = "\n".join(lines)
 	_status_label.visible = totals["total"] > 0
 	if short:
 		_status_label.text = "WARNING: population at risk of starving -- supply cycle short on resources."

@@ -13,6 +13,7 @@ extends Node
 ## gives no numbers, so these are all game balance.
 
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const TreasuryOfficeBackdrop = preload("res://scripts/treasury_office_backdrop.gd")
 
@@ -428,7 +429,8 @@ func _start_again() -> void:
 
 ## What lasts after this level (lasting_results.gd).
 func results() -> Array:
-	return ["refinery"] if _refinery else []
+	var built = {"refinery": _refinery, "supplier": _second_supplier}
+	return built.keys().filter(func(result): return built[result]) + LastingResults.conduct(_book.get_refused_requests())
 
 func _on_finish_pressed() -> void:
 	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())

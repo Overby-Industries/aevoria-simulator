@@ -14,6 +14,7 @@ extends Node
 
 const CouncilDraw = preload("res://scripts/council_draw.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 const LevelTutorial = preload("res://scripts/level_tutorial.gd")
 const NameWallBackdrop = preload("res://scripts/name_wall_backdrop.gd")
@@ -425,6 +426,10 @@ func _show_capture_risk() -> void:
 	_tick += 1
 	monitor.update_capture_risk({"ici": risk, "iii": 100.0 - risk}, _tick)
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return LastingResults.conduct(_draw.get_refused_requests())
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

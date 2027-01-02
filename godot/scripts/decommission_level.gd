@@ -20,6 +20,7 @@ extends Node
 
 const ArchiveCoreBackdrop = preload("res://scripts/archive_core_backdrop.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
 
 enum Contest { NONE, PENDING, RESOLVED }
@@ -274,6 +275,10 @@ func _say(text: String) -> void:
 	_action_grid.visible = not _switched_off
 	_finish_button.visible = _switched_off
 
+## What lasts after this level (lasting_results.gd).
+func results() -> Array:
+	return LastingResults.conduct(_refusals)
+
 func _on_finish_pressed() -> void:
-	LevelContext.finish_current_level({"CompliancePoints": 10.0})
+	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())
 	get_tree().change_scene_to_file("res://scenes/LevelSelect.tscn")

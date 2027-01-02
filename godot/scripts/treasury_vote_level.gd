@@ -14,7 +14,10 @@ extends Node
 
 const GovernanceChamberBackdrop = preload("res://scripts/governance_chamber_backdrop.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
+
+const LEVEL_ID = "governance_price_of_a_vote"
 
 ## The eleven voting seats of cur/pddc-treasury-and-funding.md §1.1, with one
 ## sector (Avia). The Independent Fiscal Auditor sits but doesn't vote.
@@ -25,6 +28,8 @@ const REVENUE_STEWARD = 8
 ## What it takes to buy each seat. 80 and up can't be bought.
 const INTEGRITY: PackedInt32Array = [35, 60, 45, 85, 50, 70, 40, 65, 75, 90, 80]
 const COMBINE_FUNDS = 350
+## What the Combine has if the company town left it in Day One.
+const FUNDS_WITHOUT_TOWN = 300
 
 const _Y = TreasuryAssembly.BALLOT_YES
 const _N = TreasuryAssembly.BALLOT_NO
@@ -75,6 +80,8 @@ var _assembly: TreasuryAssembly
 var _meeting: int = 0
 var _year_over: bool = false
 
+var _past: Dictionary  # the save, for what earlier levels left behind
+
 var _motion_label: Label
 var _status_label: Label
 var _result_label: Label
@@ -90,15 +97,19 @@ func _ready() -> void:
 	add_child(chrome)
 	add_child(GovernanceChamberBackdrop.new())
 	hud.set_monitor(monitor)
+	_past = LevelContext.load_state()
 	_build_ui()
 	_start_year()
 
 func _start_year() -> void:
 	_assembly = TreasuryAssembly.new()
-	_assembly.start_year(INTEGRITY, COMBINE_FUNDS)
+	_assembly.start_year(INTEGRITY, _combine_funds())
 	_year_over = false
 	_open_meeting(0)
-	_say("You're the Anti-Capture Compliance Officer. The Combine is paying some of these seats to vote its way. Click a seat to investigate it. You have time for two at each meeting, before or after the vote.")
+	_say("You're the Anti-Capture Compliance Officer. The Combine is paying some of these seats to vote its way. Click a seat to investigate it. You have time for two at each meeting, before or after the vote.%s" % LastingResults.opening(_past, LEVEL_ID))
+
+func _combine_funds() -> int:
+	return FUNDS_WITHOUT_TOWN if LastingResults.reaches(_past, LEVEL_ID, "town") else COMBINE_FUNDS
 
 func _open_meeting(index: int) -> void:
 	_meeting = index

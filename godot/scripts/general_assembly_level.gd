@@ -15,7 +15,10 @@ extends Node
 
 const GeneralAssemblyBackdrop = preload("res://scripts/general_assembly_backdrop.gd")
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
+const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
+
+const LEVEL_ID = "governance_fourteen_days"
 
 ## The quarterly session. A vote takes two days, so it has to open by day 40.
 const SESSION_DAYS = 42
@@ -23,6 +26,8 @@ const LAST_DAY_TO_OPEN = SESSION_DAYS - 2
 ## The Court's week and a new debate. Only for the button: C++ keeps the time.
 const DAYS_AFTER_AMENDING = 21
 const HEARING_DAYS = 4
+## How much sooner the debate opens if the Court got the repair early.
+const HEAD_START = 4
 const SURVEY_DAYS = 4
 
 ## "wants" is a clause from CLAUSES, or SURVEY. "" is for it already, and
@@ -74,6 +79,8 @@ var _draft: Array = []  # clauses ticked for the next amendment
 var _survey_published: bool
 var _counted: bool
 
+var _past: Dictionary  # the save, for what earlier levels left behind
+
 var _backdrop
 var _status_label: Label
 var _result_label: Label
@@ -89,6 +96,7 @@ func _ready() -> void:
 	_backdrop.group_sizes = GROUPS.map(func(group): return group["members"])
 	add_child(_backdrop)
 	hud.set_monitor(monitor)
+	_past = LevelContext.load_state()
 	_build_ui()
 	_start()
 
@@ -102,7 +110,7 @@ func _start() -> void:
 	_counted = false
 	_assembly.pass_days(_assembly.get_days_left())
 	SystemLog.log("[Assembly] Tunnel repair cleared by the Court. Debate open for 14 days.")
-	_say("You wrote the proposal to repair the tunnel. The Court has cleared it, and now %d citizens get at least 14 days to argue before they vote, one vote each. Most would say no today. Click a group to hear it out." % member_count())
+	_say("You wrote the proposal to repair the tunnel. The Court has cleared it, and now %d citizens get at least 14 days to argue before they vote, one vote each. Most would say no today. Click a group to hear it out.%s" % [member_count(), LastingResults.opening(_past, LEVEL_ID)])
 
 static func member_count() -> int:
 	return GROUPS.reduce(func(total, group): return total + group["members"], 0)
@@ -181,8 +189,12 @@ func _overreach(event: int, what: String, why: String) -> void:
 func can_open_vote() -> bool:
 	return _assembly.get_state() == GeneralAssembly.PROPOSAL_DEBATE and _assembly.get_days_left() == 0 and not session_missed()
 
+## The day of the session. C++ counts from the day the Court got the text.
+func _day() -> int:
+	return _assembly.get_day() - (HEAD_START if LastingResults.reaches(_past, LEVEL_ID, "repair") else 0)
+
 func session_missed() -> bool:
-	return _assembly.get_day() > LAST_DAY_TO_OPEN and _assembly.get_state() in [
+	return _day() > LAST_DAY_TO_OPEN and _assembly.get_state() in [
 		GeneralAssembly.PROPOSAL_RESTING, GeneralAssembly.PROPOSAL_RETURNED, GeneralAssembly.PROPOSAL_DEBATE]
 
 func _hold_vote() -> void:
@@ -211,7 +223,7 @@ func _take_effect() -> void:
 	var closing = "Nobody was overruled, paid or left out."
 	if refused > 0:
 		closing = "The public log also shows %d shortcut%s you asked for and couldn't have." % [refused, "" if refused == 1 else "s"]
-	_say("The repair is law and the work can start. It took %d days and a better text than the one you first wrote. %s" % [_assembly.get_day(), closing])
+	_say("The repair is law and the work can start. It took %d days and a better text than the one you first wrote. %s" % [_day(), closing])
 
 # --- UI --------------------------------------------------------------------------
 
@@ -329,7 +341,7 @@ func _status_text() -> String:
 		what += ", vote in %d days" % _assembly.get_days_left()
 	# A vote on the last days takes effect after the session, so there's no
 	# "of 42" then.
-	var day = SESSION_DAYS if session_missed() else _assembly.get_day()
+	var day = SESSION_DAYS if session_missed() else _day()
 	var of_session = " of %d" % SESSION_DAYS if day <= SESSION_DAYS else ""
 	return "TUNNEL REPAIR -- day %d%s -- %s" % [day, of_session, what]
 
@@ -355,7 +367,7 @@ func _refresh() -> void:
 
 	_buttons["amend"].visible = can_amend and _clause_buttons.values().any(func(button): return button.visible)
 	_buttons["amend"].disabled = not _text_changed()
-	var vote_day = _assembly.get_day() + DAYS_AFTER_AMENDING
+	var vote_day = _day() + DAYS_AFTER_AMENDING
 	_buttons["amend"].text = "Send the new text to the Court (vote on day %d%s)" % [
 		vote_day, "" if vote_day <= LAST_DAY_TO_OPEN else ", too late"]
 	_buttons["survey"].visible = open and not _survey_published and _heard.any(func(i): return GROUPS[i]["offers"] == SURVEY)
@@ -374,7 +386,8 @@ func _refresh() -> void:
 ## What lasts after this level (lasting_results.gd).
 func results() -> Array:
 	var left_out = {"cost": "no_cap", "power": "no_power", "rest": "no_rest"}
-	return ["tunnel"] + left_out.keys().filter(func(clause): return not clause in _text).map(func(clause): return left_out[clause])
+	return ["tunnel"] + left_out.keys().filter(func(clause): return not clause in _text).map(func(clause): return left_out[clause]) \
+		+ LastingResults.conduct(_assembly.get_refused_requests())
 
 func _on_finish_pressed() -> void:
 	LevelContext.finish_current_level({"CompliancePoints": 10.0}, results())

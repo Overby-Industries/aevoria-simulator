@@ -101,9 +101,16 @@ func test_an_honest_seat_keeps_its_vote() -> void:
 ## Plays every mix of hits and misses a player could have: 8 investigations,
 ## each one finding a bought seat or wasted.
 func test_every_way_through_the_year() -> void:
+	var wins := ways_to_win()
+	runner.check(wins > 64 and wins < 192, "neither a giveaway nor a wall: %d of 256 patterns win" % wins)
+
+## The Combine's money, which an earlier level can change.
+var funds: int = Level.COMBINE_FUNDS
+
+func ways_to_win() -> int:
 	var wins := 0
 	for mask in 256:
-		var assembly = _assembly(Level.INTEGRITY, Level.COMBINE_FUNDS)
+		var assembly = _assembly(Level.INTEGRITY, funds)
 		var problems: Array = []
 		for m in Level.MEETINGS.size():
 			var meeting = Level.MEETINGS[m]
@@ -125,8 +132,8 @@ func test_every_way_through_the_year() -> void:
 				problems.append("clean year, wrong results %s" % [results])
 		if not problems.is_empty():
 			runner.check(false, "pattern %d: %s" % [mask, problems])
-			return
-	runner.check(wins > 64 and wins < 192, "neither a giveaway nor a wall: %d of 256 patterns win" % wins)
+			return 0
+	return wins
 
 # --- the level ------------------------------------------------------------------------
 

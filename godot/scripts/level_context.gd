@@ -32,6 +32,11 @@ var current_faction_id: String = ""
 ## point -- an ordinary var reset on every LevelSelect._ready() wouldn't).
 var faction_override: String = ""
 
+## The save of whoever is playing, for a level that goes by what earlier ones
+## left behind (lasting_results.gd).
+func load_state() -> Dictionary:
+	return FactionHomeBase.load_state(current_faction_id)
+
 func start_level(level_id: String, faction_id: String) -> void:
 	current_level_id = level_id
 	current_faction_id = faction_id

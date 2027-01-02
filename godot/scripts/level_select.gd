@@ -296,14 +296,15 @@ func _build_level_card(level: Dictionary, state: Dictionary) -> PanelContainer:
 
 	return card
 
-## What the level left behind the last time it was finished. Says that it can
-## where it hasn't yet, which goes for levels finished in an older save too.
+## What other levels change in this one, and what this one left behind the last
+## time it was finished. Says that it can where it hasn't yet, which goes for
+## levels finished in an older save too.
 func _lasting_text(state: Dictionary, level_id: String) -> String:
-	if not LastingResults.can_last(level_id):
-		return ""
-	if not LastingResults.is_recorded(state, level_id):
-		return "What you decide here lasts."
-	var results = LastingResults.of_level(state, level_id)
-	if results.is_empty():
-		return "You decided nothing here that lasts. Finish it again to change that."
-	return "\n".join(results.map(func(result): return "%s (%s each cycle)" % [result["text"], LastingResults.amounts_text(result["daily"])]))
+	var lines = LastingResults.links_text(state, level_id)
+	if LastingResults.is_recorded(state, level_id):
+		lines.append_array(LastingResults.of_level(state, level_id).map(func(result):
+			var effect = LastingResults.effect_text(result)
+			return result["text"] + ("" if effect == "" else " (%s)" % effect)))
+	elif LastingResults.can_last(level_id):
+		lines.append("What you decide here lasts.")
+	return "\n".join(lines)
