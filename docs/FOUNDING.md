@@ -9,6 +9,9 @@ it, and now the world has to decide whether to adopt it.
 governments still work and the collective has to get past their regulators. The
 game follows the newer story. That document hasn't been changed.
 
+The Code itself doesn't mention a war, and it dates its adoption to 20 May 2026
+(Constitution §18.1). The level says only that this is Day 1 of Year 1.
+
 ## Adopting the Code
 
 `core/code_adoption.hpp` holds the rules, in one table, `ADOPTION_TABLE`:
