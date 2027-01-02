@@ -52,6 +52,12 @@ const RESULTS = {
 	"crossed_signals": {
 		"own_relay": {"text": "The radar kept its own relay, so the swarms trust what they hear and dig more.", "daily": {"PGM": 0.5}},
 	},
+	# Not a level: a modifier's three questions (first_contact.gd).
+	"first_contact": {
+		"signal": {"text": "A relay sends the voice the signal it lives on.", "daily": {"PGM": -0.5}},
+		"welcomed": {"text": "Somebody nobody had imagined was treated like everybody else.", "trust": 6},
+		"doubted": {"text": "The Court had to remind you that the Code goes for everybody.", "trust": -4},
+	},
 }
 
 ## Every level above leaves one of these behind too, for the shortcuts that the

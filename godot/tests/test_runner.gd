@@ -40,6 +40,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_lasting_results.gd"),
 	preload("res://tests/test_log_panels.gd"),
 	preload("res://tests/test_modifiers.gd"),
+	preload("res://tests/test_first_contact.gd"),
 	preload("res://tests/test_parts.gd"),
 	preload("res://tests/test_quiet_years.gd"),
 	preload("res://tests/test_recovery.gd"),

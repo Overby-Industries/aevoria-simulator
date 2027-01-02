@@ -6,6 +6,7 @@ extends RefCounted
 
 const DifficultyTier = preload("res://scripts/difficulty_tier.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
+const FirstContact = preload("res://scripts/first_contact.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
@@ -31,7 +32,7 @@ func _state(results: Dictionary, resources: Dictionary = {}) -> Dictionary:
 func test_every_result_belongs_to_a_level() -> void:
 	var levels = LevelCatalog.build_levels().map(func(level): return level["id"])
 	for level_id in LastingResults.RESULTS:
-		runner.check(level_id in levels, "%s is a level" % level_id)
+		runner.check(level_id in levels or level_id == FirstContact.ID, "%s is a level, or the modifier that asks questions" % level_id)
 		for result in LastingResults.RESULTS[level_id]:
 			var entry: Dictionary = LastingResults.RESULTS[level_id][result]
 			var linked = LastingResults.LINKS.values().any(func(links): return links.has(result) and links[result]["from"] == level_id)
@@ -199,10 +200,13 @@ func test_conduct() -> void:
 
 # --- trust --------------------------------------------------------------------------------
 
+func _levels() -> Array:
+	return LastingResults.RESULTS.keys().filter(func(id): return id != FirstContact.ID)
+
 ## The first `count` levels, all finished with this conduct.
 func _conduct(count: int, conduct: String) -> Dictionary:
 	var results := {}
-	for level_id in LastingResults.RESULTS.keys().slice(0, count):
+	for level_id in _levels().slice(0, count):
 		results[level_id] = [conduct]
 	return results
 
@@ -211,7 +215,7 @@ func test_trust() -> void:
 	runner.check_equal(LastingResults.trust(_state(_conduct(2, "clean"))), 58, "two levels without a shortcut")
 	runner.check_equal(LastingResults.trust(_state({"governance_day_one": ["town", "promise", "asked"]})), 44, "a promise taken back, and a shortcut")
 	for conduct in ["clean", "asked"]:
-		var all = LastingResults.trust(_state(_conduct(LastingResults.RESULTS.size(), conduct)))
+		var all = LastingResults.trust(_state(_conduct(_levels().size(), conduct)))
 		runner.check(all > 0 and all < 100, "no level is without effect, even the last: %d" % all)
 
 # --- from one level to another -----------------------------------------------------------

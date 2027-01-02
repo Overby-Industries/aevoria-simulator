@@ -64,7 +64,7 @@ func test_hostile_until_trusted() -> void:
 	runner.check_equal(LastingResults.daily(state), {}, "and the ports open")
 	runner.check_equal(LastingResults.links_text(state, "governance_day_one"), [], "nothing left to say on the card")
 	# Even the worst start can get there.
-	runner.check(not LastingResults.hostile(_game(HARDER, _clean(LastingResults.RESULTS.size()))), "with Internal Dissent too")
+	runner.check(not LastingResults.hostile(_game(HARDER, _clean(7))), "with Internal Dissent too")
 
 func test_hostile_day_one() -> void:
 	var suite = _suite("res://tests/test_founding.gd")

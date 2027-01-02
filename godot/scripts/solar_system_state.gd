@@ -16,6 +16,7 @@ const LevelCatalog = preload("res://scripts/level_catalog.gd")
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const SteadyDays = preload("res://scripts/steady_days.gd")
 const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
+const FirstContact = preload("res://scripts/first_contact.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 
 const PATH = "user://solar_system.json"
@@ -193,6 +194,7 @@ static func process_due_cycles(faction_id: String) -> Dictionary:
 			shortfalls.append(cycle_number)
 		home_state = FactionHomeBase.load_state(faction_id)
 		goal_reached = SteadyDays.record(home_state, affordable) or goal_reached
+		FirstContact.advance(home_state)
 		FactionHomeBase.save_state(home_state)
 
 	state = load_state()

@@ -48,7 +48,7 @@ level's id in that tier's `goal` in `TIERS`.
 
 ## Modifiers
 
-Six of the design's seven modifiers can be switched on in the picker:
+All seven of the design's modifiers can be switched on in the picker:
 
 | Modifier | What it does |
 |---|---|
@@ -58,10 +58,12 @@ Six of the design's seven modifiers can be switched on in the picker:
 | Hostile Start | The other factions work against you until trust reaches 65 |
 | Internal Dissent | Some of your own citizens side with the Combine |
 | Accelerated Threats | Threats come sooner or twice as often |
+| First Contact | Somebody from beyond Earth turns up, and nobody knows when |
 
 The first two do nothing at Tier 0, so the picker greys them out there. The
-last three act inside the levels and the supply cycles. A level's card and its
-opening text say which of them reach it.
+next three act inside the levels and the supply cycles, and a level's card and
+its opening text say which of them reach it. First Contact comes to Level
+Select by itself.
 
 **Hostile Start.** The design says the factions *begin* hostile, so it can
 end: trust in the institutions ([LASTING_RESULTS.md](LASTING_RESULTS.md))
@@ -91,6 +93,27 @@ everybody else.
 | Crossed Signals | The voices lie from shifts 2, 5 and 9, and a technician comes to talk in shift 6 | From shifts 1, 3 and 5, and in shift 3 |
 | The Quiet Years | The hidden owner gains 3 points a term | 6 points |
 
+**First Contact.** The design wants it to test the Code's substrate neutrality.
+So a voice answers a survey ship, and nobody can say what it's made of. Part 1
+of CUR-N covers "beings known only by what they communicate", and this is one.
+
+It comes after 2 to 6 steps, at random. Every supply cycle and every finished
+level is a step. Level Select then opens a window with a question, and two more
+follow, 1 to 3 steps apart:
+
+| Question | What the Code says |
+|---|---|
+| What comes first, when nobody knows what it is? | It's protected from the first moment, as anything it might be (CUR-N.1 §1.3, §1.7) |
+| Some are afraid. May somebody look into its mind? | No, and it doesn't have to list what it's able to do. Somebody asks it (§1.4, §1.5) |
+| It's getting weaker, and nobody knows what it needs | Finding out is part of the duty, with no conditions (§1.4) |
+
+The Court turns every other answer down and the question stays. After the third,
+a relay sends the voice the signal it lives on, for 0.5 PGM each cycle. Trust
+goes up by 6 if the Court never had to step in, and down by 4 if it did.
+
+The voice has a name, and the game never says it. It isn't the newcomer of The
+Quiet Years, which is one mind in a million bodies.
+
 Every level can still be won with all of them on. The tests in
 `godot/tests/test_modifiers.gd` play a winning plan for each level they change,
 and every order of work in Until It's Over with all three: 10 of 60 win, and 21
@@ -98,7 +121,8 @@ do without. The design only names the modifiers, so what they do here and the
 numbers are this game's own.
 
 The list is in `godot/scripts/modifiers.gd`, and the numbers are at the top of
-each level's own script.
+each level's own script. First Contact is in `godot/scripts/first_contact.gd`,
+and its window in `first_contact_window.gd`.
 
 ## What happens to a saved game
 
@@ -111,7 +135,7 @@ each level's own script.
 
 ## Not built yet
 
-Tier 2's independence from Earth's supply chains, the limits on which parts of
-the Code are available, and the seventh modifier, First Contact. The
-modifiers don't reach the other levels yet. The design only describes the
+Tier 2's independence from Earth's supply chains, and the limits on which parts
+of the Code are available. Hostile Start, Internal Dissent and Accelerated
+Threats don't reach the other levels yet. The design only describes the
 Commonwealth's rise, so the Combine and the Flotilla have no tiers.
