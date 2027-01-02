@@ -17,6 +17,7 @@ extends RefCounted
 const FactionHomeBase = preload("res://scripts/faction_home_base.gd")
 const InfrastructureCondition = preload("res://scripts/infrastructure_condition.gd")
 const LevelCatalog = preload("res://scripts/level_catalog.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 const SolarSystemState = preload("res://scripts/solar_system_state.gd")
 
 ## stations: sectors held, the home station included.
@@ -67,18 +68,6 @@ const TIERS = [
 	},
 ]
 
-## The design document's modifiers that the game can already act on. Its other
-## four need things that aren't built: faction disposition, a faction inside
-## the Commonwealth, threat events and First Contact.
-const RESOURCE_SCARCITY = "resource_scarcity"
-const LEGACY_SYSTEMS = "legacy_systems"
-const BLIND_GOVERNANCE = "blind_governance"
-const MODIFIERS = {
-	RESOURCE_SCARCITY: {"name": "Resource Scarcity", "effect": "Half of those supplies"},
-	LEGACY_SYSTEMS: {"name": "Legacy Systems", "effect": "Half of those ships start broken"},
-	BLIND_GOVERNANCE: {"name": "Blind Governance", "effect": "Capture Risk isn't shown"},
-}
-
 const SHIP_NAMES = {
 	"shelter": "Founding Habitat",
 	"power": "Founding Reactor",
@@ -108,8 +97,7 @@ static func summary(tier: int, modifiers: Array = []) -> String:
 	var lines = ["%d station%s, %d biological and %d silicon-based residents" % [
 		stations, "" if stations == 1 else "s", stations * start["biological"], stations * start["silicon"]]]
 	if start["cycles_banked"] > 0:
-		lines.append("Food, water and Steel for %d days" % start["cycles_banked"])
-		lines.append("%d each of O2, H2O and PGM" % start["reserves"])
+		lines.append("Food, water and Steel for %d days, and %d each of O2, H2O and PGM" % [start["cycles_banked"], start["reserves"]])
 	else:
 		lines.append("Nothing banked")
 	if start["ships"] > 0:
@@ -118,15 +106,15 @@ static func summary(tier: int, modifiers: Array = []) -> String:
 	else:
 		lines.append("No ships")
 	for modifier in modifiers:
-		lines.append("%s: %s" % [MODIFIERS[modifier]["name"], MODIFIERS[modifier]["effect"]])
+		lines.append("%s: %s" % [Modifiers.ALL[modifier]["name"], Modifiers.ALL[modifier]["effect"]])
 	return "\n".join(lines)
 
 ## Tier 0 has no supplies to halve and no ships to break.
 static func modifier_applies(modifier: String, tier: int) -> bool:
 	match modifier:
-		RESOURCE_SCARCITY:
+		Modifiers.RESOURCE_SCARCITY:
 			return TIERS[tier]["cycles_banked"] > 0
-		LEGACY_SYSTEMS:
+		Modifiers.LEGACY_SYSTEMS:
 			return TIERS[tier]["ships"] > 0
 	return true
 
@@ -147,9 +135,9 @@ static func starting_home(faction_id: String, tier: int, modifiers: Array = []) 
 			var ship_id = "%s %d" % [SHIP_NAMES[category], i + 1]
 			state["built_infrastructure"].get_or_add(category, []).append(ship_id)
 			# Every other ship, the first one included.
-			if modifiers.has(LEGACY_SYSTEMS) and i % 2 == 0:
+			if modifiers.has(Modifiers.LEGACY_SYSTEMS) and i % 2 == 0:
 				InfrastructureCondition.fail(state, ship_id)
-	if modifiers.has(RESOURCE_SCARCITY):
+	if modifiers.has(Modifiers.RESOURCE_SCARCITY):
 		for resource_name in state["resources"]:
 			state["resources"][resource_name] *= 0.5
 	return state
@@ -186,5 +174,5 @@ static func start_new_game(faction_id: String, tier: int, modifiers: Array = [])
 	var world = SolarSystemState.load_state()
 	world["claims"] = starting_claims(world["claims"], faction_id, tier)
 	SolarSystemState.save_state(world)
-	var names = modifiers.map(func(modifier): return MODIFIERS[modifier]["name"])
+	var names = modifiers.map(func(modifier): return Modifiers.ALL[modifier]["name"])
 	SystemLog.log("New game at %s%s." % [title(tier), "" if names.is_empty() else " with " + ", ".join(names)])

@@ -48,15 +48,57 @@ level's id in that tier's `goal` in `TIERS`.
 
 ## Modifiers
 
-Three of the design's seven modifiers can be switched on in the picker:
+Six of the design's seven modifiers can be switched on in the picker:
 
 | Modifier | What it does |
 |---|---|
 | Resource Scarcity | Halves every starting resource |
 | Legacy Systems | Half the starting ships of each kind (rounded up) start broken. The Repair Bay fixes them for 5 Steel each |
 | Blind Governance | The compliance panel doesn't show Capture Risk, so you have to spot a capture attempt from the record |
+| Hostile Start | The other factions work against you until trust reaches 65 |
+| Internal Dissent | Some of your own citizens side with the Combine |
+| Accelerated Threats | Threats come sooner or twice as often |
 
-The first two do nothing at Tier 0, so the picker greys them out there.
+The first two do nothing at Tier 0, so the picker greys them out there. The
+last three act inside the levels and the supply cycles. A level's card and its
+opening text say which of them reach it.
+
+**Hostile Start.** The design says the factions *begin* hostile, so it can
+end: trust in the institutions ([LASTING_RESULTS.md](LASTING_RESULTS.md))
+starts at 50, and finishing four levels without asking for a shortcut takes it
+past 65. Until then:
+
+- every supply cycle loses 0.5 Steel and 1 PGM, as far as there is any
+- in Day One, each place that wants to hear the Code read needs one crew day
+  more
+- in Until It's Over, nobody sells you filters, so the water runs out two days
+  sooner
+
+**Internal Dissent.** The sympathizers are citizens, with one vote each like
+everybody else.
+
+- trust starts at 40
+- in Fourteen Days, 20 of the same 260 citizens vote with the Freight guild
+  instead of their own group. Two hearings used to be enough to win, and now
+  the growers and the silicon-based citizens alone aren't
+
+**Accelerated Threats.**
+
+| Level | Without | With |
+|---|---|---|
+| Until It's Over | The relay is cut every 6 days | Every 3 days |
+| The Fine Print | The Combine buys your supplier and sends the probe in quarter 3 | In quarter 2 |
+| Crossed Signals | The voices lie from shifts 2, 5 and 9, and a technician comes to talk in shift 6 | From shifts 1, 3 and 5, and in shift 3 |
+| The Quiet Years | The hidden owner gains 3 points a term | 6 points |
+
+Every level can still be won with all of them on. The tests in
+`godot/tests/test_modifiers.gd` play a winning plan for each level they change,
+and every order of work in Until It's Over with all three: 10 of 60 win, and 21
+do without. The design only names the modifiers, so what they do here and the
+numbers are this game's own.
+
+The list is in `godot/scripts/modifiers.gd`, and the numbers are at the top of
+each level's own script.
 
 ## What happens to a saved game
 
@@ -70,6 +112,6 @@ The first two do nothing at Tier 0, so the picker greys them out there.
 ## Not built yet
 
 Tier 2's independence from Earth's supply chains, the limits on which parts of
-the Code are available, and the other four modifiers: Hostile Start, Internal Dissent,
-Accelerated Threats and First Contact. The design only describes the
+the Code are available, and the seventh modifier, First Contact. The
+modifiers don't reach the other levels yet. The design only describes the
 Commonwealth's rise, so the Combine and the Flotilla have no tiers.

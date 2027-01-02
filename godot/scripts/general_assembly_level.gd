@@ -17,6 +17,7 @@ const GeneralAssemblyBackdrop = preload("res://scripts/general_assembly_backdrop
 const HudPanelTheme = preload("res://scripts/hud_panel_theme.gd")
 const LastingResults = preload("res://scripts/lasting_results.gd")
 const LevelChrome = preload("res://scripts/level_chrome.gd")
+const Modifiers = preload("res://scripts/modifiers.gd")
 
 const LEVEL_ID = "governance_fourteen_days"
 
@@ -61,6 +62,9 @@ const GROUPS = [
 	},
 ]
 const GUILD = 5
+## Who the same citizens are with Internal Dissent: 20 of them vote with the
+## guild, from four other groups. Everyone still has one vote.
+const MEMBERS_WITH_DISSENT = [30, 40, 60, 40, 35, 55]
 
 const CLAUSES = {
 	"power": "Greenhouse power on",
@@ -93,10 +97,10 @@ func _ready() -> void:
 	chrome.light_theme = true
 	add_child(chrome)
 	_backdrop = GeneralAssemblyBackdrop.new()
-	_backdrop.group_sizes = GROUPS.map(func(group): return group["members"])
+	_past = LevelContext.load_state()
+	_backdrop.group_sizes = range(GROUPS.size()).map(_members)
 	add_child(_backdrop)
 	hud.set_monitor(monitor)
-	_past = LevelContext.load_state()
 	_build_ui()
 	_start()
 
@@ -111,6 +115,9 @@ func _start() -> void:
 	_assembly.pass_days(_assembly.get_days_left())
 	SystemLog.log("[Assembly] Tunnel repair cleared by the Court. Debate open for 14 days.")
 	_say("You wrote the proposal to repair the tunnel. The Court has cleared it, and now %d citizens get at least 14 days to argue before they vote, one vote each. Most would say no today. Click a group to hear it out.%s" % [member_count(), LastingResults.opening(_past, LEVEL_ID)])
+
+func _members(group: int) -> int:
+	return MEMBERS_WITH_DISSENT[group] if Modifiers.on(_past, Modifiers.INTERNAL_DISSENT) else GROUPS[group]["members"]
 
 static func member_count() -> int:
 	return GROUPS.reduce(func(total, group): return total + group["members"], 0)
@@ -130,7 +137,7 @@ func _hear(group: int) -> void:
 	SystemLog.log("[Assembly] Hearing held: %s." % GROUPS[group]["name"])
 	if group == GUILD:
 		SystemLog.log("[Assembly] Freight guild referred to the Capture Tribunal. Its votes still count.")
-		monitor.update_capture_risk({"ici": 100.0 * GROUPS[GUILD]["members"] / member_count()}, _assembly.get_day())
+		monitor.update_capture_risk({"ici": 100.0 * _members(GUILD) / member_count()}, _assembly.get_day())
 	_spend(HEARING_DAYS, GROUPS[group]["heard"])
 
 func _publish_survey() -> void:
@@ -201,7 +208,7 @@ func _hold_vote() -> void:
 	_assembly.open_vote()
 	var member = 0
 	for group in GROUPS.size():
-		for i in GROUPS[group]["members"]:
+		for i in _members(group):
 			_assembly.cast(member, _would_vote_yes(group))
 			member += 1
 	_assembly.pass_days(_assembly.get_days_left())
@@ -212,7 +219,7 @@ func _hold_vote() -> void:
 	SystemLog.log("[Assembly] Tunnel repair: %d yes, %d no, %s." % [tally["yes"], tally["no"], "passed" if passed else "rejected"])
 	if passed:
 		_say("%d yes, %d no. It passes, with the Freight guild's %d votes counted like everyone else's. It's published today and becomes law in 72 hours (Mechanics §2.5)." % [
-			tally["yes"], tally["no"], GROUPS[GUILD]["members"]])
+			tally["yes"], tally["no"], _members(GUILD)])
 	else:
 		_say("%d yes, %d no. It needed more than half, so it fails. The groups that said no had reasons, and you can bring a better text to the next session." % [tally["yes"], tally["no"]])
 
@@ -326,7 +333,7 @@ func _group_text(group: int) -> String:
 		view = "Voted %s" % ("yes" if _would_vote_yes(group) else "no")
 	elif group in _heard:
 		view = "Would vote %s" % ("yes" if _would_vote_yes(group) else "no")
-	return "%s: %d\n%s" % [GROUPS[group]["name"], GROUPS[group]["members"], view]
+	return "%s: %d\n%s" % [GROUPS[group]["name"], _members(group), view]
 
 func _status_text() -> String:
 	var state = _assembly.get_state()

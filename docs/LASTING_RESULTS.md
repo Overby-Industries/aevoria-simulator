@@ -51,6 +51,11 @@ Trust changes what people believe:
 - **Until It's Over:** how long people take to believe the relay log over the
   rumor. Three days, two from a trust of 70, and four under 40.
 
+Two of the modifiers a game can start with use it
+([DIFFICULTY_TIERS.md](DIFFICULTY_TIERS.md)): with Internal Dissent it starts
+at 40, and with Hostile Start the other factions work against you until it
+reaches 65.
+
 It never changes what anybody's vote is worth, or who has one.
 
 ## From one level to another
