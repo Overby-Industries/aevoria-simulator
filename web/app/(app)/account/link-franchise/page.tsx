@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FactionSelector } from "@/components/FactionSelector";
+import { FACTION_NAMES } from "@/lib/factions";
 import { createFranchiseAccount } from "./actions";
 
 export default async function LinkFranchisePage({
@@ -52,7 +53,7 @@ export default async function LinkFranchisePage({
         <h1 style={styles.heading}>Register an Independent Franchise</h1>
         <p style={styles.text}>
           Your Primary account is aligned with{" "}
-          <strong style={{ color: "#e7e6e1" }}>{profile.faction}</strong>. Per the
+          <strong style={{ color: "#e7e6e1" }}>{FACTION_NAMES[profile.faction]}</strong>. Per the
           Dual-Entity Protocol, your Franchise must choose one of the two
           remaining factions.
         </p>

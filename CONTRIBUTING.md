@@ -115,6 +115,10 @@ failures and repairs, the difficulty tiers, and the Commonwealth's fifteen gover
 there, or a new file listed in `test_runner.gd`'s `TEST_SCRIPTS`. CI runs them
 on every pull request and also starts every scene once.
 
+A new level also needs an entry in `web/lib/game.json`, which is what the
+website's download page lists. `test_web_app.gd` fails without it. Its `build`
+is the first itch.io build the level will be in.
+
 ## Where levels live and how they're wired up
 
 Every level is one `.tscn` scene + one matching GDScript in

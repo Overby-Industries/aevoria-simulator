@@ -50,6 +50,7 @@ const TEST_SCRIPTS = [
 	preload("res://tests/test_swarms.gd"),
 	preload("res://tests/test_treasury_vote.gd"),
 	preload("res://tests/test_walkthrough_levels.gd"),
+	preload("res://tests/test_web_app.gd"),
 ]
 
 class ErrorTrap extends Logger:

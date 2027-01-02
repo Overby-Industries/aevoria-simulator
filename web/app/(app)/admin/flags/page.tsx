@@ -1,12 +1,7 @@
 import { requireAdmin } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { FACTION_NAMES } from "@/lib/factions";
 import { resolveFlag } from "./actions";
-
-const FACTION_NAMES: Record<string, string> = {
-  commonwealth: "Aevoric Commonwealth",
-  syndicate: "Oligarch Syndicate",
-  nomads: "Nomads",
-};
 
 export default async function AdminFlagsPage() {
   await requireAdmin();

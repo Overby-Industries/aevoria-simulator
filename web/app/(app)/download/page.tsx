@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GameContents } from "@/components/GameContents";
 
 const ITCH_URL = "https://aevoria-simulator.itch.io/aevoria-simulator-per-avia-ad-astra";
 
@@ -9,8 +10,8 @@ export default function DownloadPage() {
         <span style={styles.badge}>Alpha — Available on itch.io</span>
         <h1 style={styles.heading}>Download Aevoria</h1>
         <p style={styles.text}>
-          The simulator is early — the governance and compliance backend is still being built
-          out — but there&apos;s a real build you can run. Grab it on itch.io.
+          The simulator is an early build, and it already has levels for all three factions. Run a
+          space station, and see if a democracy can hold up against the people trying to buy it.
         </p>
         <a href={ITCH_URL} target="_blank" rel="noopener noreferrer" style={styles.ctaButton}>
           Download on itch.io
@@ -28,6 +29,8 @@ export default function DownloadPage() {
         <Link href="/signup" style={styles.secondaryLink}>
           Create your account
         </Link>
+        <div style={styles.divider} />
+        <GameContents />
       </div>
     </main>
   );
