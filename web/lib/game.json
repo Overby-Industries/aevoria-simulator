@@ -1,0 +1,34 @@
+{
+  "features": [
+    {"title": "Your own station", "build": 23, "summary": "Build ships, grow food, process metals and split water. Every faction lives on its own supplies, and a real day is a day on the station."},
+    {"title": "Five difficulty tiers", "build": 23, "summary": "From one poor station to a civilization with eight."},
+    {"title": "A goal for every tier", "build": 24, "summary": "Each tier has a level of its own to finish, now from the first tier to the last."},
+    {"title": "Decisions that last", "build": 24, "summary": "What you decide in one level changes your supplies, other levels, and how far people trust their institutions."},
+    {"title": "Seven harder modes", "build": 24, "summary": "Hostile rivals, citizens who side with the Combine, threats that come sooner, and a voice from beyond Earth."},
+    {"title": "Councils drawn by lot", "build": 24, "summary": "Crisis councils are drawn in public, and anybody can check the draw."}
+  ],
+  "levels": [
+    {"id": "governance_day_one", "title": "Day One", "faction": "commonwealth", "build": 24, "summary": "The war is over and the Code is older than it. Keep six places going, and win two thirds of everybody for it.", "tier": 0},
+    {"id": "governance_first_violation", "title": "First Violation", "faction": "commonwealth", "build": 23, "summary": "A mining charter breaks its debris limit, and you see what follows."},
+    {"id": "governance_reef_advocate", "title": "The Reef's Advocate", "faction": "commonwealth", "build": 23, "summary": "Somebody has to speak for a reef that can't."},
+    {"id": "governance_standing_review", "title": "The Standing Review", "faction": "commonwealth", "build": 23, "summary": "What happens when a review nobody asked about is never filed?"},
+    {"id": "governance_graceful_decommissioning", "title": "Graceful Decommissioning", "faction": "commonwealth", "build": 23, "summary": "Retire a silicon-based mind by the book, with its right to object."},
+    {"id": "governance_price_of_a_vote", "title": "The Price of a Vote", "faction": "commonwealth", "build": 23, "summary": "The Combine is buying seats. Find them before they decide anything."},
+    {"id": "governance_forty_eight_hours", "title": "Forty-Eight Hours", "faction": "commonwealth", "build": 23, "summary": "Twelve miners are trapped. Get them out, and give the power back."},
+    {"id": "governance_seventy_two_hours", "title": "Seventy-Two Hours", "faction": "commonwealth", "build": 23, "summary": "The water is running out. Ration what people can live without."},
+    {"id": "governance_twenty_four_hours", "title": "Twenty-Four Hours", "faction": "commonwealth", "build": 23, "summary": "False reports say the water is poisoned, and one of them is true."},
+    {"id": "governance_drawn_by_lot", "title": "Drawn by Lot", "faction": "commonwealth", "build": 24, "summary": "A crisis council is drawn by lot, and somebody wants to pick who wins."},
+    {"id": "governance_fourteen_days", "title": "Fourteen Days", "faction": "commonwealth", "build": 23, "summary": "Win a vote in the General Assembly, one vote each and no shortcuts."},
+    {"id": "governance_fine_print", "title": "The Fine Print", "faction": "commonwealth", "build": 23, "summary": "The Combine offers a loan that looks kind. Read the annex.", "tier": 1},
+    {"id": "governance_only_housekeeping", "title": "Only Housekeeping", "faction": "commonwealth", "build": 23, "summary": "Seven small changes to the constitution. Some of them aren't small.", "tier": 2},
+    {"id": "governance_until_its_over", "title": "Until It's Over", "faction": "commonwealth", "build": 23, "summary": "The Combine attacks from every side, with help from somebody in office.", "tier": 3},
+    {"id": "governance_quiet_years", "title": "The Quiet Years", "faction": "commonwealth", "build": 24, "summary": "Nothing is wrong for 48 years, which is when people stop looking.", "tier": 4},
+    {"id": "oligarch_boardroom_capture", "title": "Boardroom Capture", "faction": "syndicate", "build": 23, "summary": "Run the Combine's quarter: three decisions, clean or corrupt."},
+    {"id": "nomad_long_drift", "title": "The Long Drift", "faction": "nomads", "build": 23, "summary": "Three legs of a supply route with no charter and no home base."},
+    {"id": "prospecting_run", "title": "Prospecting Run", "faction": "commonwealth", "build": 23, "summary": "Find asteroids and comets, and send your ship to mine them."},
+    {"id": "swarm_rotation", "title": "Swarm Rotation", "faction": "commonwealth", "build": 23, "summary": "Three miner swarms, twelve shifts, and minds that need their rest."},
+    {"id": "crossed_signals", "title": "Crossed Signals", "faction": "commonwealth", "build": 24, "summary": "Somebody is lying to your miner swarms. Find out how."},
+    {"id": "oligarch_prospecting_run", "title": "Prospecting Run", "faction": "syndicate", "build": 23, "summary": "The same hunt, for the owners."},
+    {"id": "nomad_prospecting_run", "title": "Prospecting Run", "faction": "nomads", "build": 23, "summary": "The same hunt, for whoever is aboard."}
+  ]
+}

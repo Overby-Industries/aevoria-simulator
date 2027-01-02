@@ -1,27 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-const FACTIONS = [
-  {
-    value: "commonwealth",
-    name: "Aevoric Commonwealth",
-    tagline: "Zero-waste ISRU, CUR direct democracy.",
-    color: "#4a7fd6",
-  },
-  {
-    value: "syndicate",
-    name: "Oligarch Syndicate",
-    tagline: "Garage to empire. Systemic corruption.",
-    color: "#d67a4a",
-  },
-  {
-    value: "nomads",
-    name: "Nomads",
-    tagline: "Unaligned. Mercenary economics.",
-    color: "#8a7fd6",
-  },
-];
+import { FACTIONS } from "@/lib/factions";
 
 export function FactionSelector({ excludeFaction }: { excludeFaction?: string }) {
   const options = FACTIONS.filter((f) => f.value !== excludeFaction);

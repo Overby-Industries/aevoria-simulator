@@ -1,12 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/auth/actions";
-
-const FACTION_NAMES: Record<string, string> = {
-  commonwealth: "Aevoric Commonwealth",
-  syndicate: "Oligarch Syndicate",
-  nomads: "Nomads",
-};
+import { FACTION_NAMES } from "@/lib/factions";
 
 export default async function AccountPage({
   searchParams,
