@@ -30,6 +30,7 @@
     {"id": "swarm_rotation", "title": "Swarm Rotation", "faction": "commonwealth", "build": 23, "summary": "Three miner swarms, twelve shifts, and minds that need their rest."},
     {"id": "crossed_signals", "title": "Crossed Signals", "faction": "commonwealth", "build": 24, "summary": "Somebody is lying to your miner swarms. Find out how."},
     {"id": "oligarch_prospecting_run", "title": "Prospecting Run", "faction": "syndicate", "build": 23, "summary": "The same hunt, for the owners."},
+    {"id": "nomad_who_would_come", "title": "Who Would Come", "faction": "nomads", "build": 24, "summary": "Five old ships, eight legs, and nobody comes except who remembers you."},
     {"id": "nomad_prospecting_run", "title": "Prospecting Run", "faction": "nomads", "build": 23, "summary": "The same hunt, for whoever is aboard."}
   ]
 }

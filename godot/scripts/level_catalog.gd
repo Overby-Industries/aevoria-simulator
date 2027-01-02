@@ -291,6 +291,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/TheLongDrift.tscn",
 		},
 		{
+			"id": "nomad_who_would_come",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": NOMAD_FLOTILLA,
+			"title": "Who Would Come",
+			"objective": "Bring five old ships to the winter port, eight legs away. Nobody protects the Flotilla and nobody comes when it calls, except the ones who remember that it came for them.",
+			"scene_path": "res://scenes/FavorsLevel.tscn",
+		},
+		{
 			"id": "prospecting_run",
 			"kind": Kind.EXTRACTION,
 			"faction_id": AEVORIA_COMMONWEALTH,
