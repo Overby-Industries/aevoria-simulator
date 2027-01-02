@@ -140,6 +140,14 @@ static func build_levels() -> Array:
 			"scene_path": "res://scenes/MainHangarDeck.tscn",
 		},
 		{
+			"id": "governance_day_one",
+			"kind": Kind.GOVERNANCE,
+			"faction_id": AEVORIA_COMMONWEALTH,
+			"title": "Day One",
+			"objective": "A world war has left every government in disarray, and the Code was written before it. You have 15 days to keep six places going and win two thirds of everybody's votes for it, and then you have to give the power back.",
+			"scene_path": "res://scenes/FoundingLevel.tscn",
+		},
+		{
 			"id": "governance_first_violation",
 			"kind": Kind.GOVERNANCE,
 			"faction_id": AEVORIA_COMMONWEALTH,
